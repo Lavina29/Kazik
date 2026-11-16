@@ -12,8 +12,6 @@ export class Pull {
     pulling_5() {
         const res = (this.random(0, 10000)) / 100;
         if (this.pulls >= 90 || res <= this.chance) {
-            console.log("WOW 5 Star character!!!");
-            console.log(this.pulls);
             this.pulls = 0;
             this.chance = this.initial_chance_5;
             return true;
@@ -28,8 +26,6 @@ export class Pull {
     pulling_4() {
         const res = (this.random(0, 10000)) / 100;
         if (this.pulls_4 >= 10 || res <= this.initial_chance_4) {
-            console.log("4 star, not bad");
-            console.log(this.pulls_4);
             this.pulls_4 = 0;
             return true;
         }
@@ -38,9 +34,4 @@ export class Pull {
         return false;
     }
 }
-// const Baner = new Pull();
-// for (let i = 0; i < 100; i++) {
-//     Baner.drop();
-// }
-// console.log(pullHistory)
 //# sourceMappingURL=core.js.map

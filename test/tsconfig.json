@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.test.json",
+  "compilerOptions": {
+    "types": ["mocha", "node"],
+    "typeRoots": ["../node_modules/@types"]
+  }
+}
