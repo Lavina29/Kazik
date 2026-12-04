@@ -1,0 +1,49 @@
+/* Кольори, скидання та загальна сітка сторінки. */
+
+:root {
+  --bg1: #ffd6f0;
+  --bg2: #d6e6ff;
+  --card: rgba(255, 255, 255, .82);
+  --text: #4a2a5e;
+  --accent: #b266ff;
+  --accent2: #ff6ec7;
+  --gold: #f5b82e;
+  --mint: #3fb8a0;
+  --blast: #ff7a45;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(160deg, var(--bg1), var(--bg2));
+  padding: 16px;
+}
+
+.pony-game {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 760px) {
+  .pony-game { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 6px 18px rgba(120, 60, 160, .15);
+}
+
+h1 { grid-column: 1 / -1; text-align: center; margin: 0; font-size: 1.8rem; }
+h2 { margin: 0 0 4px; font-size: 1.15rem; }
+h4 { margin: 14px 0 8px; font-size: .95rem; }
+
+.note { font-size: .8rem; opacity: .75; margin: 0 0 10px; }

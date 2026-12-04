@@ -1,0 +1,43 @@
+/* Гаманець: бітси, Іскри, смужка прогресу та діючі бусти. */
+
+.wallet {
+  display: flex;
+  gap: 12px;
+  justify-content: space-around;
+  text-align: center;
+}
+.wallet strong { display: block; font-size: 1.6rem; }
+
+.spark-bar {
+  height: 10px;
+  background: #eadcff;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-top: 10px;
+}
+.spark-bar > div {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+}
+
+.hint { font-size: .8rem; opacity: .75; margin-top: 4px; text-align: center; }
+.stats { margin-top: 12px; text-align: center; font-size: .95rem; line-height: 1.6; }
+
+.active-boosts {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  min-height: 26px;
+}
+.boost-chip {
+  background: var(--mint);
+  color: #fff;
+  border-radius: 12px;
+  padding: 3px 10px;
+  font-size: .8rem;
+  font-weight: bold;
+}
+.boost-chip.blast { background: var(--blast); }
