@@ -1,7 +1,7 @@
 import assert from 'node:assert'
-import { drop } from '../src/baner.js'
-import { Pull } from '../src/core.js'
-import { Character } from '../src/char.js'
+import { drop } from '../src/gacha/baner.js'
+import { Pull } from '../src/gacha/core.js'
+import { Character } from '../src/gacha/char.js'
 
 
 describe('baner', () => {

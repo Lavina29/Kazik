@@ -26,5 +26,8 @@
   "bugs": {
     "url": "https://github.com/Lavina29/Kazik/issues"
   },
-  "homepage": "https://github.com/Lavina29/Kazik#readme"
+  "homepage": "https://github.com/Lavina29/Kazik#readme",
+  "dependencies": {
+    "readline": "^1.3.0"
+  }
 }

@@ -15,7 +15,7 @@ export class Character {
     static findByRarity(rarity: 5 | 4): Character[] {
         return Character.all.filter(character => character.raryti === rarity) 
     }
-    static findStandartChar(a: Character[]): Character[]{
+    static findStandardChar(a: Character[]): Character[]{
         return a.filter(character => character.standart === true) 
     }
     static findNonStandartChar(b: Character[]): Character[]{

@@ -14,7 +14,7 @@ export class Pull {
     pulling_5(): boolean {
         const res = (this.random(0, 10000)) / 100 
 
-        if (this.pulls >= 90 || res <= this.chance) { 
+        if (this.pulls > 90 || res <= this.chance) { 
             this.pulls = 0 
             this.chance = this.initial_chance_5 
             return true
@@ -28,7 +28,7 @@ export class Pull {
     pulling_4(): boolean {
         const res = (this.random(0, 10000)) / 100 
 
-        if(this.pulls_4 >= 10 || res <= this.initial_chance_4){
+        if(this.pulls_4 > 10 || res <= this.initial_chance_4){
             this.pulls_4 = 0
             return true
         }
@@ -36,3 +36,5 @@ export class Pull {
         return false
     }
 }
+
+class Pull5star extends Pull {} 

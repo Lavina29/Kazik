@@ -1,5 +1,5 @@
 import assert from 'node:assert'
-import { Pull } from '../src/core.js'
+import { Pull } from '../src/gacha/core.js'
 
 describe('Pull', () => {
   let pull: Pull

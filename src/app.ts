@@ -1,6 +1,6 @@
-import { Pull } from "./core.js"
+import { Pull } from "./gacha/core.js"
 // import { Character } from "./char.js"
-import { drop } from "./baner.js"
+import { drop } from "./gacha/baner.js"
 
 const banerChar = new Pull() 
 

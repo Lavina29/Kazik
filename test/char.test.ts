@@ -1,5 +1,5 @@
 import assert from "node:assert"
-import {Character} from '../src/char.js'
+import {Character} from '../src/gacha/char.js'
 
 describe('Charactre', () => {
     let char: Character[]
@@ -23,7 +23,7 @@ describe('Charactre', () => {
     })
 
     it('find standart char', () => {
-        char = Character.findStandartChar(Character.all)
+        char = Character.findStandardChar(Character.all)
         for(const person of char){
             assert.strictEqual(person.standart, true)
         }

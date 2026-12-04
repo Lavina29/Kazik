@@ -24,8 +24,8 @@ export const drop = (baner: Pull) => {
                 return char
             }
             else{
-                const j = baner.random(0, Character.findStandartChar(fiveStarCharacters).length - 1)
-                let standartChar = Character.findStandartChar(fiveStarCharacters)[j]
+                const j = baner.random(0, Character.findStandardChar(fiveStarCharacters).length - 1)
+                let standartChar = Character.findStandardChar(fiveStarCharacters)[j]
                 baner.garant = true
                 console.log(standartChar)
                 return standartChar
@@ -41,8 +41,8 @@ export const drop = (baner: Pull) => {
                 return char
             }
             else{
-                const m = baner.random(0, Character.findStandartChar(fourStarCharacters).length - 1)
-                let standartChar = Character.findStandartChar(fourStarCharacters)[m]
+                const m = baner.random(0, Character.findStandardChar(fourStarCharacters).length - 1)
+                let standartChar = Character.findStandardChar(fourStarCharacters)[m]
                 baner.garant_4 = true
                 console.log(standartChar)
                 return standartChar
