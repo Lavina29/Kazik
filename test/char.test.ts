@@ -1,5 +1,6 @@
 import assert from "node:assert"
-import {Character} from '../src/gacha/char.js'
+import { Character } from '../src/gacha/char.js'
+import '../src/gacha/roster.js' // персонажі мають бути зареєстровані
 
 describe('Charactre', () => {
     let char: Character[]

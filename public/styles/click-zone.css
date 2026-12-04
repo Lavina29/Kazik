@@ -1,0 +1,36 @@
+/* Кнопка-єдиноріг і цифри, що злітають після кліку. */
+
+.click-zone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  user-select: none;
+}
+
+#clickTarget {
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  border: 6px solid #fff;
+  cursor: pointer;
+  font-size: 110px;
+  background: radial-gradient(circle at 35% 30%, #fff, #f3c6ff 45%, #b9a2ff);
+  box-shadow: 0 8px 24px rgba(150, 80, 200, .4);
+  transition: transform .08s;
+}
+#clickTarget:active { transform: scale(.93); }
+
+.float-text {
+  position: absolute;
+  pointer-events: none;
+  font-weight: bold;
+  color: var(--gold);
+  text-shadow: 0 1px 2px #fff;
+  animation: floatUp .9s ease-out forwards;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-80px); opacity: 0; }
+}

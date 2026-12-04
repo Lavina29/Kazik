@@ -1,24 +1,30 @@
+/* Модель персонажа: самі дані + пошук по списку. Нічого не друкує. */
+
+export type Rarity = 5 | 4
+
 export class Character {
-    static readonly all: Character[] = [] 
+    /** Усі створені персонажі. Реєстрація відбувається в конструкторі. */
+    static readonly all: Character[] = []
 
-    name: string = "" 
-    raryti: 5 | 4 = 5 
-    standart: boolean = false 
+    name: string = ""
+    raryti: Rarity = 5
+    /** true — стандартний персонаж (не банерний) */
+    standart: boolean = false
 
-    constructor(name: string, raryti: 5 | 4, standart: boolean) {
-        this.name = name 
-        this.raryti = raryti 
-        this.standart = standart 
-        Character.all.push(this) 
+    constructor(name: string, raryti: Rarity, standart: boolean) {
+        this.name = name
+        this.raryti = raryti
+        this.standart = standart
+        Character.all.push(this)
     }
 
-    static findByRarity(rarity: 5 | 4): Character[] {
-        return Character.all.filter(character => character.raryti === rarity) 
+    static findByRarity(rarity: Rarity): Character[] {
+        return Character.all.filter(character => character.raryti === rarity)
     }
-    static findStandardChar(a: Character[]): Character[]{
-        return a.filter(character => character.standart === true) 
+    static findStandardChar(a: Character[]): Character[] {
+        return a.filter(character => character.standart === true)
     }
-    static findNonStandartChar(b: Character[]): Character[]{
-        return b.filter(character => character.standart === false) 
+    static findNonStandartChar(b: Character[]): Character[] {
+        return b.filter(character => character.standart === false)
     }
 }

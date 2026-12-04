@@ -1,0 +1,14 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "lib": ["ES2022", "DOM"],
+    "types": [],
+    "sourceMap": true,
+    "rootDir": "src/clicker",
+    "outDir": "public/js",
+    "strict": true
+  },
+  "include": ["src/clicker"]
+}
