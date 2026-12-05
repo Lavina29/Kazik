@@ -23,6 +23,11 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     sparkProgress: el('sparkProgress'),
     sparkHint: el('sparkHint'),
     activeBoosts: el('activeBoosts'),
+    character: el('characterName'),
+  }
+
+  function renderCharacter(): void {
+    labels.character.textContent = game.characterName
   }
 
   function renderWallet(now: number): void {
@@ -93,6 +98,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
 
   return function render(): void {
     const now = Date.now()
+    renderCharacter()
     renderWallet(now)
     renderUpgrades()
     renderBoosts(now)

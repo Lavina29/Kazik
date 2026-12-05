@@ -12,7 +12,7 @@
    запуску сервер має перевіряти покупки та таймери сам.
    ==================================================================== */
 
-import { ASSUMED_CLICKS_PER_SECOND, DOWNGRADE_WARNING_TIME_SHARE, SPARKS_PER_TIER, UNLOCK_PREVIOUS_COUNT } from '../config.js'
+import { ASSUMED_CLICKS_PER_SECOND, DEFAULT_CHARACTER, DOWNGRADE_WARNING_TIME_SHARE, SPARKS_PER_TIER, UNLOCK_PREVIOUS_COUNT } from '../config.js'
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import { computeSparkProgress, sparkCostOfTier } from './sparks.js'
@@ -38,6 +38,8 @@ export class PonyClicker {
   upgradesOwned: Record<string, number> = {}
   /** одночасно діє лише один буст */
   activeBoost: ActiveBoost | null = null
+  /** вибраний персонаж; поки що це лише підпис над кнопкою */
+  characterName: string = DEFAULT_CHARACTER
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -212,6 +214,15 @@ export class PonyClicker {
     return true
   }
 
+  /** Поки міняє лише ім'я. Сюди ж згодом стануть вигляд і бонуси персонажа. */
+  setCharacter(name: string): boolean {
+    const chosen = name.trim() || DEFAULT_CHARACTER
+    if (chosen === this.characterName) return false
+    this.characterName = chosen
+    this.onStateChange(this.serialize())
+    return true
+  }
+
   /** Повідомити підписників, що стан варто зберегти. */
   notifyStateChange(): void {
     this.onStateChange(this.serialize())
@@ -227,6 +238,7 @@ export class PonyClicker {
       fractionCarry: this.fractionCarry,
       upgradesOwned: { ...this.upgradesOwned },
       activeBoost: this.activeBoost ? { ...this.activeBoost } : null,
+      characterName: this.characterName,
     }
   }
 
@@ -242,6 +254,9 @@ export class PonyClicker {
       if (upgrade.maxOwned !== undefined) owned = Math.min(owned, upgrade.maxOwned)
       this.upgradesOwned[upgrade.id] = owned
     })
+    this.characterName = typeof source.characterName === 'string' && source.characterName.trim()
+      ? source.characterName
+      : DEFAULT_CHARACTER
     const saved = source.activeBoost
     this.activeBoost = saved && this.findBoost(saved.id) && Number(saved.until) > 0
       ? { id: saved.id, until: Number(saved.until) }

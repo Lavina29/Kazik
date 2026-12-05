@@ -34,3 +34,64 @@
 @keyframes floatUp {
   to { transform: translateY(-80px); opacity: 0; }
 }
+
+/* --- Меню персонажів (поки змінює лише ім'я) --- */
+.character {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.character-toggle {
+  border: 2px solid #eadcff;
+  background: #fff;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-weight: bold;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.character-toggle:hover { border-color: var(--accent); }
+
+.character-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  min-width: 190px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fff;
+  border: 2px solid #eadcff;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(120, 60, 160, .2);
+}
+.character-menu[hidden] { display: none; }
+
+.character-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: .88rem;
+  text-align: left;
+  cursor: pointer;
+}
+.character-menu button:hover { background: #f4ecff; }
+.character-menu button[aria-selected="true"] { background: #eadcff; font-weight: bold; }
+/* Ще не вибитий на банері. */
+.character-menu li.is-missing button { opacity: .5; }
+.character-menu .char-count { color: #8f7fb0; font-size: .8rem; }

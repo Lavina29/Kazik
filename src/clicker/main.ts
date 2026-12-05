@@ -7,6 +7,7 @@ import { loadSavedState, saveState } from './storage.js'
 import { el } from '../shared/dom.js'
 import { showFloatText } from './ui/effects.js'
 import { formatNumber } from './ui/format.js'
+import { createCharacterMenu } from './ui/characterMenu.js'
 import { createConfirmDialog } from './ui/modal.js'
 import { createRenderer } from './ui/render.js'
 import { buildShop } from './ui/shop.js'
@@ -23,6 +24,7 @@ function startPonyClicker(): void {
   const cards = buildShop(game, dialog, refresh)
   render = createRenderer(game, cards)
 
+  createCharacterMenu(game, refresh)
   bindClickTarget(game, refresh)
   bindResetButton(game, dialog)
 

@@ -3,9 +3,10 @@
 import type { Character, Rarity } from '../gacha/char.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
+import type { CollectionEntry, HistoryStats } from '../history/types.js'
 import { el } from '../shared/dom.js'
 
-/** Клас результату за рідкістю — кольори лежать у styles/baner.css */
+/** Клас за рідкістю — кольори лежать у styles/baner.css */
 const RARITY_CLASS: Record<Rarity, string> = {
   5: 'is-five',
   4: 'is-four',
@@ -16,6 +17,8 @@ export interface BanerView {
   showResult(char: Character | undefined): void
   /** Показати лічильники гаранта. */
   showPity(baner: Pull): void
+  /** Показати, кого вже зібрано. */
+  showCollection(entries: CollectionEntry[], stats: HistoryStats): void
   close(): void
 }
 
@@ -23,6 +26,9 @@ export function createBanerView(): BanerView {
   const card = el('banerCard')
   const output = el('output')
   const status = el('status')
+  const collectionList = el('collectionList')
+  const collectionCount = el('collectionCount')
+  const historyStats = el('historyStats')
 
   return {
     showResult(char) {
@@ -40,8 +46,34 @@ export function createBanerView(): BanerView {
       status.textContent = parts.join(' · ')
     },
 
+    showCollection(entries, stats) {
+      collectionCount.textContent = `${stats.collected}/${entries.length}`
+      collectionList.replaceChildren(...entries.map(renderEntry))
+      historyStats.textContent = stats.total > 0
+        ? `Усього ${stats.total} круток в історії: 5★ — ${stats.five}, 4★ — ${stats.four}`
+        : 'Історія порожня — покрутіть банер.'
+    },
+
     close() {
       card.hidden = true
     },
   }
+}
+
+function renderEntry(entry: CollectionEntry): HTMLLIElement {
+  const item = document.createElement('li')
+  item.className = [RARITY_CLASS[entry.rarity], entry.count === 0 ? 'is-missing' : '']
+    .filter(Boolean).join(' ')
+  item.title = entry.standart ? 'стандартний' : 'банерний'
+
+  const name = document.createElement('span')
+  name.className = 'char-name'
+  name.textContent = entry.name
+
+  const count = document.createElement('span')
+  count.className = 'char-count'
+  count.textContent = entry.count > 0 ? entry.count + '×' : '—'
+
+  item.append(name, count)
+  return item
 }

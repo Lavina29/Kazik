@@ -53,6 +53,8 @@ export interface ClickerState {
   fractionCarry: number
   upgradesOwned: Record<string, number>
   activeBoost: ActiveBoost | null
+  /** вибраний персонаж; поки впливає лише на підпис */
+  characterName: string
 }
 
 export interface SparkProgress {

@@ -50,3 +50,36 @@ button {
   cursor: pointer;
 }
 button:hover { background: #4a3a6e; }
+
+/* --- Колекція --- */
+.collection { margin: 22px 0 18px; text-align: left; }
+.collection h2 { margin: 0 0 8px; font-size: 14px; font-weight: bold; }
+
+.collection-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}
+
+.collection-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 10px;
+  border: 1px solid #4a3a6e;
+  border-radius: 6px;
+  font-size: 13px;
+}
+/* Ще не випав — приглушений. */
+.collection-list li.is-missing { opacity: .45; }
+.collection-list li.is-five .char-name { color: #f5b82e; font-weight: bold; }
+.collection-list li.is-four .char-name { color: #c08bff; }
+.collection-list .char-count { color: #a996c9; }
+
+#historyStats { margin: 10px 0 0; font-size: 12px; }
+
+.actions { display: flex; gap: 10px; justify-content: center; }
+button.ghost { background: transparent; }
