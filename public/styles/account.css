@@ -1,0 +1,122 @@
+/* Панель акаунта й форма входу. Світла тема за замовчуванням,
+   модифікатор --dark для сторінки банера. */
+
+.account-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: .82rem;
+}
+
+.account-status { opacity: .8; }
+
+.account-bar button {
+  padding: 4px 12px;
+  border-radius: 8px;
+  border: 1px solid #c9b3e6;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: .82rem;
+  cursor: pointer;
+}
+.account-bar button:hover { border-color: #b266ff; }
+.account-bar button[hidden] { display: none; }
+
+.account-bar--dark { margin-bottom: 10px; color: #a996c9; }
+.account-bar--dark button { background: #3a2d5c; border-color: #4a3a6e; color: #f0e7ff; }
+.account-bar--dark button:hover { background: #4a3a6e; }
+
+/* --- Форма --- */
+.account-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(60, 20, 90, .45);
+  z-index: 20;
+}
+.account-dialog-backdrop[hidden] { display: none; }
+
+.account-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(340px, 90vw);
+  padding: 20px;
+  border-radius: 16px;
+  background: #fff;
+  color: #4a2a5e;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .3);
+  font: 14px/1.5 "Trebuchet MS", system-ui, sans-serif;
+}
+.account-dialog h2 { margin: 0 0 6px; font-size: 1.05rem; }
+.account-dialog label { font-size: .8rem; opacity: .8; }
+.account-dialog label[hidden] { display: none; }
+.account-dialog label[hidden] + input { display: none; }
+
+.account-dialog input {
+  padding: 7px 10px;
+  border: 1px solid #d8c9f0;
+  border-radius: 8px;
+  font: inherit;
+}
+.account-dialog input:focus { outline: 2px solid #b266ff; outline-offset: 1px; }
+
+.account-error {
+  margin: 4px 0 0;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #ffe8ef;
+  color: #a3214a;
+  font-size: .8rem;
+}
+.account-error[hidden] { display: none; }
+
+.account-dialog-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.account-dialog-buttons button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+#accountCancel { background: #eadcff; color: #4a2a5e; }
+#accountSubmit { background: linear-gradient(90deg, #b266ff, #ff6ec7); color: #fff; }
+#accountSubmit:disabled { background: #cfc3dd; cursor: not-allowed; }
+
+.account-switch {
+  margin-top: 10px;
+  border: 0;
+  background: none;
+  color: #8f5bd0;
+  font: inherit;
+  font-size: .8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.account-dialog-backdrop--dark .account-dialog {
+  background: #211a33;
+  color: #f0e7ff;
+  border: 1px solid #4a3a6e;
+}
+.account-dialog-backdrop--dark input {
+  background: #1b1430;
+  border-color: #4a3a6e;
+  color: #f0e7ff;
+}
+.account-dialog-backdrop--dark #accountCancel { background: #3a2d5c; color: #f0e7ff; }
+.account-dialog-backdrop--dark .account-error { background: #43182c; color: #ffb3c8; }
+.account-dialog-backdrop--dark .account-switch { color: #c08bff; }

@@ -5,10 +5,17 @@
 <meta charset="utf-8">
 <title>Банер</title>
 <link rel="stylesheet" href="styles/baner.css">
+<link rel="stylesheet" href="styles/account.css">
+<script src="appwrite-config.js"></script>
+<script src="vendor/appwrite.js"></script>
 <script type="module" src="js/baner/main.js"></script>
 </head>
 <body>
   <div class="card" id="banerCard">
+  <div class="account-bar account-bar--dark" id="accountBar">
+      <span id="accountStatus" class="account-status"></span>
+      <button id="accountAction" type="button" hidden>Увійти</button>
+    </div>
     <h1>Банер</h1>
     <p class="muted">Крутіть банер: шанси, гарант і 50/50 рахує ґача з src/gacha.</p>
 
@@ -29,5 +36,23 @@
     </div>
     <small id="status" class="muted"></small>
   </div>
+
+<div class="account-dialog-backdrop account-dialog-backdrop--dark" id="accountDialog" hidden>
+  <form class="account-dialog" id="accountForm" novalidate>
+    <h2 id="accountFormTitle">Вхід</h2>
+    <label for="accountEmail">Email</label>
+    <input id="accountEmail" type="email" required autocomplete="email">
+    <label id="accountNameRow" for="accountName">Ім'я</label>
+    <input id="accountName" type="text" autocomplete="nickname">
+    <label for="accountPassword">Пароль</label>
+    <input id="accountPassword" type="password" required minlength="8" autocomplete="current-password">
+    <p id="accountError" class="account-error" hidden></p>
+    <div class="account-dialog-buttons">
+      <button type="button" id="accountCancel">Скасувати</button>
+      <button type="submit" id="accountSubmit">Увійти</button>
+    </div>
+    <button type="button" id="accountSwitch" class="account-switch">Немає акаунта? Зареєструватися</button>
+  </form>
+</div>
 </body>
 </html>
