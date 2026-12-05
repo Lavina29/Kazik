@@ -2,10 +2,10 @@
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "build:clicker": "tsc -p tsconfig.clicker.json",
+    "build:web": "tsc -p tsconfig.web.json",
     "start": "node .dist/app.js",
-    "clicker": "npm run build:clicker && node scripts/serve.mjs",
-    "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.clicker.json --noEmit",
+    "web": "npm run build:web && node scripts/serve.mjs",
+    "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.web.json --noEmit",
     "test": "mocha"
   },
   "devDependencies": {

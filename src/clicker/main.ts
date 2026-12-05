@@ -4,7 +4,7 @@
 import { PonyClicker } from './game/PonyClicker.js'
 import { startAutosave, startPassiveIncome } from './game/loop.js'
 import { loadSavedState, saveState } from './storage.js'
-import { el } from './ui/dom.js'
+import { el } from '../shared/dom.js'
 import { showFloatText } from './ui/effects.js'
 import { formatNumber } from './ui/format.js'
 import { createConfirmDialog } from './ui/modal.js'

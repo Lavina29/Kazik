@@ -1,6 +1,6 @@
 /* Власне вікно підтвердження: стандартний confirm() на деяких сайтах заблокований. */
 
-import { el } from './dom.js'
+import { el } from '../../shared/dom.js'
 
 export interface ConfirmDialog {
   ask(text: string, okLabel: string, onOk: () => void): void

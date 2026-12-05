@@ -6,9 +6,9 @@
     "lib": ["ES2022", "DOM"],
     "types": [],
     "sourceMap": true,
-    "rootDir": "src/clicker",
+    "rootDir": "src",
     "outDir": "public/js",
     "strict": true
   },
-  "include": ["src/clicker"]
+  "include": ["src/clicker", "src/baner", "src/shared", "src/gacha"]
 }

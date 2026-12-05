@@ -6,7 +6,7 @@ import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost, Currency } from '../types.js'
-import { el } from './dom.js'
+import { el } from '../../shared/dom.js'
 import { formatNumber, formatPercent, formatTime } from './format.js'
 import type { ShopCards } from './shop.js'
 
