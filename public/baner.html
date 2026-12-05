@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- Лише розмітка. Стилі — у styles/baner.css, логіка — у src/baner/ (зібране до js/). -->
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Банер</title>
+<link rel="stylesheet" href="styles/baner.css">
+<script type="module" src="js/baner/main.js"></script>
+</head>
+<body>
+  <div class="card" id="banerCard">
+    <h1>Банер</h1>
+    <p class="muted">Крутіть банер: шанси, гарант і 50/50 рахує ґача з src/gacha.</p>
+
+    <div class="slot">
+      <button id="pull" type="button">Pull</button>
+      <p id="output" class="result">Тут з'явиться результат</p>
+    </div>
+
+    <button id="close" type="button">Закрити</button>
+    <small id="status" class="muted"></small>
+  </div>
+</body>
+</html>

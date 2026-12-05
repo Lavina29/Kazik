@@ -37,4 +37,5 @@ createServer(async (request, response) => {
   }
 }).listen(PORT, () => {
   console.log(`Понівільський клікер: http://localhost:${PORT}/`)
+  console.log(`Банер:               http://localhost:${PORT}/baner.html`)
 })

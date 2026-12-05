@@ -6,7 +6,7 @@ import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost, BoostGroup, UpgradeKind } from '../types.js'
 import { createCard, type Card } from './card.js'
-import { el } from './dom.js'
+import { el } from '../../shared/dom.js'
 import { formatDuration, formatPercent, formatTime } from './format.js'
 import type { ConfirmDialog } from './modal.js'
 
