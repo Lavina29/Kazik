@@ -17,6 +17,9 @@ export const ASSUMED_CLICKS_PER_SECOND = 2
 /** Ключ у localStorage. */
 export const SAVE_KEY = 'ponyClickerSave_v2'
 
+/** Персонаж за замовчуванням. Поки що це лише ім'я — вигляд і бонуси згодом. */
+export const DEFAULT_CHARACTER = 'Поняшка'
+
 /* --- Таймінги інтерфейсу --- */
 /** Як часто перемальовуємо екран і нараховуємо пасивний дохід. */
 export const TICK_MS = 200
