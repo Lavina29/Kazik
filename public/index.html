@@ -10,10 +10,18 @@
 <link rel="stylesheet" href="styles/click-zone.css">
 <link rel="stylesheet" href="styles/shop.css">
 <link rel="stylesheet" href="styles/modal.css">
+<link rel="stylesheet" href="styles/account.css">
+<script src="appwrite-config.js"></script>
+<script src="vendor/appwrite.js"></script>
 <script type="module" src="js/clicker/main.js"></script>
 </head>
 <body>
 <div class="pony-game">
+  <div class="account-bar" id="accountBar">
+      <span id="accountStatus" class="account-status"></span>
+      <button id="accountAction" type="button" hidden>Увійти</button>
+    </div>
+
   <h1>🌈 Понівільський клікер 🌈</h1>
 
   <section class="panel">
@@ -79,6 +87,24 @@
       <button type="button" id="modalOk">Так</button>
     </div>
   </div>
+</div>
+
+<div class="account-dialog-backdrop" id="accountDialog" hidden>
+  <form class="account-dialog" id="accountForm" novalidate>
+    <h2 id="accountFormTitle">Вхід</h2>
+    <label for="accountEmail">Email</label>
+    <input id="accountEmail" type="email" required autocomplete="email">
+    <label id="accountNameRow" for="accountName">Ім'я</label>
+    <input id="accountName" type="text" autocomplete="nickname">
+    <label for="accountPassword">Пароль</label>
+    <input id="accountPassword" type="password" required minlength="8" autocomplete="current-password">
+    <p id="accountError" class="account-error" hidden></p>
+    <div class="account-dialog-buttons">
+      <button type="button" id="accountCancel">Скасувати</button>
+      <button type="submit" id="accountSubmit">Увійти</button>
+    </div>
+    <button type="button" id="accountSwitch" class="account-switch">Немає акаунта? Зареєструватися</button>
+  </form>
 </div>
 </body>
 </html>

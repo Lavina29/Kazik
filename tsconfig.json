@@ -18,6 +18,10 @@
     "src/clicker",
     "src/baner",
     "src/shared",
-    "src/history/webStore.ts"
+    "src/history/webStore.ts",
+    "src/account/sdk.ts",
+    "src/account/appwrite.ts",
+    "src/account/index.ts",
+    "src/account/ui"
   ]
 }
