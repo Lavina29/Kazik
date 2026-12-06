@@ -15,12 +15,24 @@
 
 ## 2. Таблиці
 
-Один раз створіть базу й таблиці — скриптом:
+Один раз створіть базу й таблиці. Спершу складіть `.env`:
 
 ```bash
-APPWRITE_PROJECT_ID=<project id> \
-APPWRITE_API_KEY=<api key> \
+cp .env.example .env
+```
+
+і впишіть у нього `APPWRITE_PROJECT_ID` та `APPWRITE_API_KEY`. Далі просто:
+
+```bash
 npm run setup:appwrite
+```
+
+`.env` читає сам Node (`--env-file-if-exists`), тож ніяких додаткових пакетів
+не треба, а сам файл у git не потрапляє (`.gitignore`). Можна й без нього,
+передавши змінні прямо в команді:
+
+```bash
+APPWRITE_PROJECT_ID=<project id> APPWRITE_API_KEY=<api key> npm run setup:appwrite
 ```
 
 API-ключ робиться в **Settings → API keys**, потрібні права на
@@ -28,6 +40,11 @@ API-ключ робиться в **Settings → API keys**, потрібні п�
 `rows.read`, `rows.write`. Ключ потрібен **лише для цього скрипта** — у
 браузер він не потрапляє, сторінки працюють від імені користувача через
 сесію Appwrite.
+
+> API-ключ обходить усі права й бачить дані всіх користувачів. Тримайте його
+> тільки в `.env`, не комітьте й не показуйте. Якщо він колись засвітився —
+> відкличте його в Appwrite і створіть новий: видалити файл замало, бо в
+> історії git він лишиться.
 
 Скрипт безпечний для повторного запуску: що вже існує — пропускається.
 Змінні `APPWRITE_ENDPOINT`, `APPWRITE_DATABASE_ID`, `APPWRITE_SAVES_TABLE`,

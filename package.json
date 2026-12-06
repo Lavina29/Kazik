@@ -7,7 +7,7 @@
     "web": "npm run build:web && node scripts/serve.mjs",
     "typecheck": "tsc -p tsconfig.test.json && tsc -p tsconfig.web.json --noEmit",
     "test": "mocha",
-    "setup:appwrite": "node scripts/setup-appwrite.mjs"
+    "setup:appwrite": "node --env-file-if-exists=.env scripts/setup-appwrite.mjs"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.10",

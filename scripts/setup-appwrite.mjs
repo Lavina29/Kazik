@@ -1,10 +1,12 @@
 /* Одноразове налаштування Appwrite: створює базу й таблиці для гри.
 
-   Запуск (значення беремо з консолі Appwrite: Overview та Settings → API keys):
-     APPWRITE_ENDPOINT=https://fra.cloud.appwrite.io/v1 \
-     APPWRITE_PROJECT_ID=... \
-     APPWRITE_API_KEY=... \
+   Запуск:
+     cp .env.example .env   # один раз: вписати projectId і API-ключ
      npm run setup:appwrite
+
+   Значення беремо з консолі Appwrite: Overview та Settings → API keys.
+   .env читає сам Node (--env-file-if-exists), і в git цей файл не потрапляє.
+   Можна й без .env, передавши змінні прямо в команді.
 
    API-ключ потрібен лише тут. У браузер він не потрапляє: сторінки працюють
    від імені користувача через сесію Appwrite.
@@ -21,7 +23,8 @@ const savesTable = process.env.APPWRITE_SAVES_TABLE ?? 'saves'
 const pullsTable = process.env.APPWRITE_PULLS_TABLE ?? 'pulls'
 
 if (!projectId || !apiKey) {
-  console.error('Потрібні APPWRITE_PROJECT_ID та APPWRITE_API_KEY. Приклад запуску — у коментарі на початку файла.')
+  console.error('Потрібні APPWRITE_PROJECT_ID та APPWRITE_API_KEY.')
+  console.error('Найпростіше: cp .env.example .env, вписати значення й запустити знову.')
   process.exit(1)
 }
 
