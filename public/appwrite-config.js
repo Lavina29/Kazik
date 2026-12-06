@@ -11,7 +11,7 @@
 
 window.APPWRITE_CONFIG = {
   endpoint: 'https://fra.cloud.appwrite.io/v1',
-  projectId: '',
+  projectId: '6b14634f0004b793941f',
   databaseId: 'kazik',
   tables: {
     saves: 'saves',
