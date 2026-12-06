@@ -2,7 +2,7 @@
    й показуємо колекцію. Логіка живе в src/gacha та src/history. */
 
 import type { Character } from "./gacha/char.js"
-import { drop } from "./gacha/baner.js"
+import { drop } from "./gacha/drop.js"
 import { Pull } from "./gacha/core.js"
 import { formatPull, summarize } from "./gacha/report.js"
 import { buildCollection, historyStats, recordPulls } from "./history/collection.js"

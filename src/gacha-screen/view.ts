@@ -6,7 +6,7 @@ import { formatPull } from '../gacha/report.js'
 import type { CollectionEntry, HistoryStats } from '../history/types.js'
 import { el } from '../shared/dom.js'
 
-/** Клас за рідкістю — кольори лежать у styles/baner.css */
+/** Клас за рідкістю — кольори лежать у styles/gacha.css */
 const RARITY_CLASS: Record<Rarity, string> = {
   5: 'is-five',
   4: 'is-four',
