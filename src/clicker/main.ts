@@ -1,10 +1,12 @@
 /* Точка входу клікера: збирає гру, сховище, акаунт та інтерфейс докупи.
-   Усе інше нічого не знає одне про одного — зв'язки тільки тут. */
+   Гра стартує лише після входу — див. requireSignIn. */
 
 import { createAccount } from '../account/index.js'
 import { createCloudSaver } from '../account/cloudSave.js'
 import { pickSave } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
+import { requireSignIn } from '../account/ui/authGate.js'
+import type { AccountService } from '../account/service.js'
 import { el } from '../shared/dom.js'
 import { PonyClicker } from './game/PonyClicker.js'
 import { startAutosave, startPassiveIncome } from './game/loop.js'
@@ -16,11 +18,14 @@ import { createConfirmDialog } from './ui/modal.js'
 import { createRenderer } from './ui/render.js'
 import { buildShop } from './ui/shop.js'
 
-function startPonyClicker(): void {
-  const account = createAccount()
-  const cloud = createCloudSaver(account)
+const account = createAccount()
+const cloud = createCloudSaver(account)
 
-  // Кожна зміна стану йде і в localStorage, і (як є вхід) у хмару.
+createAccountBar(account, { beforeSignOut: () => cloud.flush() })
+requireSignIn(account, user => startPonyClicker(user.id))
+
+async function startPonyClicker(userId: string): Promise<void> {
+  // Кожна зміна стану йде і в localStorage, і в хмару.
   const game = new PonyClicker({
     onStateChange: state => {
       saveState(state)
@@ -28,6 +33,7 @@ function startPonyClicker(): void {
     },
   })
   game.loadState(loadSavedState())
+  await adoptCloudSave(game, account, userId)
 
   // Картки створюються раніше за renderer, тому кличемо його через обгортку.
   let render: () => void = () => {}
@@ -36,13 +42,6 @@ function startPonyClicker(): void {
   const dialog = createConfirmDialog(refresh)
   const cards = buildShop(game, dialog, refresh)
   render = createRenderer(game, cards)
-
-  createAccountBar(account, {
-    async onSignedIn(user) {
-      await adoptCloudSave(game, account, user.id)
-      refresh()
-    },
-  })
 
   createCharacterMenu(game, refresh)
   bindClickTarget(game, refresh)
@@ -54,22 +53,26 @@ function startPonyClicker(): void {
 }
 
 /**
- * Після входу зводимо збереження: лишається те, де більше здобуто бітсів
- * (див. pickSave). Якщо виграв локальний — одразу кладемо його в хмару.
+ * Зводимо збереження: лишається те, де більше здобуто бітсів (див. pickSave).
+ * Якщо виграв локальний — одразу кладемо його в хмару.
  */
-async function adoptCloudSave(game: PonyClicker, account: ReturnType<typeof createAccount>, userId: string): Promise<void> {
-  if (!account.api) return
+async function adoptCloudSave(game: PonyClicker, service: AccountService, userId: string): Promise<void> {
+  if (!service.api) return
 
-  const localJson = JSON.stringify(game.serialize())
-  const remoteJson = await account.api.remote.loadSave(userId)
-  const pick = pickSave(localJson, remoteJson)
+  try {
+    const localJson = JSON.stringify(game.serialize())
+    const remoteJson = await service.api.remote.loadSave(userId)
+    const pick = pickSave(localJson, remoteJson)
 
-  if (pick.source === 'remote' && pick.json) {
-    game.loadState(JSON.parse(pick.json) as ReturnType<PonyClicker['serialize']>)
-    saveState(game.serialize())
-    return
+    if (pick.source === 'remote' && pick.json) {
+      game.loadState(JSON.parse(pick.json) as ReturnType<PonyClicker['serialize']>)
+      saveState(game.serialize())
+      return
+    }
+    await service.api.remote.saveState(userId, localJson)
+  } catch (error) {
+    console.warn('Не вдалося звести збереження з хмарою:', error)
   }
-  await account.api.remote.saveState(userId, localJson)
 }
 
 function bindClickTarget(game: PonyClicker, refresh: () => void): void {
@@ -89,5 +92,3 @@ function bindResetButton(game: PonyClicker, dialog: ReturnType<typeof createConf
     })
   })
 }
-
-startPonyClicker()
