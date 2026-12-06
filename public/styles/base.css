@@ -31,6 +31,8 @@ body {
   grid-template-columns: 1fr 1fr;
 }
 
+.pony-game[hidden] { display: none; }
+
 @media (max-width: 760px) {
   .pony-game { grid-template-columns: 1fr; }
 }

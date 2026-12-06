@@ -19,11 +19,9 @@ export interface BanerView {
   showPity(baner: Pull): void
   /** Показати, кого вже зібрано. */
   showCollection(entries: CollectionEntry[], stats: HistoryStats): void
-  close(): void
 }
 
 export function createBanerView(): BanerView {
-  const card = el('banerCard')
   const output = el('output')
   const status = el('status')
   const collectionList = el('collectionList')
@@ -52,10 +50,6 @@ export function createBanerView(): BanerView {
       historyStats.textContent = stats.total > 0
         ? `Усього ${stats.total} круток в історії: 5★ — ${stats.five}, 4★ — ${stats.four}`
         : 'Історія порожня — покрутіть банер.'
-    },
-
-    close() {
-      card.hidden = true
     },
   }
 }
