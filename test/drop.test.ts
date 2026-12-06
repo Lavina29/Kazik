@@ -1,10 +1,10 @@
 import assert from 'node:assert'
-import { drop } from '../src/gacha/baner.js'
+import { drop } from '../src/gacha/drop.js'
 import { Pull } from '../src/gacha/core.js'
 import { Character } from '../src/gacha/char.js'
 
 
-describe('baner', () => {
+describe('drop', () => {
     let pull: Pull
 
     beforeEach(() => {
