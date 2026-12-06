@@ -28,6 +28,23 @@ if (!projectId || !apiKey) {
   process.exit(1)
 }
 
+/* Типові помилки при копіюванні — ловимо до першого запиту. */
+const complaints = []
+if (/^["']|["']$/.test(apiKey) || apiKey !== apiKey.trim()) {
+  complaints.push('APPWRITE_API_KEY має зайві лапки або пробіли — у .env значення пишеться без них.')
+}
+if (apiKey === projectId) {
+  complaints.push('APPWRITE_API_KEY дорівнює APPWRITE_PROJECT_ID — схоже, замість ключа вставлено id проєкту.')
+}
+if (apiKey.length < 40) {
+  complaints.push(`APPWRITE_API_KEY завдовжки лише ${apiKey.length} символів — ключ Appwrite значно довший, тож його скопійовано не повністю.`)
+}
+if (complaints.length) {
+  for (const line of complaints) console.error('!', line)
+  console.error('\nКлюч показується повністю лише один раз — при створенні. Якщо загубився, зробіть новий.')
+  process.exit(1)
+}
+
 const client = new Client().setEndpoint(endpoint).setProject(projectId).setKey(apiKey)
 const tables = new TablesDB(client)
 
@@ -74,5 +91,18 @@ async function main() {
 
 main().catch(error => {
   console.error('Помилка налаштування:', error?.message ?? error)
+
+  if (error?.code === 401) {
+    console.error('\nКлюч не підходить до цього проєкту. Найчастіше це означає:')
+    console.error(`  • ключ зроблено в іншому проєкті — ключі в Appwrite прив'язані до проєкту,`)
+    console.error(`    тож відкрийте саме проєкт ${projectId} і подивіться його Settings -> API keys;`)
+    console.error('  • ключ скопійовано не повністю (він довгий, копіюйте кнопкою Copy);')
+    console.error('  • у .env лишилися лапки чи пробіли навколо значення.')
+    console.error('\nПовний ключ видно лише при створенні — якщо не впевнені, зробіть новий.')
+  }
+  if (error?.code === 403) {
+    console.error('\nКлюч є, але йому бракує прав. Додайте в ньому scopes:')
+    console.error('  databases.read, databases.write, tables.read, tables.write, rows.read, rows.write')
+  }
   process.exit(1)
 })
