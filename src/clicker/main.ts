@@ -17,6 +17,7 @@ import { createCharacterMenu } from './ui/characterMenu.js'
 import { createConfirmDialog } from './ui/modal.js'
 import { createRenderer } from './ui/render.js'
 import { buildShop } from './ui/shop.js'
+import { buildSkillTree } from './ui/skillTree.js'
 
 const account = createAccount()
 const cloud = createCloudSaver(account)
@@ -41,10 +42,12 @@ async function startPonyClicker(userId: string): Promise<void> {
 
   const dialog = createConfirmDialog(refresh)
   const cards = buildShop(game, dialog, refresh)
-  render = createRenderer(game, cards)
+  const skills = buildSkillTree(game, refresh)
+  render = createRenderer(game, cards, skills)
 
   createCharacterMenu(game, refresh)
   bindClickTarget(game, refresh)
+  bindUltButton(game, refresh)
   bindResetButton(game, dialog)
 
   startPassiveIncome(game, refresh)
@@ -78,8 +81,16 @@ async function adoptCloudSave(game: PonyClicker, service: AccountService, userId
 function bindClickTarget(game: PonyClicker, refresh: () => void): void {
   const clickZone = el('clickZone')
   el<HTMLButtonElement>('clickTarget').addEventListener('click', event => {
-    const gained = game.clickHoof()
-    showFloatText(clickZone, event, '+' + formatNumber(gained))
+    const { gained, crit } = game.clickHoof()
+    showFloatText(clickZone, event, '+' + formatNumber(gained) + (crit ? ' крит!' : ''), crit ? 'is-crit' : '')
+    refresh()
+  })
+}
+
+/** Ульта: кнопка активна лише коли шкала енергії повна (див. render.ts). */
+function bindUltButton(game: PonyClicker, refresh: () => void): void {
+  el<HTMLButtonElement>('ultButton').addEventListener('click', () => {
+    game.castUlt()
     refresh()
   })
 }

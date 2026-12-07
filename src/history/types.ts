@@ -1,6 +1,6 @@
 /* Історія круток: типи. Ні файлів, ні браузера — лише опис даних. */
 
-import type { Rarity } from '../gacha/char.js'
+import type { Rarity } from '../ponies/pony.js'
 
 /** Один крут, що щось дав. Порожні крути не записуємо. */
 export interface PullRecord {

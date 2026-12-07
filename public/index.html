@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/wallet.css">
 <link rel="stylesheet" href="styles/click-zone.css">
 <link rel="stylesheet" href="styles/shop.css">
+<link rel="stylesheet" href="styles/skills.css">
 <link rel="stylesheet" href="styles/modal.css">
 <link rel="stylesheet" href="styles/account.css">
 <script src="appwrite-config.js"></script>
@@ -56,7 +57,7 @@
     <div class="hint" id="sparkHint"></div>
     <div class="stats">
       За копитце: <b id="perHoofLabel">1</b> · За секунду: <b id="perSecondLabel">0</b><br>
-      Бонус Гармонії: <b id="harmonyLabel">+0%</b> · Буст: <b id="boostBonusLabel">+0%</b>
+      Бонус Гармонії: <b id="harmonyLabel">+0%</b> · Буст: <b id="boostBonusLabel">+0%</b> · Крит: <b id="critLabel">+0%</b>
     </div>
     <div class="active-boosts" id="activeBoosts"></div>
   </section>
@@ -64,11 +65,20 @@
   <section class="panel click-zone" id="clickZone">
     <div class="character">
       <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
-        <span id="characterName">Поняшка</span> <span aria-hidden="true">▾</span>
+        <span id="characterName">Поняшка</span>
+        <span id="characterKind" class="character-kind">без класу</span>
+        <span aria-hidden="true">▾</span>
       </button>
       <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
     </div>
     <button id="clickTarget" aria-label="Клікнути">🦄</button>
+
+    <!-- Ульта: енергія копиться за кліки, кнопка вмикається на повній шкалі. -->
+    <div class="ult-box">
+      <div class="ult-bar"><div id="ultEnergyBar"></div></div>
+      <button type="button" id="ultButton" disabled>Ульта</button>
+      <span class="hint" id="ultHint"></span>
+    </div>
   </section>
 
   <section class="panel shop">
@@ -94,9 +104,47 @@
     <div class="shop-list" id="blastBoostList"></div>
   </section>
 
-  <section class="panel shop">
-    <h2>Елементи Гармонії ✨ <small>(постійні бонуси за Іскри Дружби)</small></h2>
-    <div class="shop-list" id="harmonyShopList"></div>
+  <!-- Древо навичок. Вузли купуються за монетки 🪙 та Іскри ✨;
+       що саме працює — залежить від обраної поні (див. src/ponies). -->
+  <section class="panel shop skills">
+    <h2>Древо навичок 🌳 <small>(за монетки 🪙 та Іскри ✨)</small></h2>
+    <div class="skill-head">
+      <b id="skillPonyName">Поняшка</b>
+      <span class="skill-kind" id="skillPonyKind">без класу</span>
+      <p class="note" id="skillPonyHint"></p>
+    </div>
+
+    <div class="skill-branches">
+      <div class="skill-branch">
+        <h4>Гармонія ✨</h4>
+        <p class="note">Стовбур древа: діє завжди, хоч ким граєш.</p>
+        <div class="shop-list" id="harmonyBranchList"></div>
+      </div>
+
+      <div class="skill-branch is-personal">
+        <h4 id="personalBranchTitle">Навички поні</h4>
+        <p class="note" id="personalBranchHint"></p>
+        <div class="shop-list" id="personalBranchList"></div>
+      </div>
+
+      <div class="skill-branch">
+        <h4>Земні поні 🌾</h4>
+        <p class="note">Урожай і витривалість. Діє, поки обрана земна поні.</p>
+        <div class="shop-list" id="earthBranchList"></div>
+      </div>
+
+      <div class="skill-branch">
+        <h4>Пегаси ☁️</h4>
+        <p class="note">Швидкість і крити. Діє, поки обраний пегас.</p>
+        <div class="shop-list" id="pegasusBranchList"></div>
+      </div>
+
+      <div class="skill-branch">
+        <h4>Єдинороги 🦄</h4>
+        <p class="note">Магія, Іскри та сила ульти. Діє, поки обраний єдиноріг.</p>
+        <div class="shop-list" id="unicornBranchList"></div>
+      </div>
+    </div>
   </section>
 
   <div class="tools"><button id="resetBtn">Почати спочатку</button></div>

@@ -1,7 +1,7 @@
 /* Демо-запуск казіка в консолі: крутимо банер, зберігаємо історію
    й показуємо колекцію. Логіка живе в src/gacha та src/history. */
 
-import type { Character } from "./gacha/char.js"
+import type { Pony } from "./ponies/pony.js"
 import { drop } from "./gacha/drop.js"
 import { Pull } from "./gacha/core.js"
 import { formatPull, summarize } from "./gacha/report.js"
@@ -13,7 +13,7 @@ const PULL_COUNT = 100
 
 const banerChar = new Pull()
 const store = createFileStore()
-const results: (Character | undefined)[] = []
+const results: (Pony | undefined)[] = []
 
 for (let i = 0; i < PULL_COUNT; i++) {
     const char = drop(banerChar)

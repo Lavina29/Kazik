@@ -19,7 +19,8 @@
     "src/gacha-screen",
     "src/shared",
     "src/gacha",
-    "src/history"
+    "src/history",
+    "src/ponies"
   ],
   "exclude": [
     "src/history/fileStore.ts"

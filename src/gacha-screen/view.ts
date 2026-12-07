@@ -1,6 +1,6 @@
 /* Показ вікна банера: усе, що пише в DOM. Нічого не вирішує про ґачу. */
 
-import type { Character, Rarity } from '../gacha/char.js'
+import type { Pony, Rarity } from '../ponies/pony.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
 import type { CollectionEntry, HistoryStats } from '../history/types.js'
@@ -14,7 +14,7 @@ const RARITY_CLASS: Record<Rarity, string> = {
 
 export interface BanerView {
   /** Показати, що випало за останній крут. */
-  showResult(char: Character | undefined): void
+  showResult(char: Pony | undefined): void
   /** Показати лічильники гаранта. */
   showPity(baner: Pull): void
   /** Показати, кого вже зібрано. */
@@ -30,7 +30,7 @@ export function createBanerView(): BanerView {
 
   return {
     showResult(char) {
-      output.className = char ? 'result ' + RARITY_CLASS[char.raryti] : 'result'
+      output.className = char ? 'result ' + RARITY_CLASS[char.rarity] : 'result'
       output.textContent = formatPull(char)
     },
 
