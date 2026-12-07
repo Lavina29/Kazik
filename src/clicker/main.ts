@@ -7,9 +7,6 @@ import { pickSave } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
-import { bitsMultiplier } from '../events/catalog.js'
-import { createEventStore } from '../events/store.js'
-import { showActiveEvent } from '../events/ui/badge.js'
 import { el } from '../shared/dom.js'
 import { PonyClicker } from './game/PonyClicker.js'
 import { startAutosave, startPassiveIncome } from './game/loop.js'
@@ -23,10 +20,8 @@ import { buildShop } from './ui/shop.js'
 
 const account = createAccount()
 const cloud = createCloudSaver(account)
-const activeEvent = createEventStore().load()
 
 createAccountBar(account, { beforeSignOut: () => cloud.flush() })
-showActiveEvent(activeEvent)
 requireSignIn(account, user => startPonyClicker(user.id))
 
 async function startPonyClicker(userId: string): Promise<void> {
@@ -37,7 +32,6 @@ async function startPonyClicker(userId: string): Promise<void> {
       cloud.push(JSON.stringify(state))
     },
   })
-  game.eventMultiplier = bitsMultiplier(activeEvent)
   game.loadState(loadSavedState())
   await adoptCloudSave(game, account, userId)
 

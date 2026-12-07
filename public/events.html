@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<!-- Лише розмітка. Стилі — у styles/events.css, логіка — у src/events/ (зібране до js/). -->
+<!-- Заготовка сторінки івентів: поки лише вхід і порожнє меню.
+     Стилі — у styles/events.css, логіка — у src/events/ (зібране до js/). -->
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
@@ -13,7 +14,7 @@
 <script type="module" src="js/events/main.js"></script>
 </head>
 <body>
-<!-- Екран входу. Поки не увійшли, вкладки не видно. -->
+<!-- Екран входу. Поки не увійшли, сторінки не видно. -->
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
     <h1 class="auth-title">🎪 Івенти</h1>
@@ -44,13 +45,11 @@
 
   <h1>🎪 Івенти</h1>
 
-  <section class="panel events-intro">
-    <p id="currentEvent" class="current-event"></p>
-    <p class="note">Режим гри один на клікер і банер: міняє дохід у бітсах та шанси на банері.
-      Вибір зберігається одразу — клікер і банер підхоплять його, коли відкриєте їх.</p>
+  <!-- Сюди стане меню івентів. -->
+  <section class="panel events-empty" id="eventMenu">
+    <p class="events-empty-title">Тут буде меню івентів</p>
+    <p class="note">Поки що порожньо — самі івенти та вибір режиму гри зробимо пізніше.</p>
   </section>
-
-  <ul class="event-list" id="eventList"></ul>
 </div>
 
 </body>
