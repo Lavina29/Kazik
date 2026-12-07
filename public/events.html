@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!-- Лише розмітка. Стилі — у styles/events.css, логіка — у src/events/ (зібране до js/). -->
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Івенти</title>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/account.css">
+<link rel="stylesheet" href="styles/events.css">
+<script src="appwrite-config.js"></script>
+<script src="vendor/appwrite.js"></script>
+<script type="module" src="js/events/main.js"></script>
+</head>
+<body>
+<!-- Екран входу. Поки не увійшли, вкладки не видно. -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <h1 class="auth-title">🎪 Івенти</h1>
+    <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
+
+    <form class="auth-form" id="accountForm" novalidate hidden>
+      <h2 id="accountFormTitle">Вхід</h2>
+      <label for="accountEmail">Email</label>
+      <input id="accountEmail" type="email" required autocomplete="email">
+      <label id="accountNameRow" for="accountName">Ім'я</label>
+      <input id="accountName" type="text" autocomplete="nickname">
+      <label for="accountPassword">Пароль</label>
+      <input id="accountPassword" type="password" required minlength="8" autocomplete="current-password">
+      <p id="accountError" class="account-error" hidden></p>
+      <button type="submit" id="accountSubmit">Увійти</button>
+      <button type="button" id="accountSwitch" class="account-switch">Немає акаунта? Зареєструватися</button>
+    </form>
+  </div>
+</div>
+
+<div class="events-page" id="app" hidden>
+  <div class="account-bar" id="accountBar">
+    <a class="nav-link" href="index.html">← До клікера</a>
+    <a class="nav-link" href="gacha.html">🎲 Банер</a>
+    <span id="accountStatus" class="account-status"></span>
+    <button id="accountAction" type="button">Вийти</button>
+  </div>
+
+  <h1>🎪 Івенти</h1>
+
+  <section class="panel events-intro">
+    <p id="currentEvent" class="current-event"></p>
+    <p class="note">Режим гри один на клікер і банер: міняє дохід у бітсах та шанси на банері.
+      Вибір зберігається одразу — клікер і банер підхоплять його, коли відкриєте їх.</p>
+  </section>
+
+  <ul class="event-list" id="eventList"></ul>
+</div>
+
+</body>
+</html>

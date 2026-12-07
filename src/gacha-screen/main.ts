@@ -7,6 +7,9 @@ import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
+import { bannerRates } from '../events/catalog.js'
+import { createEventStore } from '../events/store.js'
+import { showActiveEvent } from '../events/ui/badge.js'
 import { drop } from '../gacha/drop.js'
 import { Pull } from '../gacha/core.js'
 import { buildCollection, historyStats, recordPull } from '../history/collection.js'
@@ -16,12 +19,15 @@ import { el } from '../shared/dom.js'
 import { createBanerView } from './view.js'
 
 const account = createAccount()
+const activeEvent = createEventStore().load()
 
 createAccountBar(account)
+showActiveEvent(activeEvent)
 requireSignIn(account, user => startBaner(user.id))
 
 async function startBaner(userId: string): Promise<void> {
-  const baner = new Pull()
+  // Шанси беремо з активного івенту: у звичайному режимі вони базові.
+  const baner = new Pull(bannerRates(activeEvent))
   const store = createWebStore()
   const view = createBanerView()
 

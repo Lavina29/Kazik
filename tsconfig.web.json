@@ -15,6 +15,7 @@
   },
   "include": [
     "src/clicker",
+    "src/events",
     "src/gacha-screen",
     "src/shared",
     "src/gacha",

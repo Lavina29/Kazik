@@ -40,6 +40,12 @@ export class PonyClicker {
   activeBoost: ActiveBoost | null = null
   /** вибраний персонаж; поки що це лише підпис над кнопкою */
   characterName: string = DEFAULT_CHARACTER
+  /**
+   * Множник бітсів від активного івенту (1 — звичайний режим).
+   * Ставиться ззовні (див. src/clicker/main.ts): гра не знає про івенти,
+   * знає лише число. У збереження не йде — режим зберігається окремо.
+   */
+  eventMultiplier = 1
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -127,10 +133,10 @@ export class PonyClicker {
 
   // ---------- Доходи ----------
   bitsPerHoofRaw(at: number = Date.now()): number {
-    return this.baseBitsPerHoof * (1 + this.harmonyBonus + this.boostBonus(at))
+    return this.baseBitsPerHoof * (1 + this.harmonyBonus + this.boostBonus(at)) * this.eventMultiplier
   }
   bitsPerSecondRaw(at: number = Date.now()): number {
-    return this.baseBitsPerSecond * (1 + this.harmonyBonus + this.boostBonus(at))
+    return this.baseBitsPerSecond * (1 + this.harmonyBonus + this.boostBonus(at)) * this.eventMultiplier
   }
 
   // ---------- Покращення ----------
