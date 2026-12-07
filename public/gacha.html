@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Лише розмітка. Стилі — у styles/gacha.css, логіка — у src/baner/ (зібране до js/). -->
+<!-- Лише розмітка. Стилі — у styles/gacha.css, логіка — у src/gacha-screen/ (зібране до js/). -->
 <html lang="uk">
 <head>
 <meta charset="utf-8">
@@ -35,11 +35,14 @@
   <div class="card" id="app" hidden>
   <div class="account-bar account-bar--dark" id="accountBar">
     <a class="nav-link" href="index.html">← До клікера</a>
+    <a class="nav-link" href="skills.html">🌳 Навички</a>
+    <a class="nav-link" href="events.html">🎪 Івенти</a>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
   </div>
     <h1>Банер</h1>
     <p class="muted">Крутіть банер: шанси, гарант і 50/50 рахує ґача з src/gacha.</p>
+    <p class="muted">Іскри Дружби: <b id="sparksLabel">0</b> · крутка коштує <b id="pullCost">120</b> ✨ · на 3★ падає матеріал прокачки</p>
 
     <div class="slot">
       <button id="pull" type="button">Pull</button>

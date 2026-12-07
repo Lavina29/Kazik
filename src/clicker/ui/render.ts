@@ -7,7 +7,7 @@ import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost, Currency } from '../types.js'
 import { el } from '../../shared/dom.js'
-import { formatNumber, formatPercent, formatTime } from './format.js'
+import { formatNumber, formatPercent, formatTime } from '../../shared/format.js'
 import type { ShopCards } from './shop.js'
 
 const currencyIcon = (currency: Currency): string => (currency === 'sparks' ? '✨' : '🪙')
@@ -20,14 +20,21 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     perSecond: el('perSecondLabel'),
     harmony: el('harmonyLabel'),
     boostBonus: el('boostBonusLabel'),
+    crit: el('critLabel'),
     sparkProgress: el('sparkProgress'),
     sparkHint: el('sparkHint'),
     activeBoosts: el('activeBoosts'),
     character: el('characterName'),
+    characterKind: el('characterKind'),
+    ultBar: el('ultEnergyBar'),
+    ultButton: el<HTMLButtonElement>('ultButton'),
+    ultHint: el('ultHint'),
   }
 
   function renderCharacter(): void {
-    labels.character.textContent = game.characterName
+    const pony = game.pony
+    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : game.characterName
+    labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
   }
 
   function renderWallet(now: number): void {
@@ -37,6 +44,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     labels.perSecond.textContent = formatNumber(Math.floor(game.bitsPerSecondRaw(now)))
     labels.harmony.textContent = formatPercent(game.harmonyBonus)
     labels.boostBonus.textContent = formatPercent(game.boostBonus(now))
+    labels.crit.textContent = formatPercent(game.powerAt(now).critChance)
 
     const sparkInfo = game.sparkInfo
     labels.sparkProgress.style.width = (sparkInfo.remaining / sparkInfo.costEach * 100) + '%'
@@ -83,17 +91,51 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
       card.button.disabled = !game.canBuyBoost(boost)
     })
 
-    renderActiveBoostChip(game.getActiveBoost(now), now)
+    renderChips(game.getActiveBoost(now), now)
   }
 
-  function renderActiveBoostChip(activeBoost: Boost | null, now: number): void {
+  function renderChips(activeBoost: Boost | null, now: number): void {
     labels.activeBoosts.replaceChildren()
-    if (!activeBoost) return
 
-    const chip = document.createElement('span')
-    chip.className = 'boost-chip' + (activeBoost.group === 'blast' ? ' blast' : '')
-    chip.textContent = activeBoost.name + ' · ' + formatPercent(activeBoost.bonus) + ' · ' + formatTime(game.boostSecondsLeft(now))
-    labels.activeBoosts.appendChild(chip)
+    if (activeBoost) {
+      const chip = document.createElement('span')
+      chip.className = 'boost-chip' + (activeBoost.group === 'blast' ? ' blast' : '')
+      chip.textContent = activeBoost.name + ' · ' + formatPercent(activeBoost.bonus) + ' · ' + formatTime(game.boostSecondsLeft(now))
+      labels.activeBoosts.appendChild(chip)
+    }
+
+    const ult = game.getActiveUlt(now)
+    if (ult) {
+      const chip = document.createElement('span')
+      chip.className = 'boost-chip ult'
+      chip.textContent = 'Ульта: ' + ult.name + ' · ' + formatTime(game.ultSecondsLeft(now))
+      labels.activeBoosts.appendChild(chip)
+    }
+  }
+
+  function renderUlt(now: number): void {
+    const ult = game.ultimate
+    const active = game.getActiveUlt(now)
+    const energyMax = game.ultEnergyMax
+
+    labels.ultBar.style.width = Math.min(100, game.ultEnergy / energyMax * 100) + '%'
+    labels.ultButton.disabled = !game.canCastUlt(now)
+
+    if (!ult) {
+      labels.ultButton.textContent = 'Ульта'
+      labels.ultHint.textContent = 'Обери поні — ульта з її древа навичок'
+      return
+    }
+    labels.ultButton.textContent = 'Ульта: ' + ult.name
+
+    if (active) {
+      labels.ultHint.textContent = 'Діє ще ' + formatTime(game.ultSecondsLeft(now))
+    } else if (!game.isUltimateUnlocked) {
+      labels.ultHint.textContent = 'Відкрий «' + ult.name + '» у древі навичок'
+    } else {
+      labels.ultHint.textContent = 'Енергія: ' + Math.floor(game.ultEnergy) + '/' + energyMax +
+        (game.ultEnergy >= energyMax ? ' — готово!' : ' (копиться за кліки)')
+    }
   }
 
   return function render(): void {
@@ -102,5 +144,6 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     renderWallet(now)
     renderUpgrades()
     renderBoosts(now)
+    renderUlt(now)
   }
 }

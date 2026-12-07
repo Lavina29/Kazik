@@ -1,20 +1,20 @@
 /* Що робити з історією: записати крут, зібрати колекцію, порахувати підсумки.
    Чисті функції — працюють однаково в ноді й у браузері. */
 
-import type { Character } from '../gacha/char.js'
-import { roster } from '../gacha/roster.js'
+import type { Pony } from '../ponies/pony.js'
+import { roster } from '../ponies/roster.js'
 import type { CollectionEntry, HistoryStats, HistoryStore, PullRecord } from './types.js'
 
-/** Персонаж -> запис історії. */
-export const toRecord = (char: Character, at: number = Date.now()): PullRecord => ({
+/** Поні -> запис історії. */
+export const toRecord = (char: Pony, at: number = Date.now()): PullRecord => ({
   at,
   name: char.name,
-  rarity: char.raryti,
+  rarity: char.rarity,
   standart: char.standart,
 })
 
 /** Записати крут, якщо він щось дав. Повертає сам запис або undefined. */
-export function recordPull(store: HistoryStore, char: Character | undefined): PullRecord | undefined {
+export function recordPull(store: HistoryStore, char: Pony | undefined): PullRecord | undefined {
   if (!char) return undefined
   const record = toRecord(char)
   store.append(record)
@@ -22,8 +22,8 @@ export function recordPull(store: HistoryStore, char: Character | undefined): Pu
 }
 
 /** Те саме для серії крутів: одне звернення до сховища. */
-export function recordPulls(store: HistoryStore, chars: (Character | undefined)[]): PullRecord[] {
-  const records = chars.filter((char): char is Character => Boolean(char)).map(char => toRecord(char))
+export function recordPulls(store: HistoryStore, chars: (Pony | undefined)[]): PullRecord[] {
+  const records = chars.filter((char): char is Pony => Boolean(char)).map(char => toRecord(char))
   store.appendMany(records)
   return records
 }
@@ -32,7 +32,7 @@ export function recordPulls(store: HistoryStore, chars: (Character | undefined)[
  * Список усіх персонажів, яких знає програма, разом із тим, скільки разів
  * кожен випав із банера. Спершу зібрані, далі — рідкість, далі — ім'я.
  */
-export function buildCollection(records: PullRecord[], characters: Character[] = roster): CollectionEntry[] {
+export function buildCollection(records: PullRecord[], characters: Pony[] = roster): CollectionEntry[] {
   const counts = new Map<string, { count: number; lastAt: number }>()
   for (const record of records) {
     const seen = counts.get(record.name)
@@ -47,7 +47,7 @@ export function buildCollection(records: PullRecord[], characters: Character[] =
       const seen = counts.get(char.name)
       return {
         name: char.name,
-        rarity: char.raryti,
+        rarity: char.rarity,
         standart: char.standart,
         count: seen?.count ?? 0,
         lastAt: seen?.lastAt ?? null,
@@ -59,7 +59,7 @@ export function buildCollection(records: PullRecord[], characters: Character[] =
       || a.name.localeCompare(b.name, 'uk'))
 }
 
-export function historyStats(records: PullRecord[], characters: Character[] = roster): HistoryStats {
+export function historyStats(records: PullRecord[], characters: Pony[] = roster): HistoryStats {
   const names = new Set(records.map(record => record.name))
   return {
     total: records.length,

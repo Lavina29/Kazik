@@ -1,9 +1,10 @@
-/* Меню персонажів над кнопкою-клікером.
-   Поки що вибір змінює лише підпис — це заготовка: сюди згодом стануть
-   вигляд персонажа й бонуси (див. PonyClicker.setCharacter). */
+/* Меню поні над кнопкою-клікером. Вибір тепер не косметичний: від нього
+   залежать класова гілка древа, персональні пасивки й ульта
+   (див. PonyClicker.setCharacter та src/ponies/power.ts). */
 
 import { DEFAULT_CHARACTER } from '../config.js'
-import { roster } from '../../gacha/roster.js'
+import { roster } from '../../ponies/roster.js'
+import { Pony } from '../../ponies/pony.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import { buildCollection } from '../../history/collection.js'
 import { createWebStore } from '../../history/webStore.js'
@@ -11,20 +12,26 @@ import { el } from '../../shared/dom.js'
 
 export interface CharacterOption {
   name: string
-  /** скільки разів вибитий на банері; 0 — ще не вибитий */
+  /** скільки разів вибита на банері; 0 — ще не вибита */
   count: number
+  /** сама поні; null — безкласова Поняшка за замовчуванням */
+  pony: Pony | null
 }
 
 export interface CharacterMenu {
   close(): void
 }
 
-/** Поняшка за замовчуванням + усі персонажі, яких знає програма. */
+/** Поняшка за замовчуванням + усі поні, яких знає програма. */
 export function characterOptions(): CharacterOption[] {
   const collection = buildCollection(createWebStore().load(), roster)
   return [
-    { name: DEFAULT_CHARACTER, count: 0 },
-    ...collection.map(entry => ({ name: entry.name, count: entry.count })),
+    { name: DEFAULT_CHARACTER, count: 0, pony: null },
+    ...collection.map(entry => ({
+      name: entry.name,
+      count: entry.count,
+      pony: Pony.findByName(entry.name) ?? null,
+    })),
   ]
 }
 
@@ -41,7 +48,7 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
     menu.replaceChildren(...characterOptions().map(option => renderOption(option, game.characterName, name => {
       game.setCharacter(name)
       close()
-      afterChange() // підпис оновить render()
+      afterChange() // підпис, древо й ульту оновить render()
     })))
     menu.hidden = false
     toggle.setAttribute('aria-expanded', 'true')
@@ -72,13 +79,14 @@ function renderOption(option: CharacterOption, current: string, onPick: (name: s
   button.type = 'button'
   button.setAttribute('role', 'option')
   button.setAttribute('aria-selected', String(option.name === current))
+  if (option.pony) button.title = option.pony.kindName + ' · ульта «' + option.pony.skills.ultimate.name + '»'
 
   const name = document.createElement('span')
-  name.textContent = option.name
+  name.textContent = option.pony ? option.pony.icon + ' ' + option.name : option.name
 
   const count = document.createElement('span')
   count.className = 'char-count'
-  count.textContent = option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибитий'
+  count.textContent = option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
 
   button.append(name, count)
   button.addEventListener('click', () => onPick(option.name))

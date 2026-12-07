@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/wallet.css">
 <link rel="stylesheet" href="styles/click-zone.css">
 <link rel="stylesheet" href="styles/shop.css">
+<link rel="stylesheet" href="styles/skills.css">
 <link rel="stylesheet" href="styles/modal.css">
 <link rel="stylesheet" href="styles/account.css">
 <script src="appwrite-config.js"></script>
@@ -40,6 +41,8 @@
 <div class="pony-game" id="app" hidden>
   <div class="account-bar" id="accountBar">
     <a class="nav-link" href="gacha.html">🎲 Банер</a>
+    <a class="nav-link" href="skills.html">🌳 Навички</a>
+    <a class="nav-link" href="events.html">🎪 Івенти</a>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
   </div>
@@ -55,7 +58,7 @@
     <div class="hint" id="sparkHint"></div>
     <div class="stats">
       За копитце: <b id="perHoofLabel">1</b> · За секунду: <b id="perSecondLabel">0</b><br>
-      Бонус Гармонії: <b id="harmonyLabel">+0%</b> · Буст: <b id="boostBonusLabel">+0%</b>
+      Бонус Гармонії: <b id="harmonyLabel">+0%</b> · Буст: <b id="boostBonusLabel">+0%</b> · Крит: <b id="critLabel">+0%</b>
     </div>
     <div class="active-boosts" id="activeBoosts"></div>
   </section>
@@ -63,11 +66,20 @@
   <section class="panel click-zone" id="clickZone">
     <div class="character">
       <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
-        <span id="characterName">Поняшка</span> <span aria-hidden="true">▾</span>
+        <span id="characterName">Поняшка</span>
+        <span id="characterKind" class="character-kind">без класу</span>
+        <span aria-hidden="true">▾</span>
       </button>
       <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
     </div>
     <button id="clickTarget" aria-label="Клікнути">🦄</button>
+
+    <!-- Ульта: енергія копиться за кліки, кнопка вмикається на повній шкалі. -->
+    <div class="ult-box">
+      <div class="ult-bar"><div id="ultEnergyBar"></div></div>
+      <button type="button" id="ultButton" disabled>Ульта</button>
+      <span class="hint" id="ultHint"></span>
+    </div>
   </section>
 
   <section class="panel shop">
@@ -91,11 +103,6 @@
     <div class="shop-list" id="sparksBoostList"></div>
     <h4>Вибухові пироги 🥧</h4>
     <div class="shop-list" id="blastBoostList"></div>
-  </section>
-
-  <section class="panel shop">
-    <h2>Елементи Гармонії ✨ <small>(постійні бонуси за Іскри Дружби)</small></h2>
-    <div class="shop-list" id="harmonyShopList"></div>
   </section>
 
   <div class="tools"><button id="resetBtn">Почати спочатку</button></div>

@@ -1,17 +1,22 @@
 /* Показ результатів: усе, що стосується виводу в консоль, зібрано тут. */
 
-import { Character } from "./char.js"
+import type { PullOutcome } from "./drop.js"
 
-/** Один крут одним рядком: «5★ Mari — банерний». */
-export const formatPull = (char: Character | undefined): string => {
-    if (!char) return "3★ — нічого цікавого"
-    const stars = "★".repeat(char.raryti)
-    return `${stars} ${char.name} — ${char.standart ? "стандартний" : "банерний"}`
+/** Один крут одним рядком: «5★ Mari (Єдиноріг) — банерна» або «3★ 🪶 Хмарне перо ×12». */
+export const formatPull = (outcome: PullOutcome): string => {
+    if (outcome.kind === "material") {
+        return `3★ ${outcome.material.icon} ${outcome.material.name} ×${outcome.amount}`
+    }
+    const { pony } = outcome
+    const stars = "★".repeat(pony.rarity)
+    return `${stars} ${pony.name} (${pony.kindName}) — ${pony.standart ? "стандартна" : "банерна"}`
 }
 
 /** Скільки чого випало за серію крутів. */
-export const summarize = (pulls: (Character | undefined)[]): string => {
-    const five = pulls.filter(char => char?.raryti === 5).length
-    const four = pulls.filter(char => char?.raryti === 4).length
-    return `Усього ${pulls.length} крутів: 5★ — ${five}, 4★ — ${four}, решта — порожні`
+export const summarize = (pulls: PullOutcome[]): string => {
+    const ponies = pulls.filter(outcome => outcome.kind === "pony")
+    const five = ponies.filter(outcome => outcome.pony.rarity === 5).length
+    const four = ponies.filter(outcome => outcome.pony.rarity === 4).length
+    const materials = pulls.length - ponies.length
+    return `Усього ${pulls.length} крутів: 5★ — ${five}, 4★ — ${four}, матеріалів — ${materials}`
 }

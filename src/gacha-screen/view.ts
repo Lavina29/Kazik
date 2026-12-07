@@ -1,10 +1,12 @@
 /* Показ вікна банера: усе, що пише в DOM. Нічого не вирішує про ґачу. */
 
-import type { Character, Rarity } from '../gacha/char.js'
+import type { PullOutcome } from '../gacha/drop.js'
+import type { Rarity } from '../ponies/pony.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
 import type { CollectionEntry, HistoryStats } from '../history/types.js'
 import { el } from '../shared/dom.js'
+import { formatNumber } from '../shared/format.js'
 
 /** Клас за рідкістю — кольори лежать у styles/gacha.css */
 const RARITY_CLASS: Record<Rarity, string> = {
@@ -14,24 +16,31 @@ const RARITY_CLASS: Record<Rarity, string> = {
 
 export interface BanerView {
   /** Показати, що випало за останній крут. */
-  showResult(char: Character | undefined): void
+  showResult(outcome: PullOutcome): void
   /** Показати лічильники гаранта. */
   showPity(baner: Pull): void
   /** Показати, кого вже зібрано. */
   showCollection(entries: CollectionEntry[], stats: HistoryStats): void
+  /** Показати Іскри та чи вистачає їх на крутку. */
+  showWallet(sparks: number, cost: number, canPull: boolean): void
 }
 
 export function createBanerView(): BanerView {
   const output = el('output')
   const status = el('status')
+  const sparksLabel = el('sparksLabel')
+  const costLabel = el('pullCost')
+  const pullButton = el<HTMLButtonElement>('pull')
   const collectionList = el('collectionList')
   const collectionCount = el('collectionCount')
   const historyStats = el('historyStats')
 
   return {
-    showResult(char) {
-      output.className = char ? 'result ' + RARITY_CLASS[char.raryti] : 'result'
-      output.textContent = formatPull(char)
+    showResult(outcome) {
+      output.className = outcome.kind === 'pony'
+        ? 'result ' + RARITY_CLASS[outcome.pony.rarity]
+        : 'result is-material'
+      output.textContent = formatPull(outcome)
     },
 
     showPity(baner) {
@@ -42,6 +51,13 @@ export function createBanerView(): BanerView {
       if (baner.garant) parts.push('гарант банерного 5★')
       if (baner.garant_4) parts.push('гарант банерного 4★')
       status.textContent = parts.join(' · ')
+    },
+
+    showWallet(sparks, cost, canPull) {
+      sparksLabel.textContent = formatNumber(sparks)
+      costLabel.textContent = formatNumber(cost)
+      pullButton.disabled = !canPull
+      pullButton.title = canPull ? '' : 'Потрібно ' + formatNumber(cost) + ' Іскор Дружби'
     },
 
     showCollection(entries, stats) {

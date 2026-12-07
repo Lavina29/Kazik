@@ -8,22 +8,50 @@
      game.loadState(obj)     -> завантажити стан
      options.onStateChange   -> викликається після змін
 
-   Увага: час дії бустів рахується через Date.now(); при реальному
+   Звідки беруться бонуси:
+     покращення магазину     -> upgradesOwned (бітси за клік і за секунду)
+     древо навичок           -> skillLevels + обрана поні (src/ponies)
+     бусти та ульта          -> тимчасові, рахуються від Date.now()
+
+   Увага: час дії бустів і ульти рахується через Date.now(); при реальному
    запуску сервер має перевіряти покупки та таймери сам.
    ==================================================================== */
 
-import { ASSUMED_CLICKS_PER_SECOND, DEFAULT_CHARACTER, DOWNGRADE_WARNING_TIME_SHARE, SPARKS_PER_TIER, UNLOCK_PREVIOUS_COUNT } from '../config.js'
+import {
+  ASSUMED_CLICKS_PER_SECOND,
+  PULL_COST_SPARKS,
+  BASE_CRIT_MULTIPLIER,
+  BASE_ENERGY_PER_CLICK,
+  DEFAULT_CHARACTER,
+  DEFAULT_ENERGY_CAP,
+  DOWNGRADE_WARNING_TIME_SHARE,
+  SPARKS_PER_TIER,
+  UNLOCK_PREVIOUS_COUNT,
+} from '../config.js'
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
+import { scaleBonuses, sumBonuses, type BonusGift, type Bonuses } from '../../ponies/bonuses.js'
+import { materialCatalog } from '../../materials/catalog.js'
+import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
+import { Pony } from '../../ponies/pony.js'
+import { isNodeMaxed, isNodeUnlocked, nodeCost, permanentBonuses } from '../../ponies/power.js'
+import '../../ponies/roster.js' // реєструє поні в Pony.all
+import type { Ultimate } from '../../ponies/skills.js'
+import { HARMONY_MIGRATION, type SkillNode } from '../../ponies/trees.js'
 import { computeSparkProgress, sparkCostOfTier } from './sparks.js'
-import type { ActiveBoost, Boost, BoostBlockReason, ClickerState, Currency, DowngradeWarning, SparkProgress, Upgrade, UpgradeKind } from '../types.js'
+import type { ActiveBoost, ActiveUlt, Boost, BoostBlockReason, ClickResult, ClickerState, Currency, DowngradeWarning, SparkProgress, Upgrade, UpgradeKind } from '../types.js'
 
 export interface PonyClickerOptions {
   onStateChange?: (state: ClickerState) => void
+  /** Випадковість — окремо, щоб тести могли підставити свою. */
+  random?: () => number
 }
 
 export class PonyClicker {
   private readonly onStateChange: (state: ClickerState) => void
+  private readonly random: () => number
+  /** Порахований набір постійних бонусів; скидається після кожної зміни. */
+  private bonusCache: Bonuses | null = null
 
   /** поточні бітси (ціле число) */
   bitsPurse = 0
@@ -38,11 +66,20 @@ export class PonyClicker {
   upgradesOwned: Record<string, number> = {}
   /** одночасно діє лише один буст */
   activeBoost: ActiveBoost | null = null
-  /** вибраний персонаж; поки що це лише підпис над кнопкою */
+  /** обрана поні: від неї залежать класові та персональні навички */
   characterName: string = DEFAULT_CHARACTER
+  /** куплені рівні вузлів древа навичок */
+  skillLevels: Record<string, number> = {}
+  /** накопичена кліками енергія ульти */
+  ultEnergy = 0
+  /** увімкнена ульта, якщо є */
+  activeUlt: ActiveUlt | null = null
+  /** матеріали прокачки: id матеріалу -> скільки є */
+  materials: Record<string, number> = {}
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
+    this.random = options.random ?? Math.random
     ponyUpgradeCatalog.forEach(upgrade => { this.upgradesOwned[upgrade.id] = 0 })
   }
 
@@ -53,15 +90,40 @@ export class PonyClicker {
     return ponyBoostCatalog.find(boost => boost.id === id)
   }
 
+  // ---------- Поні та її навички ----------
+  /** Обрана поні; null — грає безкласова Поняшка або невідоме ім'я. */
+  get pony(): Pony | null {
+    return Pony.findByName(this.characterName) ?? null
+  }
+
+  /** Постійні бонуси: стовбур «Гармонія» + гілка класу + пасивки обраної поні. */
+  get bonuses(): Bonuses {
+    if (!this.bonusCache) this.bonusCache = permanentBonuses(this.skillLevels, this.pony)
+    return this.bonusCache
+  }
+
+  /** Бонуси просто зараз: постійні плюс ульта, якщо вона ввімкнена. */
+  powerAt(at: number = Date.now()): Bonuses {
+    const fromUlt = this.ultGift(at)
+    return fromUlt ? sumBonuses([this.bonuses, fromUlt]) : this.bonuses
+  }
+
+  /** Після будь-якої зміни навичок чи поні бонуси треба перерахувати. */
+  private forgetBonuses(): void {
+    this.bonusCache = null
+  }
+
   // ---------- Базові значення ----------
   sumOwned(kind: UpgradeKind): number {
     return ponyUpgradeCatalog
       .filter(upgrade => upgrade.kind === kind)
       .reduce((sum, upgrade) => sum + upgrade.value * this.upgradesOwned[upgrade.id], 0)
   }
-  get baseBitsPerHoof(): number { return 1 + this.sumOwned('hoof') }
-  get baseBitsPerSecond(): number { return this.sumOwned('bakery') }
-  get harmonyBonus(): number { return Math.round(this.sumOwned('harmony') * 10000) / 10000 }
+  /** Бітси за клік без бустів і ульти — від цього рахуються ціни бустів. */
+  get baseBitsPerHoof(): number { return 1 + this.sumOwned('hoof') + this.bonuses.perHoof }
+  get baseBitsPerSecond(): number { return this.sumOwned('bakery') + this.bonuses.perSecond }
+  /** Постійний відсоток до всіх бітсів (колишні Елементи Гармонії). */
+  get harmonyBonus(): number { return Math.round(this.bonuses.allPercent * 10000) / 10000 }
 
   // ---------- Іскри ----------
   get sparkInfo(): SparkProgress { return computeSparkProgress(this.totalBitsMined) }
@@ -81,6 +143,10 @@ export class PonyClicker {
   }
   isBlastActive(at: number = Date.now()): boolean {
     return this.getActiveBoost(at)?.group === 'blast'
+  }
+  /** Скільки буст протримається саме в нас: земні поні вміють його розтягнути. */
+  boostDurationSec(boost: Boost): number {
+    return boost.durationSec * (1 + this.bonuses.boostTimePercent)
   }
 
   /**
@@ -125,12 +191,107 @@ export class PonyClicker {
     return { current, secondsLeft }
   }
 
+  // ---------- Ульта ----------
+  /** Ульта обраної поні — навіть якщо вузол у древі ще не куплений. */
+  get ultimate(): Ultimate | null {
+    return this.pony?.skills.ultimate ?? null
+  }
+  /** Вузол ульти куплений — кнопкою вже можна користуватися. */
+  get isUltimateUnlocked(): boolean {
+    const ult = this.ultimate
+    return !!ult && this.skillLevel(ult.id) > 0
+  }
+  /** Повна шкала енергії. Поки ульти немає — просто межа, щоб не росло вічно. */
+  get ultEnergyMax(): number {
+    return this.isUltimateUnlocked && this.ultimate ? this.ultimate.energyCost : DEFAULT_ENERGY_CAP
+  }
+  /** Скільки секунд протримається ульта: «Шлях алікорна» та подібні додають. */
+  ultDurationSec(ult: Ultimate): number {
+    return ult.durationSec + this.bonuses.ultSeconds
+  }
+  /** Ульта, що працює просто зараз (її могла ввімкнути й інша поні). */
+  getActiveUlt(at: number = Date.now()): Ultimate | null {
+    if (!this.activeUlt || this.activeUlt.until <= at) return null
+    return Pony.findByName(this.activeUlt.pony)?.skills.ultimate ?? null
+  }
+  ultSecondsLeft(at: number = Date.now()): number {
+    if (!this.activeUlt || !this.getActiveUlt(at)) return 0
+    return Math.max(0, Math.ceil((this.activeUlt.until - at) / 1000))
+  }
+  /** Бонуси ввімкненої ульти, посилені навичками на силу ульти. */
+  private ultGift(at: number): BonusGift | null {
+    const ult = this.getActiveUlt(at)
+    if (!ult) return null
+    return scaleBonuses(ult.bonuses, 1 + this.bonuses.ultPowerPercent)
+  }
+  canCastUlt(at: number = Date.now()): boolean {
+    const ult = this.ultimate
+    return !!ult && this.isUltimateUnlocked && !this.getActiveUlt(at) && this.ultEnergy >= ult.energyCost
+  }
+  /** Увімкнути ульту: енергія згорає, бонуси діють ultDurationSec секунд. */
+  castUlt(at: number = Date.now()): boolean {
+    const ult = this.ultimate
+    if (!ult || !this.canCastUlt(at)) return false
+    this.activeUlt = { pony: this.characterName, until: at + this.ultDurationSec(ult) * 1000 }
+    this.ultEnergy = 0
+    this.onStateChange(this.serialize())
+    return true
+  }
+
+  // ---------- Древо навичок ----------
+  findSkill(id: string): SkillNode | undefined {
+    return findSkillNode(id)
+  }
+  skillLevel(id: string): number {
+    return this.skillLevels[id] ?? 0
+  }
+  isSkillUnlocked(node: SkillNode): boolean {
+    return isNodeUnlocked(node, this.skillLevels)
+  }
+  isSkillMaxed(node: SkillNode): boolean {
+    return isNodeMaxed(node, this.skillLevels)
+  }
+  /** Ціна наступного рівня вузла. */
+  skillCost(node: SkillNode): number {
+    return nodeCost(node, this.skillLevel(node.id))
+  }
+  /** Скільки такої валюти (чи матеріалу) є на цей вузол. */
+  skillBalance(node: SkillNode): number {
+    return node.cost.currency === 'material'
+      ? this.materialBalance(node.cost.materialId)
+      : this.walletBalance(node.cost.currency)
+  }
+  canBuySkill(node: SkillNode): boolean {
+    return this.isSkillUnlocked(node)
+      && !this.isSkillMaxed(node)
+      && this.skillBalance(node) >= this.skillCost(node)
+  }
+  buySkill(id: string): boolean {
+    const node = this.findSkill(id)
+    if (!node || !this.canBuySkill(node)) return false
+
+    const price = this.skillCost(node)
+    if (node.cost.currency === 'material' && node.cost.materialId) {
+      this.materials[node.cost.materialId] = this.materialBalance(node.cost.materialId) - price
+    } else if (node.cost.currency !== 'material') {
+      this.spend(node.cost.currency, price)
+    }
+    this.skillLevels[id] = this.skillLevel(id) + 1
+    this.forgetBonuses()
+    this.onStateChange(this.serialize())
+    return true
+  }
+
   // ---------- Доходи ----------
   bitsPerHoofRaw(at: number = Date.now()): number {
-    return this.baseBitsPerHoof * (1 + this.harmonyBonus + this.boostBonus(at))
+    const power = this.powerAt(at)
+    const base = 1 + this.sumOwned('hoof') + power.perHoof
+    return base * (1 + power.allPercent + power.hoofPercent + this.boostBonus(at))
   }
   bitsPerSecondRaw(at: number = Date.now()): number {
-    return this.baseBitsPerSecond * (1 + this.harmonyBonus + this.boostBonus(at))
+    const power = this.powerAt(at)
+    const base = this.sumOwned('bakery') + power.perSecond
+    return base * (1 + power.allPercent + power.secondPercent + this.boostBonus(at))
   }
 
   // ---------- Покращення ----------
@@ -163,6 +324,31 @@ export class PonyClicker {
     else this.bitsPurse -= amount
   }
 
+  // ---------- Матеріали прокачки ----------
+  /** Скільки такого матеріалу зараз є. */
+  materialBalance(id: string | undefined): number {
+    return id ? this.materials[id] ?? 0 : 0
+  }
+  /** Поповнення з банера (див. src/gacha-screen/main.ts). */
+  addMaterial(id: string, amount: number): void {
+    if (amount <= 0) return
+    this.materials[id] = this.materialBalance(id) + amount
+    this.onStateChange(this.serialize())
+  }
+
+  // ---------- Банер ----------
+  /** Чи вистачає Іскор на крутку. */
+  canPull(): boolean {
+    return this.sparksOfFriendship >= PULL_COST_SPARKS
+  }
+  /** Списати Іскри за крутку. false — не вистачило, крутити не можна. */
+  payForPull(): boolean {
+    if (!this.canPull()) return false
+    this.sparksOfFriendship -= PULL_COST_SPARKS
+    this.onStateChange(this.serialize())
+    return true
+  }
+
   // ---------- Дії ----------
   /** Перетворює дробовий дохід на ціле число, а залишок переносить далі */
   toWholeBits(rawAmount: number): number {
@@ -177,16 +363,31 @@ export class PonyClicker {
     this.totalBitsMined += wholeAmount
     const sparksDue = computeSparkProgress(this.totalBitsMined).count
     if (sparksDue > this.sparksEverGranted) {
-      this.sparksOfFriendship += sparksDue - this.sparksEverGranted
+      const granted = sparksDue - this.sparksEverGranted
+      this.sparksOfFriendship += granted + this.luckySparks(granted)
       this.sparksEverGranted = sparksDue
     }
   }
 
-  clickHoof(): number {
-    const gained = this.toWholeBits(this.bitsPerHoofRaw())
+  /** Єдинороги вміють розщепити Іскру: кожна має шанс прийти вдвох. */
+  private luckySparks(granted: number): number {
+    const luck = this.bonuses.sparkLuck
+    if (luck <= 0) return 0
+    let extra = 0
+    for (let i = 0; i < granted; i++) if (this.random() < luck) extra++
+    return extra
+  }
+
+  clickHoof(at: number = Date.now()): ClickResult {
+    const power = this.powerAt(at)
+    const crit = power.critChance > 0 && this.random() < power.critChance
+    const multiplier = crit ? BASE_CRIT_MULTIPLIER + power.critPower : 1
+
+    const gained = this.toWholeBits(this.bitsPerHoofRaw(at) * multiplier)
     this.earnBits(gained)
+    this.ultEnergy = Math.min(this.ultEnergyMax, this.ultEnergy + BASE_ENERGY_PER_CLICK + this.bonuses.energyPerClick)
     this.onStateChange(this.serialize())
-    return gained
+    return { gained, crit }
   }
 
   /** Викликається рівно раз на кожну повну секунду */
@@ -209,16 +410,18 @@ export class PonyClicker {
     const boost = this.findBoost(id)
     if (!boost || !this.canBuyBoost(boost)) return false
     this.spend(boost.currency, this.boostPrice(boost))
-    this.activeBoost = { id, until: Date.now() + boost.durationSec * 1000 }
+    this.activeBoost = { id, until: Date.now() + this.boostDurationSec(boost) * 1000 }
     this.onStateChange(this.serialize())
     return true
   }
 
-  /** Поки міняє лише ім'я. Сюди ж згодом стануть вигляд і бонуси персонажа. */
+  /** Зміна поні міняє і клас, і персональні навички — бонуси перераховуються. */
   setCharacter(name: string): boolean {
     const chosen = name.trim() || DEFAULT_CHARACTER
     if (chosen === this.characterName) return false
     this.characterName = chosen
+    this.forgetBonuses()
+    this.ultEnergy = Math.min(this.ultEnergy, this.ultEnergyMax)
     this.onStateChange(this.serialize())
     return true
   }
@@ -239,6 +442,10 @@ export class PonyClicker {
       upgradesOwned: { ...this.upgradesOwned },
       activeBoost: this.activeBoost ? { ...this.activeBoost } : null,
       characterName: this.characterName,
+      skillLevels: { ...this.skillLevels },
+      materials: { ...this.materials },
+      ultEnergy: this.ultEnergy,
+      activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
     }
   }
 
@@ -257,9 +464,46 @@ export class PonyClicker {
     this.characterName = typeof source.characterName === 'string' && source.characterName.trim()
       ? source.characterName
       : DEFAULT_CHARACTER
+    this.skillLevels = readSkillLevels(source)
+    this.materials = readMaterials(source)
+    this.forgetBonuses()
+
     const saved = source.activeBoost
     this.activeBoost = saved && this.findBoost(saved.id) && Number(saved.until) > 0
       ? { id: saved.id, until: Number(saved.until) }
       : null
+
+    const savedUlt = source.activeUlt
+    this.activeUlt = savedUlt && Pony.findByName(savedUlt.pony) && Number(savedUlt.until) > 0
+      ? { pony: savedUlt.pony, until: Number(savedUlt.until) }
+      : null
+    this.ultEnergy = Math.max(0, Math.min(Math.floor(Number(source.ultEnergy)) || 0, this.ultEnergyMax))
   }
+}
+
+/**
+ * Рівні вузлів древа зі збереження. Заразом переносимо старі Елементи
+ * Гармонії з магазину в стовбур древа — щоб куплене за Іскри не пропало.
+ */
+function readSkillLevels(source: Partial<ClickerState>): Record<string, number> {
+  const levels: Record<string, number> = {}
+
+  for (const node of skillNodes) {
+    const saved = Math.floor(Number(source.skillLevels?.[node.id])) || 0
+    if (saved > 0) levels[node.id] = Math.min(saved, node.maxLevel)
+  }
+  for (const [oldId, nodeId] of Object.entries(HARMONY_MIGRATION)) {
+    if ((Number(source.upgradesOwned?.[oldId]) || 0) > 0) levels[nodeId] = 1
+  }
+  return levels
+}
+
+/** Матеріали зі збереження: лишаємо тільки відомі й тільки додатні. */
+function readMaterials(source: Partial<ClickerState>): Record<string, number> {
+  const purse: Record<string, number> = {}
+  for (const material of materialCatalog) {
+    const saved = Math.floor(Number(source.materials?.[material.id])) || 0
+    if (saved > 0) purse[material.id] = saved
+  }
+  return purse
 }

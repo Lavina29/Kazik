@@ -1,13 +1,18 @@
 /* Точка входу сторінки банера: з'єднує ґачу (src/gacha), історію
-   (src/history), акаунт (src/account) і вікно (view.ts).
-   Банер відкривається лише після входу — див. requireSignIn. */
+   (src/history), гаманець (src/clicker/save.ts), акаунт і вікно (view.ts).
+   Банер відкривається лише після входу — див. requireSignIn.
+
+   Крутка коштує Іскри, а 3★ дає матеріал прокачки — і те, і те живе
+   в тому самому збереженні, що й клікер. */
 
 import { createAccount } from '../account/index.js'
 import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
-import { drop } from '../gacha/drop.js'
+import { PULL_COST_SPARKS } from '../clicker/config.js'
+import { adoptCloudSave, createGameSession } from '../clicker/save.js'
+import { drop, ponyOf } from '../gacha/drop.js'
 import { Pull } from '../gacha/core.js'
 import { buildCollection, historyStats, recordPull } from '../history/collection.js'
 import type { HistoryStore, PullRecord } from '../history/types.js'
@@ -16,8 +21,10 @@ import { el } from '../shared/dom.js'
 import { createBanerView } from './view.js'
 
 const account = createAccount()
+// Гаманець спільний із клікером: звідси беруться Іскри й сюди лягають матеріали.
+const { game: wallet, cloud } = createGameSession(account)
 
-createAccountBar(account)
+createAccountBar(account, { beforeSignOut: () => cloud.flush() })
 requireSignIn(account, user => startBaner(user.id))
 
 async function startBaner(userId: string): Promise<void> {
@@ -29,17 +36,33 @@ async function startBaner(userId: string): Promise<void> {
     const records = store.load()
     view.showCollection(buildCollection(records), historyStats(records))
   }
+  const refreshWallet = (): void => {
+    view.showWallet(wallet.sparksOfFriendship, PULL_COST_SPARKS, wallet.canPull())
+  }
 
   view.showPity(baner)
   refreshCollection()
+  refreshWallet()
+
+  // Після входу зводимо з хмарою і гаманець, і історію круток.
+  await adoptCloudSave(wallet, account, userId)
+  refreshWallet()
   await adoptCloudHistory(store, account, userId, refreshCollection)
 
   el<HTMLButtonElement>('pull').addEventListener('click', () => {
-    const char = drop(baner)
-    const record = recordPull(store, char)
-    view.showResult(char)
+    // Спершу платимо: не вистачило Іскор — крутка не відбувається.
+    if (!wallet.payForPull()) {
+      refreshWallet()
+      return
+    }
+    const outcome = drop(baner)
+    if (outcome.kind === 'material') wallet.addMaterial(outcome.material.id, outcome.amount)
+
+    const record = recordPull(store, ponyOf(outcome))
+    view.showResult(outcome)
     view.showPity(baner)
     refreshCollection()
+    refreshWallet()
     pushToCloud(account, userId, record)
   })
 

@@ -1,9 +1,11 @@
 /* Спільні типи клікера. Тут немає ні логіки, ні DOM — лише опис даних. */
 
-export type Currency = 'bits' | 'sparks'
+import type { Currency } from '../shared/currency.js'
 
-/** hoof — за клік, bakery — щосекунди, harmony — постійний бонус (частка) */
-export type UpgradeKind = 'hoof' | 'bakery' | 'harmony'
+export type { Currency } from '../shared/currency.js'
+
+/** hoof — за клік, bakery — щосекунди. Постійні бонуси переїхали в древо навичок. */
+export type UpgradeKind = 'hoof' | 'bakery'
 
 /** bits/sparks — звичайні бусти за відповідну валюту, blast — вибухові пироги */
 export type BoostGroup = 'bits' | 'sparks' | 'blast'
@@ -14,12 +16,12 @@ export interface Upgrade {
   desc: string
   currency: Currency
   kind: UpgradeKind
-  /** скільки додає: бітсів за клік / за секунду, або частка бонусу для harmony */
+  /** скільки додає: бітсів за клік або за секунду */
   value: number
   baseCost: number
   /** у скільки разів дорожчає кожна наступна копія */
   growth: number
-  /** для одноразових покупок (Елементи Гармонії) */
+  /** для одноразових покупок */
   maxOwned?: number
   /** попереднє покращення в ланцюжку; null — початок ланцюжка */
   previousId: string | null
@@ -44,6 +46,20 @@ export interface ActiveBoost {
   until: number
 }
 
+/** Увімкнена ульта. Пам'ятаємо поні, бо саме її ульта зараз працює. */
+export interface ActiveUlt {
+  /** ім'я поні, яка ввімкнула ульту */
+  pony: string
+  /** час закінчення, Date.now() + тривалість */
+  until: number
+}
+
+/** Що дав клік: скільки бітсів і чи був він критичним. */
+export interface ClickResult {
+  gained: number
+  crit: boolean
+}
+
 /** Стан, який ходить між грою, сховищем і (в майбутньому) сервером. */
 export interface ClickerState {
   bitsPurse: number
@@ -53,8 +69,16 @@ export interface ClickerState {
   fractionCarry: number
   upgradesOwned: Record<string, number>
   activeBoost: ActiveBoost | null
-  /** вибраний персонаж; поки впливає лише на підпис */
+  /** вибрана поні: від неї залежать класові та персональні навички */
   characterName: string
+  /** куплені рівні вузлів древа навичок; вузол без запису — нуль */
+  skillLevels: Record<string, number>
+  /** матеріали прокачки з банера: id матеріалу -> скільки є */
+  materials: Record<string, number>
+  /** накопичена енергія ульти */
+  ultEnergy: number
+  /** увімкнена ульта, якщо є */
+  activeUlt: ActiveUlt | null
 }
 
 export interface SparkProgress {

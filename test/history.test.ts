@@ -2,12 +2,12 @@ import assert from 'node:assert'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { roster } from '../src/gacha/roster.js'
+import { roster } from '../src/ponies/roster.js'
 import { buildCollection, historyStats, recordPull, recordPulls, toRecord } from '../src/history/collection.js'
 import { createFileStore } from '../src/history/fileStore.js'
 import { parseRecords } from '../src/history/parse.js'
 
-const mari = roster[0]      // 5★ банерний
+const mari = roster[0]      // 5★ банерна
 const artem = roster[1]     // 5★ стандартний
 
 describe('history', () => {

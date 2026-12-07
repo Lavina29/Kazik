@@ -15,10 +15,14 @@
   },
   "include": [
     "src/clicker",
+    "src/events",
     "src/gacha-screen",
+    "src/skills-screen",
+    "src/materials",
     "src/shared",
     "src/gacha",
-    "src/history"
+    "src/history",
+    "src/ponies"
   ],
   "exclude": [
     "src/history/fileStore.ts"

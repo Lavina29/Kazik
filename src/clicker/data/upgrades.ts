@@ -12,10 +12,6 @@ const chain = (items: UpgradeDefinition[]): Upgrade[] =>
     previousId: index > 0 ? items[index - 1].id : null,
   }))
 
-/** Поза ланцюжком: доступні одразу. */
-const standalone = (items: UpgradeDefinition[]): Upgrade[] =>
-  items.map(upgrade => ({ ...upgrade, previousId: null }))
-
 /** Активні: додають бітси за клік. */
 export const hoofUpgrades = chain([
   { id: 'luckyHorseshoe', name: 'Підкова на щастя',  desc: '+1 бітс за клік',       currency: 'bits', kind: 'hoof', value: 1,    baseCost: 15,       growth: 1.15 },
@@ -38,22 +34,7 @@ export const bakeryUpgrades = chain([
   { id: 'equestriaVault', name: 'Скарбниця Еквестрії',     desc: '+300 000 бітсів щосекунди', currency: 'bits', kind: 'bakery', value: 300000, baseCost: 200000000, growth: 1.15 },
 ])
 
-/** Постійні бонуси за Іскри Дружби (одноразові), разом +15%. */
-export const harmonyUpgrades = standalone([
-  { id: 'elementHonesty',    name: 'Елемент Чесності',     desc: '+0,5% до всіх бітсів назавжди', currency: 'sparks', kind: 'harmony', value: 0.005, baseCost: 3,   growth: 1, maxOwned: 1 },
-  { id: 'elementKindness',   name: 'Елемент Доброти',      desc: '+0,5% до всіх бітсів назавжди', currency: 'sparks', kind: 'harmony', value: 0.005, baseCost: 5,   growth: 1, maxOwned: 1 },
-  { id: 'elementLaughter',   name: 'Елемент Сміху',        desc: '+1% до всіх бітсів назавжди',   currency: 'sparks', kind: 'harmony', value: 0.01,  baseCost: 8,   growth: 1, maxOwned: 1 },
-  { id: 'elementGenerosity', name: 'Елемент Щедрості',     desc: '+1% до всіх бітсів назавжди',   currency: 'sparks', kind: 'harmony', value: 0.01,  baseCost: 12,  growth: 1, maxOwned: 1 },
-  { id: 'elementLoyalty',    name: 'Елемент Вірності',     desc: '+1,5% до всіх бітсів назавжди', currency: 'sparks', kind: 'harmony', value: 0.015, baseCost: 18,  growth: 1, maxOwned: 1 },
-  { id: 'elementMagic',      name: 'Елемент Магії',        desc: '+1,5% до всіх бітсів назавжди', currency: 'sparks', kind: 'harmony', value: 0.015, baseCost: 27,  growth: 1, maxOwned: 1 },
-  { id: 'starAmulet',        name: 'Зоряний амулет',       desc: '+2% до всіх бітсів назавжди',   currency: 'sparks', kind: 'harmony', value: 0.02,  baseCost: 40,  growth: 1, maxOwned: 1 },
-  { id: 'moonPendant',       name: 'Місячний кулон',       desc: '+2% до всіх бітсів назавжди',   currency: 'sparks', kind: 'harmony', value: 0.02,  baseCost: 60,  growth: 1, maxOwned: 1 },
-  { id: 'sunCharm',          name: 'Сонячний оберіг',      desc: '+2,5% до всіх бітсів назавжди', currency: 'sparks', kind: 'harmony', value: 0.025, baseCost: 90,  growth: 1, maxOwned: 1 },
-  { id: 'crystalTalisman',   name: 'Кришталевий талісман', desc: '+2,5% до всіх бітсів назавжди', currency: 'sparks', kind: 'harmony', value: 0.025, baseCost: 130, growth: 1, maxOwned: 1 },
-])
-
 export const ponyUpgradeCatalog: Upgrade[] = [
   ...hoofUpgrades,
   ...bakeryUpgrades,
-  ...harmonyUpgrades,
 ]

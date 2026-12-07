@@ -1,13 +1,14 @@
 /* Побудова карток магазину: покращення та бусти.
+   Постійні бонуси тепер живуть у древі навичок — див. skillTree.ts.
    Тут лише створення й розкладання по колонках — тексти оновлює render.ts */
 
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost, BoostGroup, UpgradeKind } from '../types.js'
-import { createCard, type Card } from './card.js'
+import { createCard, type Card } from '../../shared/card.js'
 import { el } from '../../shared/dom.js'
-import { formatDuration, formatPercent, formatTime } from './format.js'
+import { formatDuration, formatPercent, formatTime } from '../../shared/format.js'
 import type { ConfirmDialog } from './modal.js'
 
 export interface ShopCards {
@@ -25,7 +26,6 @@ function buildUpgradeCards(game: PonyClicker, afterBuy: () => void): Record<stri
   const lists: Record<UpgradeKind, HTMLElement> = {
     hoof: el('hoofShopList'),
     bakery: el('bakeryShopList'),
-    harmony: el('harmonyShopList'),
   }
 
   const cards: Record<string, Card> = {}
