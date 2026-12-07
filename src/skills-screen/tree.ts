@@ -2,12 +2,12 @@
    оновлює render.ts. Персональні гілки будуємо всім поні одразу й ховаємо
    всі, крім обраної, — так не доводиться перебудовувати розмітку. */
 
-import { roster } from '../../ponies/roster.js'
-import { classBranches, harmonyBranch, personalBranch, type SkillBranch, type SkillNode } from '../../ponies/trees.js'
-import type { PonyClicker } from '../game/PonyClicker.js'
-import { el } from '../../shared/dom.js'
-import { createCard, type Card } from './card.js'
-import { describeNode } from './skillText.js'
+import { roster } from '../ponies/roster.js'
+import { classBranches, harmonyBranch, personalBranch, type SkillBranch, type SkillNode } from '../ponies/trees.js'
+import type { PonyClicker } from '../clicker/game/PonyClicker.js'
+import { el } from '../shared/dom.js'
+import { createCard, type Card } from '../shared/card.js'
+import { describeNode } from './text.js'
 
 export interface SkillCards {
   /** картка кожного вузла древа за його id */

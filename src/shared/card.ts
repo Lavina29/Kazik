@@ -1,6 +1,6 @@
 /* Одна картка магазину: заголовок, опис і кнопка купівлі. */
 
-import { child } from '../../shared/dom.js'
+import { child } from './dom.js'
 
 export interface Card {
   root: HTMLElement

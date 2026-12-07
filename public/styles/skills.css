@@ -1,4 +1,40 @@
-/* Древо навичок: гілки, вузли та шкала ульти. */
+/* Древо навичок: матеріали, гілки, вузли та шкала ульти.
+   Сторінка навичок — skills.html; шкала ульти живе на сторінці клікера. */
+
+/* --- Матеріали прокачки --- */
+.materials {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.material {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  border: 2px solid #eadcff;
+  border-radius: 12px;
+  padding: 6px 10px;
+  font-size: .85rem;
+}
+/* Матеріал обраної поні — той, яким вона качається. */
+.material.is-own { border-color: var(--accent2); background: #fff7fd; }
+.material-icon { font-size: 1.1rem; }
+.material-name { flex: 1; }
+.material b { font-variant-numeric: tabular-nums; }
+
+/* --- Вибір поні в рядку заголовка (у клікері він висить над кнопкою) --- */
+.character--inline {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  display: inline-block;
+}
 
 .skills .skill-head {
   display: flex;

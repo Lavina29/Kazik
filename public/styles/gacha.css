@@ -37,6 +37,8 @@ h1 { margin: 0 0 4px; font-size: 20px; }
 .result { margin: 18px 0 0; min-height: 1.6em; }
 .result.is-five { color: #f5b82e; font-weight: bold; }
 .result.is-four { color: #c08bff; }
+/* 3★ — матеріал прокачки: не персонаж, але й не порожньо. */
+.result.is-material { color: #7fd8c0; }
 
 #status { display: block; margin-top: 14px; font-size: 12px; }
 

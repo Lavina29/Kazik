@@ -19,6 +19,7 @@
 
 import {
   ASSUMED_CLICKS_PER_SECOND,
+  PULL_COST_SPARKS,
   BASE_CRIT_MULTIPLIER,
   BASE_ENERGY_PER_CLICK,
   DEFAULT_CHARACTER,
@@ -30,6 +31,7 @@ import {
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import { scaleBonuses, sumBonuses, type BonusGift, type Bonuses } from '../../ponies/bonuses.js'
+import { materialCatalog } from '../../materials/catalog.js'
 import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
 import { Pony } from '../../ponies/pony.js'
 import { isNodeMaxed, isNodeUnlocked, nodeCost, permanentBonuses } from '../../ponies/power.js'
@@ -72,6 +74,8 @@ export class PonyClicker {
   ultEnergy = 0
   /** увімкнена ульта, якщо є */
   activeUlt: ActiveUlt | null = null
+  /** матеріали прокачки: id матеріалу -> скільки є */
+  materials: Record<string, number> = {}
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -251,15 +255,27 @@ export class PonyClicker {
   skillCost(node: SkillNode): number {
     return nodeCost(node, this.skillLevel(node.id))
   }
+  /** Скільки такої валюти (чи матеріалу) є на цей вузол. */
+  skillBalance(node: SkillNode): number {
+    return node.cost.currency === 'material'
+      ? this.materialBalance(node.cost.materialId)
+      : this.walletBalance(node.cost.currency)
+  }
   canBuySkill(node: SkillNode): boolean {
     return this.isSkillUnlocked(node)
       && !this.isSkillMaxed(node)
-      && this.walletBalance(node.cost.currency) >= this.skillCost(node)
+      && this.skillBalance(node) >= this.skillCost(node)
   }
   buySkill(id: string): boolean {
     const node = this.findSkill(id)
     if (!node || !this.canBuySkill(node)) return false
-    this.spend(node.cost.currency, this.skillCost(node))
+
+    const price = this.skillCost(node)
+    if (node.cost.currency === 'material' && node.cost.materialId) {
+      this.materials[node.cost.materialId] = this.materialBalance(node.cost.materialId) - price
+    } else if (node.cost.currency !== 'material') {
+      this.spend(node.cost.currency, price)
+    }
     this.skillLevels[id] = this.skillLevel(id) + 1
     this.forgetBonuses()
     this.onStateChange(this.serialize())
@@ -306,6 +322,31 @@ export class PonyClicker {
   spend(currency: Currency, amount: number): void {
     if (currency === 'sparks') this.sparksOfFriendship -= amount
     else this.bitsPurse -= amount
+  }
+
+  // ---------- Матеріали прокачки ----------
+  /** Скільки такого матеріалу зараз є. */
+  materialBalance(id: string | undefined): number {
+    return id ? this.materials[id] ?? 0 : 0
+  }
+  /** Поповнення з банера (див. src/gacha-screen/main.ts). */
+  addMaterial(id: string, amount: number): void {
+    if (amount <= 0) return
+    this.materials[id] = this.materialBalance(id) + amount
+    this.onStateChange(this.serialize())
+  }
+
+  // ---------- Банер ----------
+  /** Чи вистачає Іскор на крутку. */
+  canPull(): boolean {
+    return this.sparksOfFriendship >= PULL_COST_SPARKS
+  }
+  /** Списати Іскри за крутку. false — не вистачило, крутити не можна. */
+  payForPull(): boolean {
+    if (!this.canPull()) return false
+    this.sparksOfFriendship -= PULL_COST_SPARKS
+    this.onStateChange(this.serialize())
+    return true
   }
 
   // ---------- Дії ----------
@@ -402,6 +443,7 @@ export class PonyClicker {
       activeBoost: this.activeBoost ? { ...this.activeBoost } : null,
       characterName: this.characterName,
       skillLevels: { ...this.skillLevels },
+      materials: { ...this.materials },
       ultEnergy: this.ultEnergy,
       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
     }
@@ -423,6 +465,7 @@ export class PonyClicker {
       ? source.characterName
       : DEFAULT_CHARACTER
     this.skillLevels = readSkillLevels(source)
+    this.materials = readMaterials(source)
     this.forgetBonuses()
 
     const saved = source.activeBoost
@@ -453,4 +496,14 @@ function readSkillLevels(source: Partial<ClickerState>): Record<string, number> 
     if ((Number(source.upgradesOwned?.[oldId]) || 0) > 0) levels[nodeId] = 1
   }
   return levels
+}
+
+/** Матеріали зі збереження: лишаємо тільки відомі й тільки додатні. */
+function readMaterials(source: Partial<ClickerState>): Record<string, number> {
+  const purse: Record<string, number> = {}
+  for (const material of materialCatalog) {
+    const saved = Math.floor(Number(source.materials?.[material.id])) || 0
+    if (saved > 0) purse[material.id] = saved
+  }
+  return purse
 }

@@ -73,6 +73,8 @@ export interface ClickerState {
   characterName: string
   /** куплені рівні вузлів древа навичок; вузол без запису — нуль */
   skillLevels: Record<string, number>
+  /** матеріали прокачки з банера: id матеріалу -> скільки є */
+  materials: Record<string, number>
   /** накопичена енергія ульти */
   ultEnergy: number
   /** увімкнена ульта, якщо є */

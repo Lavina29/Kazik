@@ -10,9 +10,17 @@
    нікому не заборонено, просто бонус мовчить, поки не обереш відповідну поні. */
 
 import type { Pony, PonyKind } from './pony.js'
-import type { Skill, Ultimate } from './skills.js'
+import { materialFor } from '../materials/catalog.js'
+import type { Skill, SkillCost, Ultimate } from './skills.js'
+
+/** Ціна вузла. Для матеріалу вже відомо, якого саме. */
+export interface NodeCost extends SkillCost {
+  /** заповнене лише для currency === 'material' */
+  materialId?: string
+}
 
 export interface SkillNode extends Skill {
+  cost: NodeCost
   /** вузли, які треба відкрити раніше; порожньо — корінь гілки */
   requires: string[]
   /** скільки разів можна прокачати (1 — одноразовий вузол) */
@@ -156,6 +164,10 @@ export const classBranches: Record<PonyKind, SkillBranch> = {
 export function personalBranch(pony: Pony): SkillBranch {
   const { ultimate, passives } = pony.skills
   const ordered: Skill[] = [ultimate, ...passives]
+  // «Свій» матеріал поні: її клас + її рідкість.
+  const own = materialFor(pony.kind, pony.rarity)
+  const priceOf = (cost: Skill['cost']): NodeCost =>
+    cost.currency === 'material' ? { ...cost, materialId: own.id } : cost
 
   return {
     id: 'personal.' + pony.name,
@@ -165,7 +177,7 @@ export function personalBranch(pony: Pony): SkillBranch {
     nodes: ordered.map((skill, index) => node({
       id: skill.id,
       name: skill.name,
-      cost: skill.cost,
+      cost: priceOf(skill.cost),
       bonuses: skill.bonuses,
       note: skill.note,
       ultimate: skill.id === ultimate.id ? ultimate : undefined,

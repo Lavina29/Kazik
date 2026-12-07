@@ -41,6 +41,7 @@
 <div class="pony-game" id="app" hidden>
   <div class="account-bar" id="accountBar">
     <a class="nav-link" href="gacha.html">🎲 Банер</a>
+    <a class="nav-link" href="skills.html">🌳 Навички</a>
     <a class="nav-link" href="events.html">🎪 Івенти</a>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
@@ -102,49 +103,6 @@
     <div class="shop-list" id="sparksBoostList"></div>
     <h4>Вибухові пироги 🥧</h4>
     <div class="shop-list" id="blastBoostList"></div>
-  </section>
-
-  <!-- Древо навичок. Вузли купуються за монетки 🪙 та Іскри ✨;
-       що саме працює — залежить від обраної поні (див. src/ponies). -->
-  <section class="panel shop skills">
-    <h2>Древо навичок 🌳 <small>(за монетки 🪙 та Іскри ✨)</small></h2>
-    <div class="skill-head">
-      <b id="skillPonyName">Поняшка</b>
-      <span class="skill-kind" id="skillPonyKind">без класу</span>
-      <p class="note" id="skillPonyHint"></p>
-    </div>
-
-    <div class="skill-branches">
-      <div class="skill-branch">
-        <h4>Гармонія ✨</h4>
-        <p class="note">Стовбур древа: діє завжди, хоч ким граєш.</p>
-        <div class="shop-list" id="harmonyBranchList"></div>
-      </div>
-
-      <div class="skill-branch is-personal">
-        <h4 id="personalBranchTitle">Навички поні</h4>
-        <p class="note" id="personalBranchHint"></p>
-        <div class="shop-list" id="personalBranchList"></div>
-      </div>
-
-      <div class="skill-branch">
-        <h4>Земні поні 🌾</h4>
-        <p class="note">Урожай і витривалість. Діє, поки обрана земна поні.</p>
-        <div class="shop-list" id="earthBranchList"></div>
-      </div>
-
-      <div class="skill-branch">
-        <h4>Пегаси ☁️</h4>
-        <p class="note">Швидкість і крити. Діє, поки обраний пегас.</p>
-        <div class="shop-list" id="pegasusBranchList"></div>
-      </div>
-
-      <div class="skill-branch">
-        <h4>Єдинороги 🦄</h4>
-        <p class="note">Магія, Іскри та сила ульти. Діє, поки обраний єдиноріг.</p>
-        <div class="shop-list" id="unicornBranchList"></div>
-      </div>
-    </div>
   </section>
 
   <div class="tools"><button id="resetBtn">Почати спочатку</button></div>

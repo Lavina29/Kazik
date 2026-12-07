@@ -17,6 +17,8 @@
     "src/clicker",
     "src/events",
     "src/gacha-screen",
+    "src/skills-screen",
+    "src/materials",
     "src/shared",
     "src/gacha",
     "src/history",

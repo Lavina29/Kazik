@@ -4,19 +4,15 @@
 import { UNLOCK_PREVIOUS_COUNT } from '../config.js'
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
-import type { Pony } from '../../ponies/pony.js'
-import { activeBranches } from '../../ponies/power.js'
-import { classBranches, type SkillNode } from '../../ponies/trees.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost, Currency } from '../types.js'
 import { el } from '../../shared/dom.js'
-import { formatNumber, formatPercent, formatTime } from './format.js'
+import { formatNumber, formatPercent, formatTime } from '../../shared/format.js'
 import type { ShopCards } from './shop.js'
-import type { SkillCards } from './skillTree.js'
 
 const currencyIcon = (currency: Currency): string => (currency === 'sparks' ? '✨' : '🪙')
 
-export function createRenderer(game: PonyClicker, cards: ShopCards, skills: SkillCards): () => void {
+export function createRenderer(game: PonyClicker, cards: ShopCards): () => void {
   const labels = {
     bits: el('bitsPurseLabel'),
     sparks: el('sparksLabel'),
@@ -33,15 +29,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards, skills: Skil
     ultBar: el('ultEnergyBar'),
     ultButton: el<HTMLButtonElement>('ultButton'),
     ultHint: el('ultHint'),
-    skillPony: el('skillPonyName'),
-    skillKind: el('skillPonyKind'),
-    skillHint: el('skillPonyHint'),
-    personalTitle: el('personalBranchTitle'),
-    personalHint: el('personalBranchHint'),
   }
-
-  const nodeName = new Map(skills.all.map(node => [node.id, node.name]))
-  const personalIds = new Set(Object.values(skills.personalNodes).flat().map(node => node.id))
 
   function renderCharacter(): void {
     const pony = game.pony
@@ -125,56 +113,6 @@ export function createRenderer(game: PonyClicker, cards: ShopCards, skills: Skil
     }
   }
 
-  /* --- Древо навичок --- */
-
-  function renderSkillHeader(pony: Pony | null): void {
-    labels.skillPony.textContent = pony ? pony.icon + ' ' + pony.name : game.characterName
-    labels.skillKind.textContent = pony ? pony.kindName : 'без класу'
-    labels.skillHint.textContent = pony
-      ? 'Зараз працюють: «Гармонія», гілка «' + classBranches[pony.kind].title + '» і власні навички поні ' + pony.name + '.'
-      : 'У Поняшки немає класу — працює лише «Гармонія». Обери поні з банера, щоб увімкнути клас і ульту.'
-
-    labels.personalTitle.textContent = pony ? 'Навички: ' + pony.name : 'Навички поні'
-    labels.personalHint.textContent = pony
-      ? 'Спершу ульта, далі пасивки. Діють, поки обрана ця поні.'
-      : 'Обери поні, щоб відкрити її ульту й пасивки.'
-  }
-
-  function renderSkills(): void {
-    const pony = game.pony
-    renderSkillHeader(pony)
-
-    const activeIds = new Set(activeBranches(pony).flatMap(branch => branch.nodes.map(node => node.id)))
-    const mineIds = new Set((skills.personalNodes[game.characterName] ?? []).map(node => node.id))
-
-    for (const node of skills.all) {
-      const card = skills.nodes[node.id]
-      // З персональних гілок показуємо лише гілку обраної поні.
-      card.root.hidden = personalIds.has(node.id) && !mineIds.has(node.id)
-      if (card.root.hidden) continue
-
-      const level = game.skillLevel(node.id)
-      card.title.textContent = node.maxLevel > 1
-        ? node.name + ' (ур. ' + level + '/' + node.maxLevel + ')'
-        : node.name
-      card.button.textContent = skillButtonText(node, level)
-      card.button.disabled = !game.canBuySkill(node)
-      // Куплений вузол, що зараз мовчить (інший клас або інша поні).
-      card.root.classList.toggle('is-idle', level > 0 && !activeIds.has(node.id))
-      card.root.classList.toggle('is-owned', level > 0 && activeIds.has(node.id))
-    }
-  }
-
-  function skillButtonText(node: SkillNode, level: number): string {
-    if (game.isSkillMaxed(node)) return node.maxLevel > 1 ? 'Максимум ✓' : 'Відкрито ✓'
-    if (!game.isSkillUnlocked(node)) {
-      const missing = node.requires.filter(id => game.skillLevel(id) === 0).map(id => nodeName.get(id) ?? id)
-      return 'Спершу: ' + missing.join(' + ')
-    }
-    const price = formatNumber(game.skillCost(node)) + ' ' + currencyIcon(node.cost.currency)
-    return (level > 0 ? 'Прокачати: ' : 'Відкрити: ') + price
-  }
-
   function renderUlt(now: number): void {
     const ult = game.ultimate
     const active = game.getActiveUlt(now)
@@ -206,7 +144,6 @@ export function createRenderer(game: PonyClicker, cards: ShopCards, skills: Skil
     renderWallet(now)
     renderUpgrades()
     renderBoosts(now)
-    renderSkills()
     renderUlt(now)
   }
 }

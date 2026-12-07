@@ -1,16 +1,20 @@
 import assert from 'node:assert'
 import { PonyClicker } from '../src/clicker/game/PonyClicker.js'
+import { PULL_COST_SPARKS } from '../src/clicker/config.js'
+import { materialCatalog, materialFor } from '../src/materials/catalog.js'
+import { COMMON_MATERIAL_AMOUNT, RARE_MATERIAL_AMOUNT, rollMaterial } from '../src/materials/drop.js'
 import { skillNodes } from '../src/ponies/catalog.js'
 import { Pony } from '../src/ponies/pony.js'
 import { nodeCost, permanentBonuses } from '../src/ponies/power.js'
 import { classBranches, harmonyBranch, personalBranch } from '../src/ponies/trees.js'
 import '../src/ponies/roster.js'
 
-/** Гра з грошима й без випадковості: random() === 1 — ні критів, ні щасливих Іскор. */
+/** Гра з грошима, матеріалами й без випадковості: random() === 1 — ні критів, ні щасливих Іскор. */
 function richGame(character?: string): PonyClicker {
   const game = new PonyClicker({ random: () => 1 })
   game.bitsPurse = 10_000_000
   game.sparksOfFriendship = 1000
+  for (const material of materialCatalog) game.materials[material.id] = 500
   if (character) game.setCharacter(character)
   return game
 }
@@ -102,6 +106,32 @@ describe('древо навичок', () => {
       game.buySkill('pegasus.speed')
       game.buySkill('pegasus.sonic')    // 10 ✨
       assert.strictEqual(game.sparksOfFriendship, sparksBefore - 10)
+    })
+
+    it('ульта й пасивки коштують «свій» матеріал поні', () => {
+      const game = richGame('German') // пегас 5★
+      const own = materialFor('pegasus', 5)
+      const other = materialFor('pegasus', 4)
+      const ownBefore = game.materialBalance(own.id)
+      const otherBefore = game.materialBalance(other.id)
+      const sparksBefore = game.sparksOfFriendship
+
+      const ult = game.findSkill('german.ult')!
+      assert.strictEqual(ult.cost.currency, 'material')
+      assert.strictEqual(ult.cost.materialId, own.id)
+
+      game.buySkill('german.ult')
+      assert.strictEqual(game.materialBalance(own.id), ownBefore - ult.cost.amount)
+      assert.strictEqual(game.materialBalance(other.id), otherBefore) // чужий не чіпаємо
+      assert.strictEqual(game.sparksOfFriendship, sparksBefore)       // Іскри теж
+    })
+
+    it('без матеріалу ульту не відкрити, навіть із повним гаманцем', () => {
+      const game = richGame('Mari')
+      game.materials[materialFor('unicorn', 5).id] = 0
+
+      assert.strictEqual(game.buySkill('mari.ult'), false)
+      assert.strictEqual(game.skillLevel('mari.ult'), 0)
     })
 
     it('більше за maxLevel не продається', () => {
@@ -212,6 +242,49 @@ describe('древо навичок', () => {
     })
   })
 
+  describe('матеріали з банера', () => {
+    /** Перший виклик віддає задане число (кидок на рідкість), далі — завжди min. */
+    const rollWith = (first: number) => {
+      let used = false
+      return (min: number): number => {
+        if (used) return min
+        used = true
+        return first
+      }
+    }
+
+    it('крутка без поні дає матеріал', () => {
+      const common = rollMaterial(rollWith(100)) // 100 — більше за шанс рідкісного
+      assert.strictEqual(common.material.rarity, 4)
+      assert.strictEqual(common.amount, COMMON_MATERIAL_AMOUNT)
+
+      const rare = rollMaterial(rollWith(1))
+      assert.strictEqual(rare.material.rarity, 5)
+      assert.strictEqual(rare.amount, RARE_MATERIAL_AMOUNT)
+    })
+
+    it('матеріал лягає в гаманець і додається до наявного', () => {
+      const game = new PonyClicker()
+      game.addMaterial('starDust', 6)
+      game.addMaterial('starDust', 4)
+      assert.strictEqual(game.materialBalance('starDust'), 10)
+    })
+
+    it('крутка коштує Іскри', () => {
+      const game = new PonyClicker()
+      game.sparksOfFriendship = PULL_COST_SPARKS * 2
+
+      assert.strictEqual(game.canPull(), true)
+      assert.strictEqual(game.payForPull(), true)
+      assert.strictEqual(game.sparksOfFriendship, PULL_COST_SPARKS)
+
+      game.payForPull()
+      assert.strictEqual(game.canPull(), false)
+      assert.strictEqual(game.payForPull(), false)
+      assert.strictEqual(game.sparksOfFriendship, 0)
+    })
+  })
+
   describe('збереження', () => {
     it('рівні вузлів і ульта переживають перезавантаження', () => {
       const game = richGame('Mari')
@@ -223,6 +296,15 @@ describe('древо навичок', () => {
       assert.strictEqual(copy.skillLevel('mari.ult'), 1)
       assert.strictEqual(copy.ultEnergy, 10)
       assert.strictEqual(copy.characterName, 'Mari')
+    })
+
+    it('матеріали переживають перезавантаження, чужі id відкидаються', () => {
+      const game = new PonyClicker()
+      game.loadState({ materials: { starDust: 7, 'нема.такого': 5, cloudFeather: -3 } })
+
+      assert.strictEqual(game.materialBalance('starDust'), 7)
+      assert.strictEqual(game.materialBalance('нема.такого'), 0)
+      assert.strictEqual(game.materialBalance('cloudFeather'), 0)
     })
 
     it('старі Елементи Гармонії стають вузлами стовбура', () => {

@@ -5,9 +5,15 @@
 import type { Currency } from '../shared/currency.js'
 import type { BonusGift } from './bonuses.js'
 
-/** Ціна навички: за монетки 🪙 або за Іскри ✨. */
+/**
+ * Чим платять за навичку: монетками 🪙, Іскрами ✨ або матеріалом прокачки.
+ * `material` — це завжди «свій» матеріал поні: її клас і її рідкість
+ * (який саме — підставляє древо, див. trees.ts).
+ */
+export type SkillCurrency = Currency | 'material'
+
 export interface SkillCost {
-  currency: Currency
+  currency: SkillCurrency
   amount: number
 }
 

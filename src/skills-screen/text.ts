@@ -1,9 +1,9 @@
 /* Тексти древа навичок: перетворюємо набір бонусів на людське речення.
    Описи ніде не дублюються — вони завжди збігаються з числами. */
 
-import { bonusKeys, type BonusGift, type Bonuses } from '../../ponies/bonuses.js'
-import type { SkillNode } from '../../ponies/trees.js'
-import { formatDuration, formatNumber, formatPercent } from './format.js'
+import { bonusKeys, type BonusGift, type Bonuses } from '../ponies/bonuses.js'
+import type { SkillNode } from '../ponies/trees.js'
+import { formatDuration, formatNumber, formatPercent } from '../shared/format.js'
 
 const BONUS_TEXT: Record<keyof Bonuses, (value: number) => string> = {
   perHoof:          value => '+' + formatNumber(value) + ' бітсів за клік',

@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<!-- Лише розмітка. Стилі — у styles/skills.css, логіка — у src/skills-screen/ (зібране до js/). -->
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Навички</title>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/wallet.css">
+<link rel="stylesheet" href="styles/click-zone.css">
+<link rel="stylesheet" href="styles/shop.css">
+<link rel="stylesheet" href="styles/skills.css">
+<link rel="stylesheet" href="styles/account.css">
+<script src="appwrite-config.js"></script>
+<script src="vendor/appwrite.js"></script>
+<script type="module" src="js/skills-screen/main.js"></script>
+</head>
+<body>
+<!-- Екран входу. Поки не увійшли, сторінки не видно. -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <h1 class="auth-title">🌳 Навички</h1>
+    <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
+
+    <form class="auth-form" id="accountForm" novalidate hidden>
+      <h2 id="accountFormTitle">Вхід</h2>
+      <label for="accountEmail">Email</label>
+      <input id="accountEmail" type="email" required autocomplete="email">
+      <label id="accountNameRow" for="accountName">Ім'я</label>
+      <input id="accountName" type="text" autocomplete="nickname">
+      <label for="accountPassword">Пароль</label>
+      <input id="accountPassword" type="password" required minlength="8" autocomplete="current-password">
+      <p id="accountError" class="account-error" hidden></p>
+      <button type="submit" id="accountSubmit">Увійти</button>
+      <button type="button" id="accountSwitch" class="account-switch">Немає акаунта? Зареєструватися</button>
+    </form>
+  </div>
+</div>
+
+<div class="pony-game" id="app" hidden>
+  <div class="account-bar" id="accountBar">
+    <a class="nav-link" href="index.html">← До клікера</a>
+    <a class="nav-link" href="gacha.html">🎲 Банер</a>
+    <a class="nav-link" href="events.html">🎪 Івенти</a>
+    <span id="accountStatus" class="account-status"></span>
+    <button id="accountAction" type="button">Вийти</button>
+  </div>
+
+  <h1>🌳 Древо навичок 🌳</h1>
+
+  <section class="panel">
+    <div class="wallet">
+      <div>Бітси<strong id="bitsPurseLabel">0</strong></div>
+      <div>Іскри Дружби<strong id="sparksLabel">0</strong></div>
+    </div>
+    <h4>Матеріали прокачки</h4>
+    <p class="note">Падають з банера на 3★. Ульту й пасивки поні качають лише «своїм» матеріалом — її класу та її рідкості.</p>
+    <ul class="materials" id="materialsList"></ul>
+  </section>
+
+  <section class="panel shop skills">
+    <div class="skill-head">
+      <!-- Вибір поні: від нього залежить, які гілки працюють. -->
+      <div class="character character--inline">
+        <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
+          <span id="characterName">Поняшка</span>
+          <span id="characterKind" class="character-kind">без класу</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
+      </div>
+      <p class="note" id="skillPonyHint"></p>
+    </div>
+
+    <div class="skill-branches">
+      <div class="skill-branch">
+        <h4>Гармонія ✨</h4>
+        <p class="note">Стовбур древа: діє завжди, хоч ким граєш.</p>
+        <div class="shop-list" id="harmonyBranchList"></div>
+      </div>
+
+      <div class="skill-branch is-personal">
+        <h4 id="personalBranchTitle">Навички поні</h4>
+        <p class="note" id="personalBranchHint"></p>
+        <div class="shop-list" id="personalBranchList"></div>
+      </div>
+
+      <div class="skill-branch">
+        <h4>Земні поні 🌾</h4>
+        <p class="note">Урожай і витривалість. Діє, поки обрана земна поні.</p>
+        <div class="shop-list" id="earthBranchList"></div>
+      </div>
+
+      <div class="skill-branch">
+        <h4>Пегаси ☁️</h4>
+        <p class="note">Швидкість і крити. Діє, поки обраний пегас.</p>
+        <div class="shop-list" id="pegasusBranchList"></div>
+      </div>
+
+      <div class="skill-branch">
+        <h4>Єдинороги 🦄</h4>
+        <p class="note">Магія, Іскри та сила ульти. Діє, поки обраний єдиноріг.</p>
+        <div class="shop-list" id="unicornBranchList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+</body>
+</html>
