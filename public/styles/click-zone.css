@@ -35,6 +35,22 @@
   to { transform: translateY(-80px); opacity: 0; }
 }
 
+/* Пасивний дохід: дрібніше, спокійнішим кольором і летить повільніше —
+   щоб не сперечалося з цифрами за клік. */
+.float-text.is-passive {
+  color: var(--mint);
+  font-size: .85rem;
+  font-weight: normal;
+  opacity: .9;
+  animation: floatDrift 1.6s ease-out forwards;
+}
+
+@keyframes floatDrift {
+  0% { transform: translateY(0) scale(.9); opacity: 0; }
+  20% { opacity: .9; }
+  to { transform: translateY(-60px) scale(1); opacity: 0; }
+}
+
 /* --- Меню персонажів (поки змінює лише ім'я) --- */
 .character {
   position: absolute;
