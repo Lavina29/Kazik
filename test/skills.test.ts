@@ -1,6 +1,7 @@
 import assert from 'node:assert'
 import { PonyClicker } from '../src/clicker/game/PonyClicker.js'
-import { PULL_COST_SPARKS } from '../src/clicker/config.js'
+import { Pull } from '../src/gacha/core.js'
+import { NEWBIE_PULL_COST_SPARKS, PULL_COST_SPARKS } from '../src/clicker/config.js'
 import { materialCatalog, materialFor } from '../src/materials/catalog.js'
 import { COMMON_MATERIAL_AMOUNT, RARE_MATERIAL_AMOUNT, rollMaterial } from '../src/materials/drop.js'
 import { skillNodes } from '../src/ponies/catalog.js'
@@ -272,6 +273,7 @@ describe('древо навичок', () => {
 
     it('крутка коштує Іскри', () => {
       const game = new PonyClicker()
+      game.notePonyPulled() // не новачок: повна ціна
       game.sparksOfFriendship = PULL_COST_SPARKS * 2
 
       assert.strictEqual(game.canPull(), true)
@@ -282,6 +284,52 @@ describe('древо навичок', () => {
       assert.strictEqual(game.canPull(), false)
       assert.strictEqual(game.payForPull(), false)
       assert.strictEqual(game.sparksOfFriendship, 0)
+    })
+  })
+
+  describe('знижка новачка', () => {
+    it('поки поні не вибито, крутка коштує дешевше', () => {
+      const game = new PonyClicker()
+
+      assert.strictEqual(game.hasNewbieDiscount, true)
+      assert.strictEqual(game.pullCost, NEWBIE_PULL_COST_SPARKS)
+      assert.ok(NEWBIE_PULL_COST_SPARKS < PULL_COST_SPARKS)
+
+      game.sparksOfFriendship = NEWBIE_PULL_COST_SPARKS
+      assert.strictEqual(game.canPull(), true)
+      assert.strictEqual(game.payForPull(), true)
+      assert.strictEqual(game.sparksOfFriendship, 0)
+    })
+
+    it('перша вибита поні закриває знижку', () => {
+      const game = new PonyClicker()
+      game.sparksOfFriendship = PULL_COST_SPARKS
+
+      assert.strictEqual(game.notePonyPulled(), true)
+      assert.strictEqual(game.hasNewbieDiscount, false)
+      assert.strictEqual(game.pullCost, PULL_COST_SPARKS)
+      // вдруге прапорець не чіпаємо
+      assert.strictEqual(game.notePonyPulled(), false)
+    })
+
+    it('дійти до гаранту 4★ дешевше, ніж зробити одну звичайну крутку', () => {
+      // hard_pity_4 рахує невдалі крутки, тож гарантована поні — на наступній.
+      const guaranteedPulls = new Pull().hard_pity_4 + 1
+      assert.ok(NEWBIE_PULL_COST_SPARKS * guaranteedPulls <= PULL_COST_SPARKS,
+        guaranteedPulls + ' круток по ' + NEWBIE_PULL_COST_SPARKS + ' мають бути не дорожчі за ' + PULL_COST_SPARKS)
+    })
+
+    it('прапорець переживає перезавантаження', () => {
+      const game = new PonyClicker()
+      game.notePonyPulled()
+
+      const copy = new PonyClicker()
+      copy.loadState(game.serialize())
+      assert.strictEqual(copy.hasNewbieDiscount, false)
+
+      const fresh = new PonyClicker()
+      fresh.loadState(null)
+      assert.strictEqual(fresh.hasNewbieDiscount, true)
     })
   })
 

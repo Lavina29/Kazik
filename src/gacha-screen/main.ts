@@ -10,7 +10,6 @@ import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
-import { PULL_COST_SPARKS } from '../clicker/config.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { drop, ponyOf } from '../gacha/drop.js'
 import { Pull } from '../gacha/core.js'
@@ -34,10 +33,18 @@ async function startBaner(userId: string): Promise<void> {
 
   const refreshCollection = (): void => {
     const records = store.load()
+    // В історії вже є поні — отже, знижка новачка давно скінчилася.
+    if (records.length > 0) wallet.notePonyPulled()
     view.showCollection(buildCollection(records), historyStats(records))
   }
   const refreshWallet = (): void => {
-    view.showWallet(wallet.sparksOfFriendship, PULL_COST_SPARKS, wallet.canPull())
+    view.showWallet({
+      sparks: wallet.sparksOfFriendship,
+      cost: wallet.pullCost,
+      fullCost: wallet.fullPullCost,
+      discounted: wallet.hasNewbieDiscount,
+      canPull: wallet.canPull(),
+    })
   }
 
   view.showPity(baner)
@@ -57,6 +64,7 @@ async function startBaner(userId: string): Promise<void> {
     }
     const outcome = drop(baner)
     if (outcome.kind === 'material') wallet.addMaterial(outcome.material.id, outcome.amount)
+    else wallet.notePonyPulled() // перша поні закриває знижку новачка
 
     const record = recordPull(store, ponyOf(outcome))
     view.showResult(outcome)

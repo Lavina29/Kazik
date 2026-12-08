@@ -19,6 +19,7 @@
 
 import {
   ASSUMED_CLICKS_PER_SECOND,
+  NEWBIE_PULL_COST_SPARKS,
   PULL_COST_SPARKS,
   BASE_CRIT_MULTIPLIER,
   BASE_ENERGY_PER_CLICK,
@@ -76,6 +77,8 @@ export class PonyClicker {
   activeUlt: ActiveUlt | null = null
   /** матеріали прокачки: id матеріалу -> скільки є */
   materials: Record<string, number> = {}
+  /** чи вибито вже хоч одну поні; поки ні — крутки дешевші */
+  hasPulledPony = false
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -337,14 +340,37 @@ export class PonyClicker {
   }
 
   // ---------- Банер ----------
+  /** Ціна крутки: новачкові — дешевше, поки не вибив першу поні. */
+  get pullCost(): number {
+    return this.hasPulledPony ? PULL_COST_SPARKS : NEWBIE_PULL_COST_SPARKS
+  }
+  /** Звичайна ціна — щоб показати, від чого саме знижка. */
+  get fullPullCost(): number {
+    return PULL_COST_SPARKS
+  }
+  /** Чи діє зараз знижка новачка. */
+  get hasNewbieDiscount(): boolean {
+    return !this.hasPulledPony
+  }
   /** Чи вистачає Іскор на крутку. */
   canPull(): boolean {
-    return this.sparksOfFriendship >= PULL_COST_SPARKS
+    return this.sparksOfFriendship >= this.pullCost
   }
   /** Списати Іскри за крутку. false — не вистачило, крутити не можна. */
   payForPull(): boolean {
     if (!this.canPull()) return false
-    this.sparksOfFriendship -= PULL_COST_SPARKS
+    this.sparksOfFriendship -= this.pullCost
+    this.onStateChange(this.serialize())
+    return true
+  }
+  /**
+   * Запам'ятати, що поні вже вибито: знижка новачка на цьому закінчується.
+   * Кличеться і коли поні щойно випала, і коли в історії вже щось є
+   * (щоб старі збереження не отримали знижку заднім числом).
+   */
+  notePonyPulled(): boolean {
+    if (this.hasPulledPony) return false
+    this.hasPulledPony = true
     this.onStateChange(this.serialize())
     return true
   }
@@ -444,6 +470,7 @@ export class PonyClicker {
       characterName: this.characterName,
       skillLevels: { ...this.skillLevels },
       materials: { ...this.materials },
+      hasPulledPony: this.hasPulledPony,
       ultEnergy: this.ultEnergy,
       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
     }
@@ -466,6 +493,7 @@ export class PonyClicker {
       : DEFAULT_CHARACTER
     this.skillLevels = readSkillLevels(source)
     this.materials = readMaterials(source)
+    this.hasPulledPony = source.hasPulledPony === true
     this.forgetBonuses()
 
     const saved = source.activeBoost

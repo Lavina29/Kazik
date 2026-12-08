@@ -75,6 +75,8 @@ export interface ClickerState {
   skillLevels: Record<string, number>
   /** матеріали прокачки з банера: id матеріалу -> скільки є */
   materials: Record<string, number>
+  /** true — перша поні вже вибита, знижка новачка на крутки скінчилася */
+  hasPulledPony: boolean
   /** накопичена енергія ульти */
   ultEnergy: number
   /** увімкнена ульта, якщо є */
