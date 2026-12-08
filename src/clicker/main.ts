@@ -8,7 +8,7 @@ import { el } from '../shared/dom.js'
 import type { PonyClicker } from './game/PonyClicker.js'
 import { startAutosave, startPassiveIncome } from './game/loop.js'
 import { adoptCloudSave, createGameSession } from './save.js'
-import { showFloatText, showPassiveText } from './ui/effects.js'
+import { showFloatText } from './ui/effects.js'
 import { formatNumber } from '../shared/format.js'
 import { createCharacterMenu } from './ui/characterMenu.js'
 import { createConfirmDialog } from './ui/modal.js'
@@ -33,19 +33,18 @@ async function startPonyClicker(userId: string): Promise<void> {
   const cards = buildShop(game, dialog, refresh)
   render = createRenderer(game, cards)
 
-  const clickZone = el('clickZone')
   createCharacterMenu(game, refresh)
-  bindClickTarget(game, clickZone, refresh)
+  bindClickTarget(game, refresh)
   bindUltButton(game, refresh)
   bindResetButton(game, dialog)
 
-  // Пасивний дохід теж видно: цифра злітає збоку від поні раз на секунду.
-  startPassiveIncome(game, refresh, gained => showPassiveText(clickZone, '+' + formatNumber(gained)))
+  startPassiveIncome(game, refresh)
   startAutosave(game)
   render()
 }
 
-function bindClickTarget(game: PonyClicker, clickZone: HTMLElement, refresh: () => void): void {
+function bindClickTarget(game: PonyClicker, refresh: () => void): void {
+  const clickZone = el('clickZone')
   el<HTMLButtonElement>('clickTarget').addEventListener('click', event => {
     const { gained, crit } = game.clickHoof()
     showFloatText(clickZone, event, '+' + formatNumber(gained) + (crit ? ' крит!' : ''), crit ? 'is-crit' : '')

@@ -53,5 +53,3 @@ export const AUTOSAVE_MS = 5000
 export const MAX_CATCHUP_SECONDS = 3600
 /** Скільки живе цифра, що злітає вгору після кліку. */
 export const FLOAT_TEXT_LIFETIME_MS = 900
-/** Цифра пасивного доходу злітає повільніше — вона дрібніша й не заважає. */
-export const PASSIVE_FLOAT_LIFETIME_MS = 1600

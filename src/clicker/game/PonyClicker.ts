@@ -416,11 +416,10 @@ export class PonyClicker {
     return { gained, crit }
   }
 
-  /** Викликається рівно раз на кожну повну секунду. Повертає намайнене. */
-  passiveSecond(at: number = Date.now()): number {
+  /** Викликається рівно раз на кожну повну секунду */
+  passiveSecond(at: number = Date.now()): void {
     const gained = this.toWholeBits(this.bitsPerSecondRaw(at))
     if (gained > 0) this.earnBits(gained)
-    return gained
   }
 
   buyUpgrade(id: string): boolean {
