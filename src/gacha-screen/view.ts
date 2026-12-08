@@ -21,8 +21,20 @@ export interface BanerView {
   showPity(baner: Pull): void
   /** Показати, кого вже зібрано. */
   showCollection(entries: CollectionEntry[], stats: HistoryStats): void
-  /** Показати Іскри та чи вистачає їх на крутку. */
-  showWallet(sparks: number, cost: number, canPull: boolean): void
+  /** Показати Іскри, ціну крутки та знижку новачка. */
+  showWallet(wallet: WalletInfo): void
+}
+
+/** Усе, що треба знати рядку про гаманець над кнопкою. */
+export interface WalletInfo {
+  sparks: number
+  /** скільки коштує крутка просто зараз */
+  cost: number
+  /** звичайна ціна — показуємо поруч, коли діє знижка */
+  fullCost: number
+  /** поки не вибито першу поні, крутки дешевші */
+  discounted: boolean
+  canPull: boolean
 }
 
 export function createBanerView(): BanerView {
@@ -30,6 +42,7 @@ export function createBanerView(): BanerView {
   const status = el('status')
   const sparksLabel = el('sparksLabel')
   const costLabel = el('pullCost')
+  const discountHint = el('pullDiscount')
   const pullButton = el<HTMLButtonElement>('pull')
   const collectionList = el('collectionList')
   const collectionCount = el('collectionCount')
@@ -53,9 +66,16 @@ export function createBanerView(): BanerView {
       status.textContent = parts.join(' · ')
     },
 
-    showWallet(sparks, cost, canPull) {
+    showWallet({ sparks, cost, fullCost, discounted, canPull }) {
       sparksLabel.textContent = formatNumber(sparks)
       costLabel.textContent = formatNumber(cost)
+
+      discountHint.hidden = !discounted
+      discountHint.textContent = discounted
+        ? '🎁 Знижка новачка: крутки по ' + formatNumber(cost) + ' ✨ замість ' + formatNumber(fullCost) +
+          ' — доки не випаде перша поні. Гарант 4★ не дасть шукати її надто довго.'
+        : ''
+
       pullButton.disabled = !canPull
       pullButton.title = canPull ? '' : 'Потрібно ' + formatNumber(cost) + ' Іскор Дружби'
     },

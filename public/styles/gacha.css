@@ -34,6 +34,18 @@ h1 { margin: 0 0 4px; font-size: 20px; }
 }
 
 /* Результат крута: колір підказує рідкість. */
+/* Підказка про знижку новачка — помітна, але не кричить. */
+.newbie-hint {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid #4e3a74;
+  background: #2b2042;
+  color: #ffd98a;
+  font-size: .85rem;
+}
+.newbie-hint[hidden] { display: none; }
+
 .result { margin: 18px 0 0; min-height: 1.6em; }
 .result.is-five { color: #f5b82e; font-weight: bold; }
 .result.is-four { color: #c08bff; }
