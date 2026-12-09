@@ -2,7 +2,7 @@ node_modules/
 .dist/
 public/js/
 public/vendor/
-/data/
+data/
 
 # секрети: API-ключ Appwrite лежить тут і в git не потрапляє
 .env
