@@ -2,7 +2,7 @@
    Це єдиний файл, який справді говорить із хмарою. */
 
 import type { Models } from 'appwrite'
-import type { PullRecord } from '../history/types.js'
+import type { PullRarity, PullRecord } from '../history/types.js'
 import type { AppwriteBundle } from './sdk.js'
 import type { AccountApi, AccountUser, AuthApi, Credentials, RemoteApi } from './types.js'
 
@@ -23,6 +23,9 @@ interface SaveRow extends Models.Row {
   state: string
   updatedAt: number
 }
+
+/** Рідкість із хмари: 3★ — матеріал прокачки, усе незнайоме вважаємо 4★. */
+const toRarity = (value: number): PullRarity => (value === 5 ? 5 : value === 3 ? 3 : 4)
 
 const toUser = (account: { $id: string; name: string; email: string }): AccountUser => ({
   id: account.$id,
@@ -85,7 +88,7 @@ export function createRemoteApi(bundle: AppwriteBundle): RemoteApi {
         records.push(...result.rows.map(row => ({
           at: row.at,
           name: row.name,
-          rarity: row.rarity === 5 ? 5 : 4,
+          rarity: toRarity(row.rarity),
           standart: row.standart,
         } satisfies PullRecord)))
         if (result.rows.length < HISTORY_PAGE) break

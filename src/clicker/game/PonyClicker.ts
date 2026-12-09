@@ -37,6 +37,7 @@ import { boardBonuses } from '../../locations/buffs.js'
 import type { BoardState, PlaceResult, Placement } from '../../locations/types.js'
 import { materialCatalog } from '../../materials/catalog.js'
 import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
+import type { PityState } from '../../gacha/core.js'
 import { Pony } from '../../ponies/pony.js'
 import { isNodeMaxed, isNodeUnlocked, nodeCost, permanentBonuses } from '../../ponies/power.js'
 import '../../ponies/roster.js' // реєструє поні в Pony.all
@@ -84,6 +85,11 @@ export class PonyClicker {
   hasPulledPony = false
   /** поні на полях локацій; їхні баффи входять у постійні бонуси */
   board: BoardState = {}
+  /**
+   * Лічильники гаранта на банері. Гра їх не рахує — це робить Pull
+   * (src/gacha/core.ts); збереження лише возить їх між сторінками й у хмару.
+   */
+  pity: PityState | null = null
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -496,6 +502,12 @@ export class PonyClicker {
     return true
   }
 
+  /** Запам'ятати лічильники гаранта після крутки. */
+  setPity(state: PityState): void {
+    this.pity = { ...state }
+    this.onStateChange(this.serialize())
+  }
+
   /** Повідомити підписників, що стан варто зберегти. */
   notifyStateChange(): void {
     this.onStateChange(this.serialize())
@@ -515,6 +527,7 @@ export class PonyClicker {
       skillLevels: { ...this.skillLevels },
       materials: { ...this.materials },
       hasPulledPony: this.hasPulledPony,
+      pity: this.pity ? { ...this.pity } : null,
       ultEnergy: this.ultEnergy,
       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
       board: Object.fromEntries(Object.entries(this.board).map(([id, list]) => [id, list.map(item => ({ ...item }))])),
@@ -539,6 +552,8 @@ export class PonyClicker {
     this.skillLevels = readSkillLevels(source)
     this.materials = readMaterials(source)
     this.hasPulledPony = source.hasPulledPony === true
+    // Перевіряє лічильники сам Pull.restore — тут лише возимо їх далі.
+    this.pity = source.pity && typeof source.pity === 'object' ? { ...source.pity } : null
     // Розстановку чистимо від усього невалідного; поні в ульті з поля знімається.
     this.board = sanitizeBoard(source.board, this.characterName)
     this.forgetBonuses()

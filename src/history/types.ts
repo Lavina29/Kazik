@@ -2,13 +2,19 @@
 
 import type { Rarity } from '../ponies/pony.js'
 
-/** Один крут, що щось дав. Порожні крути не записуємо. */
+/**
+ * Рідкість запису історії: поні (5★/4★) або матеріал прокачки (3★).
+ * Саме 3★ і відрізняє матеріал від поні — окремого поля для цього не треба.
+ */
+export type PullRarity = Rarity | 3
+
+/** Один крут. Записуємо кожен — як вішлист у ґача-іграх. */
 export interface PullRecord {
   /** коли, Date.now() */
   at: number
   name: string
-  rarity: Rarity
-  /** true — стандартний персонаж, false — банерний */
+  rarity: PullRarity
+  /** true — стандартний персонаж; для матеріалів завжди false */
   standart: boolean
 }
 
@@ -27,6 +33,8 @@ export interface HistoryStats {
   total: number
   five: number
   four: number
+  /** скільки круток дали матеріал прокачки */
+  three: number
   /** скільки різних персонажів уже зібрано */
   collected: number
 }

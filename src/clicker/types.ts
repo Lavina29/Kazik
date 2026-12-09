@@ -1,5 +1,6 @@
 /* Спільні типи клікера. Тут немає ні логіки, ні DOM — лише опис даних. */
 
+import type { PityState } from '../gacha/core.js'
 import type { BoardState } from '../locations/types.js'
 import type { Currency } from '../shared/currency.js'
 
@@ -84,6 +85,8 @@ export interface ClickerState {
   activeUlt: ActiveUlt | null
   /** розстановка поні на полях локацій: id локації -> фігури */
   board: BoardState
+  /** лічильники гаранта на банері; null — ще жодної крутки */
+  pity: PityState | null
 }
 
 export interface SparkProgress {

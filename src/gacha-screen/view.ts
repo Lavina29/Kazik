@@ -84,7 +84,7 @@ export function createBanerView(): BanerView {
       collectionCount.textContent = `${stats.collected}/${entries.length}`
       collectionList.replaceChildren(...entries.map(renderEntry))
       historyStats.textContent = stats.total > 0
-        ? `Усього ${stats.total} круток в історії: 5★ — ${stats.five}, 4★ — ${stats.four}`
+        ? `Усього ${stats.total} круток в історії: 5★ — ${stats.five}, 4★ — ${stats.four}, 3★ — ${stats.three}`
         : 'Історія порожня — покрутіть банер.'
     },
   }
