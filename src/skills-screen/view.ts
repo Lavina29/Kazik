@@ -66,21 +66,43 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
       card.title.textContent = node.maxLevel > 1
         ? node.name + ' (ур. ' + level + '/' + node.maxLevel + ')'
         : node.name
-      card.button.textContent = buttonText(node, level)
-      card.button.disabled = !game.canBuySkill(node)
+      showButton(card.button, node, level)
       // Куплений вузол, що зараз мовчить (інший клас або інша поні).
       card.root.classList.toggle('is-idle', level > 0 && !activeIds.has(node.id))
       card.root.classList.toggle('is-owned', level > 0 && activeIds.has(node.id))
     }
   }
 
-  function buttonText(node: SkillNode, level: number): string {
-    if (game.isSkillMaxed(node)) return node.maxLevel > 1 ? 'Максимум ✓' : 'Відкрито ✓'
+  /**
+   * Кнопка завжди каже, чому вона неактивна: куплено, ще закрито чи
+   * просто не вистачає валюти. Сіра кнопка без пояснення — найгірше, що
+   * може бути: саме через це здавалося, ніби древо зламане.
+   */
+  function showButton(button: HTMLButtonElement, node: SkillNode, level: number): void {
+    const cost = game.skillCost(node)
+    const short = cost - game.skillBalance(node)
+    const poor = !game.isSkillMaxed(node) && game.isSkillUnlocked(node) && short > 0
+
+    button.disabled = !game.canBuySkill(node)
+    button.classList.toggle('is-poor', poor)
+    button.title = ''
+
+    if (game.isSkillMaxed(node)) {
+      button.textContent = node.maxLevel > 1 ? 'Максимум ✓' : 'Відкрито ✓'
+      return
+    }
     if (!game.isSkillUnlocked(node)) {
       const missing = node.requires.filter(id => game.skillLevel(id) === 0).map(id => nodeName.get(id) ?? id)
-      return 'Спершу: ' + missing.join(' + ')
+      button.textContent = 'Спершу: ' + missing.join(' + ')
+      return
     }
-    return (level > 0 ? 'Прокачати: ' : 'Відкрити: ') + priceText(node, game.skillCost(node))
+    if (poor) {
+      button.textContent = 'Бракує ' + formatNumber(short) + ' ' + iconOf(node)
+      button.title = 'Ціна: ' + formatNumber(cost) + ' ' + iconOf(node) +
+        ', у вас ' + formatNumber(game.skillBalance(node))
+      return
+    }
+    button.textContent = (level > 0 ? 'Прокачати: ' : 'Відкрити: ') + formatNumber(cost) + ' ' + iconOf(node)
   }
 
   return function render(): void {
@@ -92,13 +114,13 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
   }
 }
 
-/** Ціна вузла зі значком потрібної валюти чи матеріалу. */
-function priceText(node: SkillNode, amount: number): string {
+/** Значок валюти вузла: монетки, Іскри або «свій» матеріал поні. */
+function iconOf(node: SkillNode): string {
   if (node.cost.currency === 'material') {
     const material = node.cost.materialId ? findMaterial(node.cost.materialId) : undefined
-    return formatNumber(amount) + ' ' + (material?.icon ?? '✦')
+    return material?.icon ?? '✦'
   }
-  return formatNumber(amount) + ' ' + (node.cost.currency === 'sparks' ? '✨' : '🪙')
+  return node.cost.currency === 'sparks' ? '✨' : '🪙'
 }
 
 interface MaterialChip {

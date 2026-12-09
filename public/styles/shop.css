@@ -32,6 +32,13 @@
   background: linear-gradient(90deg, var(--accent), var(--accent2));
 }
 .upgrade button:disabled { background: #cfc3dd; cursor: not-allowed; }
+/* Не вистачає валюти: інакший вигляд, ніж у «вже куплено» —
+   видно, що кнопка ще стане доступною. */
+.upgrade button:disabled.is-poor {
+  background: #f6efff;
+  color: #8a6fb0;
+  box-shadow: inset 0 0 0 2px #e2d3ff;
+}
 
 .tools { grid-column: 1 / -1; text-align: center; font-size: .8rem; }
 .tools button {

@@ -8,13 +8,17 @@ const numberUnits = [
   { limit: 1e3,  label: 'т.'    },
 ]
 
+/** «1.50» -> «1.5», «100» лишається «100» (нулі в цілому числі значущі!). */
+const trimTrailingZeros = (text: string): string =>
+  text.includes('.') ? text.replace(/\.?0+$/, '') : text
+
 export function formatNumber(value: number): string {
   const n = Math.floor(value)
   if (n < 1000) return String(n)
   const unit = numberUnits.find(u => n >= u.limit) ?? numberUnits[numberUnits.length - 1]
   const scaled = n / unit.limit
   const digits = scaled >= 100 ? 0 : scaled >= 10 ? 1 : 2
-  const text = scaled.toFixed(digits).replace(/\.?0+$/, '').replace('.', ',')
+  const text = trimTrailingZeros(scaled.toFixed(digits)).replace('.', ',')
   return text + ' ' + unit.label
 }
 

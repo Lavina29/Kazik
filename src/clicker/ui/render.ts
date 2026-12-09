@@ -63,6 +63,10 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
       const owned = game.upgradesOwned[upgrade.id]
       card.title.textContent = upgrade.name + (upgrade.maxOwned === 1 ? '' : ' (×' + owned + ')')
 
+      const cost = game.upgradeCost(upgrade)
+      const short = cost - game.walletBalance(upgrade.currency)
+      const poor = !game.isMaxed(upgrade) && game.isUpgradeUnlocked(upgrade) && short > 0
+
       if (game.isMaxed(upgrade)) {
         card.button.textContent = 'Куплено ✓'
       } else if (!game.isUpgradeUnlocked(upgrade)) {
@@ -71,9 +75,17 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
           ? 'Потрібно ' + UNLOCK_PREVIOUS_COUNT + '× ' + previous.name +
             ' (' + game.upgradesOwned[previous.id] + '/' + UNLOCK_PREVIOUS_COUNT + ')'
           : 'Поки недоступно'
+      } else if (poor) {
+        // Сіра кнопка має казати, чого саме бракує, а не просто мовчати.
+        card.button.textContent = 'Бракує ' + formatNumber(short) + ' ' + currencyIcon(upgrade.currency)
       } else {
-        card.button.textContent = 'Купити: ' + formatNumber(game.upgradeCost(upgrade)) + ' ' + currencyIcon(upgrade.currency)
+        card.button.textContent = 'Купити: ' + formatNumber(cost) + ' ' + currencyIcon(upgrade.currency)
       }
+      card.button.title = poor
+        ? 'Ціна: ' + formatNumber(cost) + ' ' + currencyIcon(upgrade.currency) +
+          ', у вас ' + formatNumber(game.walletBalance(upgrade.currency))
+        : ''
+      card.button.classList.toggle('is-poor', poor)
       card.button.disabled = !game.canAffordUpgrade(upgrade)
     })
   }
@@ -84,10 +96,20 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
       card.title.textContent = boost.name
 
       const reason = game.boostBlockReason(boost, now)
+      const price = game.boostPrice(boost)
+      const short = price - game.walletBalance(boost.currency)
+      const poor = !reason && short > 0
+
       if (reason === 'active') card.button.textContent = 'Діє ще ' + formatTime(game.boostSecondsLeft(now))
       else if (reason === 'blast') card.button.textContent = 'Діє вибуховий пиріг'
-      else card.button.textContent = 'Купити: ' + formatNumber(game.boostPrice(boost)) + ' ' + currencyIcon(boost.currency)
+      else if (poor) card.button.textContent = 'Бракує ' + formatNumber(short) + ' ' + currencyIcon(boost.currency)
+      else card.button.textContent = 'Купити: ' + formatNumber(price) + ' ' + currencyIcon(boost.currency)
 
+      card.button.title = poor
+        ? 'Ціна: ' + formatNumber(price) + ' ' + currencyIcon(boost.currency) +
+          ', у вас ' + formatNumber(game.walletBalance(boost.currency))
+        : ''
+      card.button.classList.toggle('is-poor', poor)
       card.button.disabled = !game.canBuyBoost(boost)
     })
 
