@@ -1,0 +1,2026 @@
+From 2cf80626d5783c47264da58c7b4e7d138a411eea Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 21:50:30 +0000
+Subject: [PATCH] =?UTF-8?q?feat:=20=D0=BB=D0=BE=D0=BA=D0=B0=D1=86=D1=96?=
+ =?UTF-8?q?=D1=97=20=E2=80=94=20=D0=BF=D0=BE=D0=BB=D0=B5=20=D0=B7=20=D1=84?=
+ =?UTF-8?q?=D1=96=D0=B3=D1=83=D1=80=D0=B0=D0=BC=D0=B8=20=D0=BF=D0=BE=D0=BD?=
+ =?UTF-8?q?=D1=96,=20=D0=B1=D0=B0=D1=84=D1=84=D0=B8=20=D0=B9=20=D0=BE?=
+ =?UTF-8?q?=D1=81=D0=BE=D0=B1=D0=BB=D0=B8=D0=B2=D1=96=20=D0=BF=D0=BE=D0=BD?=
+ =?UTF-8?q?=D1=96=20=D0=BB=D0=BE=D0=BA=D0=B0=D1=86=D1=96=D0=B9?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Нова сторінка locations.html (src/locations/): шість локацій з різними
+полями, унікальна фігура для кожної поні, повороти/віддзеркалення, заряд ⚡.
+Баффи поля додаються до постійних бонусів клікера, розстановка лежить
+у ClickerState.board. Поні з ульти на поле не ставиться, а поні з поля не
+можна обрати для ульти. gitignore: data/ -> /data/, щоб src/*/data не ігнорувався.
+---
+ .gitignore                      |   2 +-
+ README.md                       |  24 ++-
+ docs/locations.md               |  56 +++++++
+ public/events.html              |   1 +
+ public/gacha.html               |   1 +
+ public/index.html               |   1 +
+ public/locations.html           |  89 ++++++++++
+ public/skills.html              |   1 +
+ public/styles/locations.css     | 190 ++++++++++++++++++++++
+ src/clicker/game/PonyClicker.ts |  52 +++++-
+ src/clicker/types.ts            |   3 +
+ src/clicker/ui/characterMenu.ts |  16 +-
+ src/locations/board.ts          | 155 ++++++++++++++++++
+ src/locations/buffs.ts          |  69 ++++++++
+ src/locations/data/figures.ts   |  34 ++++
+ src/locations/data/locations.ts | 137 ++++++++++++++++
+ src/locations/main.ts           | 198 +++++++++++++++++++++++
+ src/locations/store.ts          |  25 +++
+ src/locations/types.ts          |  85 ++++++++++
+ src/locations/ui/view.ts        | 277 ++++++++++++++++++++++++++++++++
+ test/locations.test.ts          | 256 +++++++++++++++++++++++++++++
+ tsconfig.json                   |   2 +
+ tsconfig.web.json               |   1 +
+ 23 files changed, 1668 insertions(+), 7 deletions(-)
+ create mode 100644 docs/locations.md
+ create mode 100644 public/locations.html
+ create mode 100644 public/styles/locations.css
+ create mode 100644 src/locations/board.ts
+ create mode 100644 src/locations/buffs.ts
+ create mode 100644 src/locations/data/figures.ts
+ create mode 100644 src/locations/data/locations.ts
+ create mode 100644 src/locations/main.ts
+ create mode 100644 src/locations/store.ts
+ create mode 100644 src/locations/types.ts
+ create mode 100644 src/locations/ui/view.ts
+ create mode 100644 test/locations.test.ts
+
+diff --git a/.gitignore b/.gitignore
+index 752f093..01502f3 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,7 +2,7 @@ node_modules/
+ .dist/
+ public/js/
+ public/vendor/
+-data/
++/data/
+ 
+ # секрети: API-ключ Appwrite лежить тут і в git не потрапляє
+ .env
+diff --git a/README.md b/README.md
+index e35e089..e60197e 100644
+--- a/README.md
++++ b/README.md
+@@ -9,6 +9,7 @@ ES-модулі, трохи CSS і хмара Appwrite для акаунтів.
+ | Клікер | `public/index.html` | клікаєш поні — заробляєш бітси 🪙, купуєш покращення, бусти та навички |
+ | Банер | `public/gacha.html` | ґача: крутиш банер, збираєш поні, бачиш колекцію й гарант |
+ | Івенти | `public/events.html` | вибір режиму гри: множники бітсів і змінені шанси банера |
++| Локації | `public/locations.html` | поле з фігурами: кожна вибита поні має свою фігуру, яку ставлять на поле локації за баффи |
+ 
+ Сторінки пов'язані: вхід один на всі три, вибраний івент діє і в клікері, і на
+ банері, а вибиті на банері поні стають доступними персонажами в клікері.
+@@ -168,6 +169,24 @@ npm run setup:appwrite  # одноразово створити таблиці 
+ 
+ Детальніше — `docs/events.md`.
+ 
++### `src/locations/` — локації й поле з фігурами
++
++Окрема гілка сайту: шість локацій зі своїми полями, на які ставлять фігури
++вибитих поні. Правила не знають про сторінку, а клікер не знає про поле —
++баффи поля лише додаються до постійних бонусів (`PonyClicker.bonuses`).
++Детальніше — `docs/locations.md`.
++
++| Файл | Що робить |
++| --- | --- |
++| `types.ts` | `LocationDef`, `Figure`, `Placement`, `BoardState` (саме він їде у збереження як `ClickerState.board`) |
++| `data/figures.ts` | **дані**: унікальна фігура кожної поні (5★ — з п'яти клітинок, 4★ — з чотирьох) |
++| `data/locations.ts` | **дані**: локації — розмітка поля (`#` вільна, `X` заблокована, `*` заряд ⚡) і особливі баффи для «своїх» поні |
++| `board.ts` | **правила**: повороти й віддзеркалення, чи влазить фігура, постановка/переставляння/зняття, чистка збереження (`sanitizeBoard`) |
++| `buffs.ts` | **правила**: бафф поні за класом і рідкістю, особливі баффи локації, заряд ⚡ → `Bonuses` |
++| `store.ts` | яка локація відкрита (`localStorage`, ключ `ponyActiveLocation_v1`) |
++| `ui/view.ts` | малювання: список локацій, фігури, поле, підсвітка під курсором, баффи |
++| `main.ts` | точка входу `locations.html`: що в руці, поворот, наведення, клік |
++
+ ### `src/clicker/` — клікер
+ 
+ | Файл | Що робить |
+@@ -278,6 +297,7 @@ npm run setup:appwrite  # одноразово створити таблиці 
+ | `skills.test.ts` | древо: відкриття вузлів, ціни (зокрема «свій» матеріал), де які бонуси діють, ульта, крити, матеріали з банера, ціна крутки, міграція старих збережень |
+ | `history.test.ts` | парсинг, файлове сховище, збирання колекції |
+ | `events.test.ts` | каталог івентів, статуси за датами, описи карток |
++| `locations.test.ts` | унікальність фігур, повороти, правила поля, баффи й заряд, поле в збереженні, заборона ставити поні з ульти |
+ | `account.test.ts` | злиття історії, вибір збереження, стан служби акаунта — з підробленим `RemoteApi` |
+ 
+ ### Решта
+@@ -298,7 +318,9 @@ npm run setup:appwrite  # одноразово створити таблиці 
+ 
+ | Хочу… | Правлю |
+ | --- | --- |
+-| додати поні | `src/ponies/roster.ts` — клас, рідкість, банерність, ульта й пасивки. Древо персонажа збереться само |
++| додати поні | `src/ponies/roster.ts` — клас, рідкість, банерність, ульта й пасивки. Древо персонажа збереться само. **Плюс** фігура в `src/locations/data/figures.ts` — без неї поні не стане на поле (`test/locations.test.ts` нагадає) |
++| додати локацію | `src/locations/data/locations.ts` — розмітка поля й особливі поні |
++| змінити баффи поля | `figureBuff` і числа заряду в `src/locations/buffs.ts`; особливі — у `perks` локації |
+ | змінити бонуси класу | `src/ponies/trees.ts`, відповідна гілка |
+ | змінити ульту чи пасивку поні | `src/ponies/roster.ts` — контракт цієї поні |
+ | змінити ціну крутки | `PULL_COST_SPARKS` у `src/clicker/config.ts` |
+diff --git a/docs/locations.md b/docs/locations.md
+new file mode 100644
+index 0000000..0faa397
+--- /dev/null
++++ b/docs/locations.md
+@@ -0,0 +1,56 @@
++# Локації й поле з фігурами
++
++Сторінка `public/locations.html`, код — `src/locations/`. Це окрема гілка
++сайту поруч із клікером, банером, навичками й івентами.
++
++## Як це грається
++
++1. Вибиті на банері поні з'являються у списку **«Поні»**. Кожна має **свою
++   унікальну фігуру**: 5★ — з п'яти клітинок, 4★ — з чотирьох.
++2. Зліва — **список локацій**. Кожна має власну форму поля: вільні клітинки,
++   заблоковані (`X`) і клітинки із зарядом ⚡.
++3. Клік по поні → фігура «в руці». Наведіть на поле й клацніть, щоб поставити.
++   `R` або права кнопка миші — повернути, `F` — віддзеркалити, `Esc` — прибрати
++   з руки. Клік по поставленій фігурі знімає її з поля (бере в руку).
++4. Поставлена поні дає **бафф**, а на «своїй» локації — ще й **особливий**.
++5. Одна поні стоїть лише на одній локації. Вибрати іншу локацію для неї —
++   значить переставити.
++
++## Правило про ульту
++
++Поні, яка зараз **обрана в клікері** (чия ульта в грі), на поле **не ставиться**.
++І навпаки: поні, що стоїть на полі, не можна обрати в меню клікера (там вона
++позначена «на полі: …»). Перевірка живе в правилах, а не в інтерфейсі:
++`placePony` (`board.ts`) і `PonyClicker.setCharacter`. Якщо у збереженні
++обрана поні стоїть на полі, її знімають із поля (`sanitizeBoard`).
++
++## Баффи
++
++| Джерело | Що дає | Де налаштовується |
++| --- | --- | --- |
++| Поні на полі | залежить від класу й рідкості: земна — бітси щосекунди, пегас — за клік, єдиноріг — усі бітси й Іскри | `figureBuff` у `buffs.ts` |
++| Особливий бафф | додається, коли поні стоїть саме на своїй локації | `perks` у `data/locations.ts` |
++| Заряд ⚡ | кожна накрита клітинка ⚡ дає `0.5` заряду; кожен пункт — `+2%` до всіх бітсів | `CHARGE_PER_CELL`, `ALL_PERCENT_PER_CHARGE` у `buffs.ts` |
++
++Усе зводиться до звичайних `Bonuses` і додається до постійних бонусів гри
++(`PonyClicker.bonuses`) — нового «виду» бонусу не з'явилося.
++
++## Локації
++
++Понівіль, Кантерлот, Клаудсдейл, Світ Епл Акрс, Вічнодикий ліс, Кришталева
++Імперія (поле якої повторює референс: 5 × 8). Назви — з світу My Little Pony:
++Friendship Is Magic. Особливі поні кожної локації — у `data/locations.ts`.
++
++## Збереження
++
++Розстановка — це `ClickerState.board` (`id локації → фігури`). Вона їде тим
++самим шляхом, що й решта стану: `localStorage` (`ponyClickerSave_v2`) і хмара.
++Старі збереження без `board` завантажуються з порожнім полем, а зіпсовані
++записи (невідома локація, заблокована клітинка, дубль) тихо відкидаються.
++
++## Типові правки
++
++* **Нова локація** — один об'єкт у `data/locations.ts`. Усі рядки `layout`
++  однакової довжини, фігури кожної поні мають десь влізти (тест перевіряє).
++* **Нова поні** — фігура в `data/figures.ts`, унікальна навіть після поворотів.
++* **Інші числа баффів** — `buffs.ts` і `perks`.
+diff --git a/public/events.html b/public/events.html
+index aee3230..8b213c2 100644
+--- a/public/events.html
++++ b/public/events.html
+@@ -39,6 +39,7 @@
+   <div class="account-bar" id="accountBar">
+     <a class="nav-link" href="index.html">← До клікера</a>
+     <a class="nav-link" href="gacha.html">🎲 Банер</a>
++    <a class="nav-link" href="locations.html">🗺️ Локації</a>
+     <span id="accountStatus" class="account-status"></span>
+     <button id="accountAction" type="button">Вийти</button>
+   </div>
+diff --git a/public/gacha.html b/public/gacha.html
+index ba72990..6e0a98d 100644
+--- a/public/gacha.html
++++ b/public/gacha.html
+@@ -37,6 +37,7 @@
+     <a class="nav-link" href="index.html">← До клікера</a>
+     <a class="nav-link" href="skills.html">🌳 Навички</a>
+     <a class="nav-link" href="events.html">🎪 Івенти</a>
++    <a class="nav-link" href="locations.html">🗺️ Локації</a>
+     <span id="accountStatus" class="account-status"></span>
+     <button id="accountAction" type="button">Вийти</button>
+   </div>
+diff --git a/public/index.html b/public/index.html
+index b78820b..5b4f740 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -43,6 +43,7 @@
+     <a class="nav-link" href="gacha.html">🎲 Банер</a>
+     <a class="nav-link" href="skills.html">🌳 Навички</a>
+     <a class="nav-link" href="events.html">🎪 Івенти</a>
++    <a class="nav-link" href="locations.html">🗺️ Локації</a>
+     <span id="accountStatus" class="account-status"></span>
+     <button id="accountAction" type="button">Вийти</button>
+   </div>
+diff --git a/public/locations.html b/public/locations.html
+new file mode 100644
+index 0000000..29ecebf
+--- /dev/null
++++ b/public/locations.html
+@@ -0,0 +1,89 @@
++<!DOCTYPE html>
++<!-- Лише розмітка. Стилі — у styles/locations.css, логіка — у src/locations/ (зібране до js/). -->
++<html lang="uk">
++<head>
++<meta charset="UTF-8">
++<meta name="viewport" content="width=device-width, initial-scale=1">
++<title>Локації</title>
++<link rel="stylesheet" href="styles/account.css">
++<link rel="stylesheet" href="styles/locations.css">
++<script src="appwrite-config.js"></script>
++<script src="vendor/appwrite.js"></script>
++<script type="module" src="js/locations/main.js"></script>
++</head>
++<body>
++<!-- Екран входу. Поки не увійшли, сторінки не видно. -->
++<div class="auth-gate" id="authGate">
++  <div class="auth-card">
++    <h1 class="auth-title">🗺️ Локації</h1>
++    <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
++
++    <form class="auth-form" id="accountForm" novalidate hidden>
++      <h2 id="accountFormTitle">Вхід</h2>
++      <label for="accountEmail">Email</label>
++      <input id="accountEmail" type="email" required autocomplete="email">
++      <label id="accountNameRow" for="accountName">Ім'я</label>
++      <input id="accountName" type="text" autocomplete="nickname">
++      <label for="accountPassword">Пароль</label>
++      <input id="accountPassword" type="password" required minlength="8" autocomplete="current-password">
++      <p id="accountError" class="account-error" hidden></p>
++      <button type="submit" id="accountSubmit">Увійти</button>
++      <button type="button" id="accountSwitch" class="account-switch">Немає акаунта? Зареєструватися</button>
++    </form>
++  </div>
++</div>
++
++<div class="locations-page" id="app" hidden>
++  <div class="account-bar account-bar--dark" id="accountBar">
++    <a class="nav-link" href="index.html">← До клікера</a>
++    <a class="nav-link" href="gacha.html">🎲 Банер</a>
++    <a class="nav-link" href="skills.html">🌳 Навички</a>
++    <a class="nav-link" href="events.html">🎪 Івенти</a>
++    <span id="accountStatus" class="account-status"></span>
++    <button id="accountAction" type="button">Вийти</button>
++  </div>
++
++  <h1>🗺️ Локації</h1>
++  <p class="loc-lead">Розставляйте вибитих поні на полях. Кожна дає бафф, а на «своїй» локації — ще й особливий.
++    Поні, чия ульта зараз обрана в клікері, на поле не ставиться.</p>
++
++  <div class="loc-layout">
++    <!-- Ліворуч: список локацій. -->
++    <nav class="loc-list" id="locationList" aria-label="Локації"></nav>
++
++    <!-- Посередині: фігури поні. -->
++    <section class="loc-panel loc-tray">
++      <h2>Поні</h2>
++      <ul class="tray-list" id="trayList"></ul>
++    </section>
++
++    <!-- Праворуч: поле вибраної локації. -->
++    <section class="loc-panel loc-field">
++      <h2 id="locTitle"></h2>
++      <p class="loc-note" id="locBlurb"></p>
++
++      <div class="loc-board-wrap">
++        <div class="loc-board" id="board" aria-label="Поле локації"></div>
++      </div>
++
++      <div class="loc-toolbar">
++        <button type="button" id="rotateBtn" disabled>⟳ Повернути (R)</button>
++        <button type="button" id="flipBtn" disabled>⇋ Віддзеркалити (F)</button>
++        <button type="button" id="dropBtn" disabled>✕ Прибрати з руки (Esc)</button>
++        <span class="charge-badge" id="chargeBadge" title="Заряд: накриті клітинки ⚡">+0 ⚡</span>
++      </div>
++      <p class="loc-status" id="statusLine" aria-live="polite"></p>
++
++      <h4>Особливі поні цієї локації</h4>
++      <ul class="perk-list" id="perkList"></ul>
++
++      <h4>Ця локація дає</h4>
++      <p class="loc-sum" id="buffSummary"></p>
++      <h4>Усі поля разом</h4>
++      <p class="loc-sum" id="buffTotal"></p>
++    </section>
++  </div>
++</div>
++
++</body>
++</html>
+diff --git a/public/skills.html b/public/skills.html
+index 7d841ba..e6577af 100644
+--- a/public/skills.html
++++ b/public/skills.html
+@@ -42,6 +42,7 @@
+     <a class="nav-link" href="index.html">← До клікера</a>
+     <a class="nav-link" href="gacha.html">🎲 Банер</a>
+     <a class="nav-link" href="events.html">🎪 Івенти</a>
++    <a class="nav-link" href="locations.html">🗺️ Локації</a>
+     <span id="accountStatus" class="account-status"></span>
+     <button id="accountAction" type="button">Вийти</button>
+   </div>
+diff --git a/public/styles/locations.css b/public/styles/locations.css
+new file mode 100644
+index 0000000..0f6904c
+--- /dev/null
++++ b/public/styles/locations.css
+@@ -0,0 +1,190 @@
++/* Сторінка локацій: темна «технічна» тема, окрема від клікера (як і банер).
++   Зліва — список локацій, посередині — фігури поні, праворуч — поле. */
++
++html, body { margin: 0; min-height: 100%; }
++
++body {
++  padding: 16px;
++  background: #121a24;
++  color: #e6f4f1;
++  font: 14px/1.5 system-ui, sans-serif;
++}
++
++.locations-page {
++  max-width: 1180px;
++  margin: 0 auto;
++  display: grid;
++  gap: 14px;
++}
++.locations-page[hidden] { display: none; }
++
++.locations-page h1 { margin: 0; text-align: center; font-size: 1.6rem; }
++.locations-page h2 { margin: 0 0 4px; font-size: 1.1rem; }
++.locations-page h4 { margin: 16px 0 6px; font-size: .9rem; color: #9fd8cf; }
++
++.loc-lead { margin: 0 auto; max-width: 720px; text-align: center; color: #9db3b0; font-size: .85rem; }
++.loc-note { margin: 0 0 10px; color: #9db3b0; font-size: .85rem; }
++
++.loc-layout {
++  display: grid;
++  grid-template-columns: 200px 270px minmax(0, 1fr);
++  gap: 14px;
++  align-items: start;
++}
++
++/* --- Список локацій --- */
++.loc-list { display: grid; gap: 8px; }
++
++.loc-item {
++  display: grid;
++  gap: 2px;
++  padding: 10px 12px;
++  text-align: left;
++  color: inherit;
++  font: inherit;
++  background: #1a2633;
++  border: 1px solid #2c3d4f;
++  border-left: 4px solid var(--accent, #5be3d1);
++  border-radius: 8px;
++  cursor: pointer;
++}
++.loc-item:hover { background: #213245; }
++.loc-item[aria-current="true"] {
++  background: #223a45;
++  border-color: var(--accent, #5be3d1);
++  box-shadow: 0 0 12px -2px var(--accent, #5be3d1);
++}
++.loc-item-name { font-weight: bold; }
++.loc-item-count { font-size: .75rem; color: #8aa3a0; }
++
++/* --- Панелі --- */
++.loc-panel {
++  padding: 14px;
++  background: #18222e;
++  border: 1px solid #2c3d4f;
++  border-radius: 12px;
++}
++
++/* --- Список поні --- */
++.tray-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
++
++.tray-item {
++  width: 100%;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  padding: 6px 8px;
++  text-align: left;
++  color: inherit;
++  font: inherit;
++  background: #1f2c3a;
++  border: 1px solid #2c3d4f;
++  border-radius: 8px;
++  cursor: pointer;
++}
++.tray-item:hover:not(:disabled) { border-color: var(--fig); }
++.tray-item:disabled { cursor: not-allowed; opacity: .45; }
++.tray-item.is-held { border-color: var(--fig); box-shadow: 0 0 12px -2px var(--fig); background: #263648; }
++.tray-item.is-here, .tray-item.is-elsewhere { opacity: .75; }
++
++.tray-text { display: grid; min-width: 0; }
++.tray-name { font-weight: bold; font-size: .88rem; }
++.tray-state { font-size: .72rem; color: #8aa3a0; }
++
++.mini-figure {
++  flex: none;
++  display: grid;
++  grid-template-columns: repeat(var(--cols), 11px);
++  grid-template-rows: repeat(var(--rows), 11px);
++  gap: 2px;
++  min-width: 48px;
++  justify-content: center;
++  align-content: center;
++}
++.mini-cell { border-radius: 2px; }
++.mini-cell.is-on { background: var(--fig); box-shadow: 0 0 6px var(--fig); }
++
++/* --- Поле --- */
++.loc-board-wrap { display: flex; justify-content: center; padding: 10px; background: #0f1620; border-radius: 10px; }
++
++.loc-board {
++  --size: 54px;
++  display: grid;
++  grid-template-columns: repeat(var(--cols, 5), var(--size));
++  grid-auto-rows: var(--size);
++  gap: 4px;
++  user-select: none;
++}
++
++.loc-cell {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  border-radius: 6px;
++  font-weight: bold;
++  color: #0f1620;
++  background: #1d2b3a;
++  border: 1px solid #2c3d4f;
++  transition: background .08s, box-shadow .08s;
++}
++.loc-cell.is-blocked {
++  background: repeating-linear-gradient(45deg, #151d27, #151d27 6px, #1a2430 6px, #1a2430 12px);
++  border-color: #222f3d;
++}
++.loc-cell.is-charge { color: #ffe27a; font-size: 1.2rem; border-color: #6a5a1e; }
++
++.loc-board[data-held="true"] .loc-cell:not(.is-blocked) { cursor: pointer; }
++
++.loc-cell.is-filled {
++  background: var(--fig);
++  border-color: var(--fig);
++  box-shadow: 0 0 10px -2px var(--fig), inset 0 0 0 2px rgba(255, 255, 255, .25);
++}
++.loc-cell.is-filled.is-charge { color: #0f1620; }
++
++.loc-cell.is-ghost { background: var(--ghost); opacity: .6; border-color: var(--ghost); }
++.loc-cell.is-ghost-bad { background: #ff5a5a; opacity: .55; border-color: #ff5a5a; }
++
++/* --- Панель під полем --- */
++.loc-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
++.loc-toolbar button {
++  padding: 6px 12px;
++  color: inherit;
++  font: inherit;
++  font-size: .82rem;
++  background: #2a3b4e;
++  border: 1px solid #3a4f66;
++  border-radius: 8px;
++  cursor: pointer;
++}
++.loc-toolbar button:hover:not(:disabled) { background: #36506b; }
++.loc-toolbar button:disabled { opacity: .4; cursor: not-allowed; }
++
++.charge-badge {
++  margin-left: auto;
++  padding: 4px 14px;
++  color: #101820;
++  font-weight: bold;
++  background: #f1f7f6;
++  border-radius: 6px;
++}
++
++.loc-status { min-height: 1.4em; margin: 8px 0 0; font-size: .82rem; color: #b8d4d0; }
++
++/* --- Особливі поні --- */
++.perk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
++.perk { padding: 8px 10px; background: #1d2b3a; border: 1px solid #2c3d4f; border-radius: 8px; font-size: .84rem; }
++.perk.is-active { border-color: #5be3d1; background: #1d3a3a; }
++.perk-head { display: flex; justify-content: space-between; gap: 8px; font-weight: bold; }
++.perk-flag { font-size: .72rem; font-weight: normal; color: #8aa3a0; }
++.perk.is-active .perk-flag { color: #5be3d1; }
++.perk-note { margin-top: 2px; font-size: .75rem; color: #8aa3a0; }
++
++.loc-sum { margin: 0; font-size: .86rem; }
++
++/* --- Вузькі екрани --- */
++@media (max-width: 900px) {
++  .loc-layout { grid-template-columns: 1fr; }
++  .loc-list { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
++  .loc-board { --size: 46px; }
++}
+diff --git a/src/clicker/game/PonyClicker.ts b/src/clicker/game/PonyClicker.ts
+index 25098b9..424c105 100644
+--- a/src/clicker/game/PonyClicker.ts
++++ b/src/clicker/game/PonyClicker.ts
+@@ -32,6 +32,9 @@ import {
+ import { ponyBoostCatalog } from '../data/boosts.js'
+ import { ponyUpgradeCatalog } from '../data/upgrades.js'
+ import { scaleBonuses, sumBonuses, type BonusGift, type Bonuses } from '../../ponies/bonuses.js'
++import { locationOfPony, placePony, sanitizeBoard, withoutPony } from '../../locations/board.js'
++import { boardBonuses } from '../../locations/buffs.js'
++import type { BoardState, PlaceResult, Placement } from '../../locations/types.js'
+ import { materialCatalog } from '../../materials/catalog.js'
+ import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
+ import { Pony } from '../../ponies/pony.js'
+@@ -79,6 +82,8 @@ export class PonyClicker {
+   materials: Record<string, number> = {}
+   /** чи вибито вже хоч одну поні; поки ні — крутки дешевші */
+   hasPulledPony = false
++  /** поні на полях локацій; їхні баффи входять у постійні бонуси */
++  board: BoardState = {}
+ 
+   constructor(options: PonyClickerOptions = {}) {
+     this.onStateChange = options.onStateChange ?? (() => {})
+@@ -99,9 +104,14 @@ export class PonyClicker {
+     return Pony.findByName(this.characterName) ?? null
+   }
+ 
+-  /** Постійні бонуси: стовбур «Гармонія» + гілка класу + пасивки обраної поні. */
++  /**
++   * Постійні бонуси: стовбур «Гармонія» + гілка класу + пасивки обраної поні
++   * + баффи поні, що стоять на полях локацій (src/locations).
++   */
+   get bonuses(): Bonuses {
+-    if (!this.bonusCache) this.bonusCache = permanentBonuses(this.skillLevels, this.pony)
++    if (!this.bonusCache) {
++      this.bonusCache = sumBonuses([permanentBonuses(this.skillLevels, this.pony), boardBonuses(this.board)])
++    }
+     return this.bonusCache
+   }
+ 
+@@ -442,10 +452,43 @@ export class PonyClicker {
+     return true
+   }
+ 
+-  /** Зміна поні міняє і клас, і персональні навички — бонуси перераховуються. */
++  // ---------- Поле локацій ----------
++  /** Де зараз стоїть поні: id локації або null. */
++  placedLocation(pony: string): string | null {
++    return locationOfPony(this.board, pony)
++  }
++
++  /**
++   * Поставити (або переставити) поні на поле локації. Поні, чия ульта
++   * зараз обрана, на поле не ставиться — це правило поля (див. placePony).
++   */
++  placeOnBoard(locationId: string, placement: Placement): PlaceResult {
++    const result = placePony(this.board, locationId, placement, this.characterName)
++    if (result.ok) {
++      this.board = result.board
++      this.forgetBonuses()
++      this.onStateChange(this.serialize())
++    }
++    return result
++  }
++
++  /** Зняти поні з поля. false — вона й так не стояла. */
++  removeFromBoard(pony: string): boolean {
++    if (this.placedLocation(pony) === null) return false
++    this.board = withoutPony(this.board, pony)
++    this.forgetBonuses()
++    this.onStateChange(this.serialize())
++    return true
++  }
++
++  /**
++   * Зміна поні міняє і клас, і персональні навички — бонуси перераховуються.
++   * Поні, що стоїть на полі, обрати не можна: або на полі, або в ульті.
++   */
+   setCharacter(name: string): boolean {
+     const chosen = name.trim() || DEFAULT_CHARACTER
+     if (chosen === this.characterName) return false
++    if (this.placedLocation(chosen) !== null) return false
+     this.characterName = chosen
+     this.forgetBonuses()
+     this.ultEnergy = Math.min(this.ultEnergy, this.ultEnergyMax)
+@@ -474,6 +517,7 @@ export class PonyClicker {
+       hasPulledPony: this.hasPulledPony,
+       ultEnergy: this.ultEnergy,
+       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
++      board: Object.fromEntries(Object.entries(this.board).map(([id, list]) => [id, list.map(item => ({ ...item }))])),
+     }
+   }
+ 
+@@ -495,6 +539,8 @@ export class PonyClicker {
+     this.skillLevels = readSkillLevels(source)
+     this.materials = readMaterials(source)
+     this.hasPulledPony = source.hasPulledPony === true
++    // Розстановку чистимо від усього невалідного; поні в ульті з поля знімається.
++    this.board = sanitizeBoard(source.board, this.characterName)
+     this.forgetBonuses()
+ 
+     const saved = source.activeBoost
+diff --git a/src/clicker/types.ts b/src/clicker/types.ts
+index 9890de0..612b2aa 100644
+--- a/src/clicker/types.ts
++++ b/src/clicker/types.ts
+@@ -1,5 +1,6 @@
+ /* Спільні типи клікера. Тут немає ні логіки, ні DOM — лише опис даних. */
+ 
++import type { BoardState } from '../locations/types.js'
+ import type { Currency } from '../shared/currency.js'
+ 
+ export type { Currency } from '../shared/currency.js'
+@@ -81,6 +82,8 @@ export interface ClickerState {
+   ultEnergy: number
+   /** увімкнена ульта, якщо є */
+   activeUlt: ActiveUlt | null
++  /** розстановка поні на полях локацій: id локації -> фігури */
++  board: BoardState
+ }
+ 
+ export interface SparkProgress {
+diff --git a/src/clicker/ui/characterMenu.ts b/src/clicker/ui/characterMenu.ts
+index 0025316..c54e726 100644
+--- a/src/clicker/ui/characterMenu.ts
++++ b/src/clicker/ui/characterMenu.ts
+@@ -7,6 +7,7 @@ import { roster } from '../../ponies/roster.js'
+ import { Pony } from '../../ponies/pony.js'
+ import type { PonyClicker } from '../game/PonyClicker.js'
+ import { buildCollection } from '../../history/collection.js'
++import { findLocation } from '../../locations/data/locations.js'
+ import { createWebStore } from '../../history/webStore.js'
+ import { el } from '../../shared/dom.js'
+ 
+@@ -16,6 +17,8 @@ export interface CharacterOption {
+   count: number
+   /** сама поні; null — безкласова Поняшка за замовчуванням */
+   pony: Pony | null
++  /** назва локації, де поні стоїть на полі; null — не стоїть. Такою грати не можна */
++  placedAt?: string | null
+ }
+ 
+ export interface CharacterMenu {
+@@ -45,7 +48,11 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
+   }
+ 
+   const open = (): void => {
+-    menu.replaceChildren(...characterOptions().map(option => renderOption(option, game.characterName, name => {
++    const options = characterOptions().map(option => {
++      const locationId = option.pony ? game.placedLocation(option.name) : null
++      return { ...option, placedAt: locationId ? findLocation(locationId)?.name ?? locationId : null }
++    })
++    menu.replaceChildren(...options.map(option => renderOption(option, game.characterName, name => {
+       game.setCharacter(name)
+       close()
+       afterChange() // підпис, древо й ульту оновить render()
+@@ -74,11 +81,14 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
+ function renderOption(option: CharacterOption, current: string, onPick: (name: string) => void): HTMLLIElement {
+   const item = document.createElement('li')
+   if (option.count === 0 && option.name !== DEFAULT_CHARACTER) item.className = 'is-missing'
++  if (option.placedAt) item.className = 'is-missing'
+ 
+   const button = document.createElement('button')
+   button.type = 'button'
+   button.setAttribute('role', 'option')
+   button.setAttribute('aria-selected', String(option.name === current))
++  // Поні, що стоїть на полі локації, в ульті не працює — спершу зніміть її з поля.
++  if (option.placedAt) button.disabled = true
+   if (option.pony) button.title = option.pony.kindName + ' · ульта «' + option.pony.skills.ultimate.name + '»'
+ 
+   const name = document.createElement('span')
+@@ -86,7 +96,9 @@ function renderOption(option: CharacterOption, current: string, onPick: (name: s
+ 
+   const count = document.createElement('span')
+   count.className = 'char-count'
+-  count.textContent = option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
++  count.textContent = option.placedAt
++    ? 'на полі: ' + option.placedAt
++    : option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
+ 
+   button.append(name, count)
+   button.addEventListener('click', () => onPick(option.name))
+diff --git a/src/locations/board.ts b/src/locations/board.ts
+new file mode 100644
+index 0000000..32f5a8c
+--- /dev/null
++++ b/src/locations/board.ts
+@@ -0,0 +1,155 @@
++/* Правила поля: повороти фігур, чи влазить фігура, постановка й зняття.
++   Чисті функції без стану й без DOM — розстановка (BoardState) завжди
++   створюється нова, стара не змінюється. */
++
++import { figureOf } from './data/figures.js'
++import { findLocation, locations } from './data/locations.js'
++import type { BoardState, Cell, CellKind, Grid, LocationDef, PlaceError, PlaceResult, Placement, Rotation } from './types.js'
++
++const KIND_OF_CHAR: Record<string, CellKind> = { '#': 'free', 'X': 'blocked', '*': 'charge' }
++
++/** Розмітка локації -> сітка клітинок. Невідомий символ вважаємо заблокованим. */
++export function parseLayout(layout: readonly string[]): Grid {
++  const kinds = layout.map(row => [...row].map(char => KIND_OF_CHAR[char] ?? 'blocked'))
++  return { width: Math.max(0, ...layout.map(row => row.length)), height: layout.length, kinds }
++}
++
++const gridCache = new Map<string, Grid>()
++
++/** Сітка локації (розбирається один раз). */
++export function gridOf(location: LocationDef): Grid {
++  let grid = gridCache.get(location.id)
++  if (!grid) {
++    grid = parseLayout(location.layout)
++    gridCache.set(location.id, grid)
++  }
++  return grid
++}
++
++/** Скільки клітинок поля взагалі можна зайняти. */
++export const usableCells = (grid: Grid): number =>
++  grid.kinds.reduce((sum, row) => sum + row.filter(kind => kind !== 'blocked').length, 0)
++
++/**
++ * Повернута фігура: спершу віддзеркалення, потім rot поворотів на 90° за
++ * годинниковою стрілкою. Результат зсунуто до (0, 0) і впорядковано
++ * за рядками — перша клітинка завжди «верхня ліва».
++ */
++export function orient(cells: readonly Cell[], rot: Rotation, flip: boolean): Cell[] {
++  let result = cells.map(cell => ({ x: flip ? -cell.x : cell.x, y: cell.y }))
++  for (let turn = 0; turn < rot; turn++) result = result.map(cell => ({ x: -cell.y, y: cell.x }))
++
++  const minX = Math.min(...result.map(cell => cell.x))
++  const minY = Math.min(...result.map(cell => cell.y))
++  return result
++    .map(cell => ({ x: cell.x - minX, y: cell.y - minY }))
++    .sort((a, b) => a.y - b.y || a.x - b.x)
++}
++
++/** Абсолютні клітинки поля, які займає розставлена поні. Порожньо, якщо фігури немає. */
++export function placementCells(placement: Placement): Cell[] {
++  const figure = figureOf(placement.pony)
++  if (!figure) return []
++  return orient(figure.cells, placement.rot, placement.flip)
++    .map(cell => ({ x: cell.x + placement.x, y: cell.y + placement.y }))
++}
++
++const keyOf = (cell: Cell): string => cell.x + ',' + cell.y
++
++/** Чому ці клітинки не можна зайняти на цьому полі (null — можна). */
++export function cellsError(grid: Grid, cells: readonly Cell[], others: readonly Placement[]): PlaceError | null {
++  const taken = new Set(others.flatMap(placementCells).map(keyOf))
++  for (const cell of cells) {
++    const kind = grid.kinds[cell.y]?.[cell.x]
++    if (kind === undefined) return 'out-of-bounds'
++    if (kind === 'blocked') return 'blocked'
++    if (taken.has(keyOf(cell))) return 'overlap'
++  }
++  return null
++}
++
++/** Кому на цьому полі належить клітинка (undefined — нікому). */
++export function placementAt(placements: readonly Placement[], cell: Cell): Placement | undefined {
++  return placements.find(placement => placementCells(placement).some(c => c.x === cell.x && c.y === cell.y))
++}
++
++/** На якій локації стоїть поні; null — ніде. */
++export function locationOfPony(board: BoardState, pony: string): string | null {
++  for (const [locationId, placements] of Object.entries(board)) {
++    if (placements.some(placement => placement.pony === pony)) return locationId
++  }
++  return null
++}
++
++/** Розстановка без цієї поні (якщо вона стояла деінде — її там більше немає). */
++export function withoutPony(board: BoardState, pony: string): BoardState {
++  const next: BoardState = {}
++  for (const [locationId, placements] of Object.entries(board)) {
++    const kept = placements.filter(placement => placement.pony !== pony)
++    if (kept.length > 0) next[locationId] = kept
++  }
++  return next
++}
++
++/**
++ * Поставити поні на локацію. Якщо вона вже стояла деінде (чи тут же) —
++ * це переставляння: стара позиція зникає, але лише коли нова вдала.
++ *
++ * activePony — поні, чия ульта зараз у грі: її ставити не можна.
++ */
++export function placePony(board: BoardState, locationId: string, placement: Placement, activePony: string | null): PlaceResult {
++  const location = findLocation(locationId)
++  if (!location) return fail('unknown-location')
++  if (!figureOf(placement.pony)) return fail('unknown-pony')
++  if (placement.pony === activePony) return fail('active-pony')
++
++  const cleared = withoutPony(board, placement.pony)
++  const error = cellsError(gridOf(location), placementCells(placement), cleared[locationId] ?? [])
++  if (error) return fail(error)
++
++  return { ok: true, board: { ...cleared, [locationId]: [...(cleared[locationId] ?? []), placement] } }
++}
++
++const fail = (reason: PlaceError): PlaceResult => ({ ok: false, reason })
++
++/**
++ * Привести розстановку зі збереження до правди: невідомі локації й поні,
++ * фігури поза полем, на заблокованих клітинках, що перекриваються, дублікати
++ * та активна поні — усе це тихо відкидається, решта лишається.
++ */
++export function sanitizeBoard(raw: unknown, activePony: string | null): BoardState {
++  let board: BoardState = {}
++  if (!raw || typeof raw !== 'object') return board
++
++  for (const location of locations) {
++    const saved = (raw as Record<string, unknown>)[location.id]
++    if (!Array.isArray(saved)) continue
++    for (const item of saved) {
++      const placement = readPlacement(item)
++      if (!placement) continue
++      if (locationOfPony(board, placement.pony) !== null) continue // одна поні — одне місце
++      const result = placePony(board, location.id, placement, activePony)
++      if (result.ok) board = result.board
++    }
++  }
++  return board
++}
++
++function readPlacement(item: unknown): Placement | null {
++  if (!item || typeof item !== 'object') return null
++  const { pony, x, y, rot, flip } = item as Record<string, unknown>
++  if (typeof pony !== 'string') return null
++  if (!Number.isInteger(x) || !Number.isInteger(y)) return null
++  if (rot !== 0 && rot !== 1 && rot !== 2 && rot !== 3) return null
++  return { pony, x: x as number, y: y as number, rot, flip: flip === true }
++}
++
++/** Текст помилки для гравця. */
++export const placeErrorText: Record<PlaceError, string> = {
++  'unknown-location': 'Такої локації немає.',
++  'unknown-pony': 'Для цієї поні ще немає фігури.',
++  'active-pony': 'Поні, чия ульта зараз у грі, на поле не ставиться.',
++  'out-of-bounds': 'Фігура виходить за межі поля.',
++  'blocked': 'Тут заблокована клітинка.',
++  'overlap': 'Тут уже стоїть інша фігура.',
++}
+diff --git a/src/locations/buffs.ts b/src/locations/buffs.ts
+new file mode 100644
+index 0000000..95cc9ea
+--- /dev/null
++++ b/src/locations/buffs.ts
+@@ -0,0 +1,69 @@
++/* Баффи поля. Поні на полі дає покращення, локація — додатковий бафф
++   для своїх особливих поні, а накриті клітинки із зарядом ⚡ підсилюють усе.
++
++   Усе зводиться до звичайних Bonuses (src/ponies/bonuses.ts), тож клікер
++   нічого не знає про поле: він просто додає ці бонуси до постійних. */
++
++import { sumBonuses, type BonusGift, type Bonuses } from '../ponies/bonuses.js'
++import { Pony } from '../ponies/pony.js'
++import '../ponies/roster.js' // реєструє поні в Pony.all
++import { gridOf, placementCells } from './board.js'
++import { locations } from './data/locations.js'
++import type { BoardState, LocationDef, LocationPerk, Placement } from './types.js'
++
++/** Скільки заряду дає одна накрита клітинка ⚡. */
++export const CHARGE_PER_CELL = 0.5
++/** Скільки % до всіх бітсів дає один пункт заряду (0.02 = +2%). */
++export const ALL_PERCENT_PER_CHARGE = 0.02
++
++/**
++ * Звичайний бафф поні на полі — залежить від її класу й рідкості,
++ * тому нова поні в roster.ts отримує його сама.
++ */
++export function figureBuff(pony: Pony): BonusGift {
++  const five = pony.rarity === 5
++  switch (pony.kind) {
++    case 'earth':   return five ? { perSecond: 15, secondPercent: 0.05 } : { perSecond: 8, secondPercent: 0.03 }
++    case 'pegasus': return five ? { perHoof: 10, hoofPercent: 0.05 } : { perHoof: 5, hoofPercent: 0.03 }
++    case 'unicorn': return five ? { allPercent: 0.04, sparkLuck: 0.05 } : { allPercent: 0.02, sparkLuck: 0.03 }
++  }
++}
++
++/** Особливий бафф цієї поні на цій локації (undefined — не особлива). */
++export const perkOf = (location: LocationDef, pony: string): LocationPerk | undefined =>
++  location.perks.find(perk => perk.pony === pony)
++
++/** Заряд ⚡ локації: накриті клітинки із зарядом × CHARGE_PER_CELL. */
++export function chargeOf(location: LocationDef, placements: readonly Placement[]): number {
++  const grid = gridOf(location)
++  const covered = placements
++    .flatMap(placementCells)
++    .filter(cell => grid.kinds[cell.y]?.[cell.x] === 'charge').length
++  return covered * CHARGE_PER_CELL
++}
++
++/** Бафф однієї розставленої поні: звичайний плюс особливий, якщо він тут є. */
++export function placementBuff(location: LocationDef, placement: Placement): BonusGift[] {
++  const pony = Pony.findByName(placement.pony)
++  if (!pony) return []
++  const perk = perkOf(location, placement.pony)
++  return perk ? [figureBuff(pony), perk.bonuses] : [figureBuff(pony)]
++}
++
++/** Усе, що дає одна локація: поні, особливі баффи й заряд. */
++export function locationBonuses(location: LocationDef, placements: readonly Placement[]): Bonuses {
++  const gifts = placements.flatMap(placement => placementBuff(location, placement))
++  const charge = chargeOf(location, placements)
++  if (charge > 0) gifts.push({ allPercent: charge * ALL_PERCENT_PER_CHARGE })
++  return sumBonuses(gifts)
++}
++
++/** Усе, що дає поле в сумі по всіх локаціях — це додається до постійних бонусів гри. */
++export function boardBonuses(board: BoardState): Bonuses {
++  const parts = locations.flatMap(location => {
++    const placements = board[location.id]
++    return placements?.length ? [locationBonuses(location, placements)] : []
++  })
++  return sumBonuses(parts)
++}
++
+diff --git a/src/locations/data/figures.ts b/src/locations/data/figures.ts
+new file mode 100644
+index 0000000..5cb2013
+--- /dev/null
++++ b/src/locations/data/figures.ts
+@@ -0,0 +1,34 @@
++/* Дані: фігура кожної поні. Унікальна — її форму не ділить ніхто інший
++   (навіть після поворотів і віддзеркалення; це перевіряє test/locations.test.ts).
++
++   П'ятизіркові поні мають фігури з п'яти клітинок, чотиризіркові — з чотирьох.
++   Нова поні в roster.ts без запису тут просто не зможе стати на поле —
++   тест нагадає додати фігуру. */
++
++import type { Cell, Figure } from '../types.js'
++
++/** «Намалювати» фігуру: # — клітинка фігури, решта — порожнє місце. */
++function draw(pony: string, color: string, rows: readonly string[]): Figure {
++  const cells: Cell[] = []
++  rows.forEach((row, y) => {
++    for (let x = 0; x < row.length; x++) if (row[x] === '#') cells.push({ x, y })
++  })
++  return { pony, color, cells }
++}
++
++export const figures: readonly Figure[] = [
++  // 5★ — п'ять клітинок
++  draw('Mari',    '#b266ff', ['.#.', '###', '.#.']),       // хрест
++  draw('Artem',   '#ff9a3c', ['##', '##', '#.']),          // «П»
++  draw('German',  '#4fc3ff', ['#.', '#.', '#.', '##']),    // довга «Г»
++
++  // 4★ — чотири клітинки
++  draw('Mykola',  '#5be3d1', ['###', '.#.']),              // «Т»
++  draw('Mykyta',  '#ff6ec7', ['.##', '##.']),              // зигзаг
++  draw('Tyhin',   '#8bd450', ['##', '##']),                // квадрат
++  draw('Georgiy', '#ffd84a', ['#.', '#.', '##']),          // коротка «Г»
++  draw('Misha',   '#ff6b6b', ['#', '#', '#', '#']),        // паличка
++]
++
++export const figureOf = (pony: string): Figure | undefined =>
++  figures.find(figure => figure.pony === pony)
+diff --git a/src/locations/data/locations.ts b/src/locations/data/locations.ts
+new file mode 100644
+index 0000000..dd679f0
+--- /dev/null
++++ b/src/locations/data/locations.ts
+@@ -0,0 +1,137 @@
++/* Дані: локації. Щоб додати нову, дописується один об'єкт у цей масив.
++
++   Кожна локація має власну форму поля й власні баффи для особливих поні.
++   Ці баффи додаються до звичайного баффу поні, коли вона стоїть саме тут.
++
++   Назви локацій узято з Equestria / Ponyville та інших місць світу
++   My Little Pony: Friendship Is Magic. Одна поні може бути особливою
++   на кількох локаціях, але стояти вона може лише на одній — вибір за гравцем.
++
++   Розмітка поля — у types.ts (LocationDef.layout). */
++
++import type { LocationDef } from '../types.js'
++
++export const locations: readonly LocationDef[] = [
++  {
++    id: 'ponyville',
++    name: 'Понівіль',
++    icon: '🏡',
++    blurb: 'Тихе містечко, з якого все почалося.',
++    accent: '#ff6ec7',
++    layout: [
++      '##X###',
++      '#*####',
++      '####*#',
++      '###X##',
++      '#*####',
++      'X####*',
++    ],
++    perks: [
++      { pony: 'Artem', bonuses: { secondPercent: 0.10 }, note: 'Рідні грядки: пекарні Понівіля працюють краще.' },
++      { pony: 'Misha', bonuses: { perSecond: 20 }, note: 'Свіже печиво на кожному розі.' },
++    ],
++  },
++  {
++    id: 'canterlot',
++    name: 'Кантерлот',
++    icon: '🏰',
++    blurb: 'Столиця під білими шпилями — край магів і придворних.',
++    accent: '#b266ff',
++    layout: [
++      '#*###',
++      '####X',
++      'X###*',
++      '#####',
++      '##X##',
++      '*####',
++      '###X#',
++    ],
++    perks: [
++      { pony: 'Mari', bonuses: { allPercent: 0.08 }, note: 'Королівська магія підсилює кожен бітс.' },
++      { pony: 'Mykyta', bonuses: { sparkLuck: 0.10, energyPerClick: 1 }, note: 'Придворна школа магії — учень ловить Іскри на льоту.' },
++    ],
++  },
++  {
++    id: 'cloudsdale',
++    name: 'Клаудсдейл',
++    icon: '☁️',
++    blurb: 'Місто на хмарах — тільки для пегасів.',
++    accent: '#4fc3ff',
++    layout: [
++      '#*###X',
++      '######',
++      'X##*##',
++      '######',
++      '##X##*',
++    ],
++    perks: [
++      { pony: 'German', bonuses: { critChance: 0.06, critPower: 0.30 }, note: 'Швидкісні перегони: кожен клік — як звуковий бар\'єр.' },
++      { pony: 'Georgiy', bonuses: { hoofPercent: 0.08 }, note: 'Хмарний патруль знає всі течії.' },
++      { pony: 'Mykola', bonuses: { perHoof: 12 }, note: 'Вітер у гриві додає копитам швидкості.' },
++    ],
++  },
++  {
++    id: 'sweet-apple-acres',
++    name: 'Світ Епл Акрс',
++    icon: '🍎',
++    blurb: 'Яблучна ферма: врожай, комора, лавка під яблунею.',
++    accent: '#ff9a3c',
++    layout: [
++      '#*###',
++      '##X##',
++      '#####',
++      '#X*##',
++      '#####',
++    ],
++    perks: [
++      { pony: 'Tyhin', bonuses: { boostTimePercent: 0.15, perSecond: 10 }, note: 'Запаси комори розтягують дію бустів.' },
++      { pony: 'Artem', bonuses: { perSecond: 30 }, note: 'Яблучні жнива — його стихія.' },
++    ],
++  },
++  {
++    id: 'everfree-forest',
++    name: 'Вічнодикий ліс',
++    icon: '🌲',
++    blurb: 'Хащі, де магія росте сама — і не завжди слухняна.',
++    accent: '#3fb8a0',
++    layout: [
++      'X#*#X#',
++      '######',
++      '#X##*#',
++      '##X###',
++      '*###X#',
++      '#X####',
++    ],
++    perks: [
++      { pony: 'Mari', bonuses: { ultSeconds: 4 }, note: 'Дика магія продовжує її ульту.' },
++      { pony: 'Mykyta', bonuses: { ultPowerPercent: 0.15 }, note: 'Серед хащ фокус ловиться легше.' },
++      { pony: 'Misha', bonuses: { energyPerClick: 1 }, note: 'Лісове багаття гріє — і заряджає.' },
++    ],
++  },
++  {
++    // Розмітка — із референса: п'ять стовпчиків, вісім рядків.
++    id: 'crystal-empire',
++    name: 'Кришталева Імперія',
++    icon: '💎',
++    blurb: 'Північна імперія, що сяє сама собою.',
++    accent: '#5be3d1',
++    layout: [
++      '##X##',
++      '#*###',
++      '####*',
++      'X###X',
++      '####*',
++      '*X###',
++      '#####',
++      '###**',
++    ],
++    perks: [
++      { pony: 'Mari', bonuses: { allPercent: 0.06, ultPowerPercent: 0.10 }, note: 'Кришталеве серце підсилює будь-яку магію.' },
++      { pony: 'German', bonuses: { critPower: 0.40 }, note: 'Крижане повітря робить удар різкішим.' },
++      { pony: 'Tyhin', bonuses: { secondPercent: 0.10 }, note: 'Міцна спина — на північних вітрах.' },
++    ],
++  },
++]
++
++export const findLocation = (id: string): LocationDef | undefined =>
++  locations.find(location => location.id === id)
+diff --git a/src/locations/main.ts b/src/locations/main.ts
+new file mode 100644
+index 0000000..0ab6aea
+--- /dev/null
++++ b/src/locations/main.ts
+@@ -0,0 +1,198 @@
++/* Точка входу сторінки локацій. Тут живе вся взаємодія: яка фігура «в руці»,
++   як вона повернута, де наведено курсор. Правила (влазить чи ні, баффи) —
++   у board.ts і buffs.ts, показ — у ui/view.ts, розстановка — у стані гри.
++
++   Гаманець і розстановка спільні з клікером (clicker/save.ts): поставлена
++   поні одразу лягає в localStorage й іде в хмару. Хто в колекції — береться
++   з історії круток банера. */
++
++import { createAccount } from '../account/index.js'
++import { syncHistory } from '../account/sync.js'
++import { createAccountBar } from '../account/ui/accountBar.js'
++import { requireSignIn } from '../account/ui/authGate.js'
++import { adoptCloudSave, createGameSession } from '../clicker/save.js'
++import { buildCollection } from '../history/collection.js'
++import { createWebStore } from '../history/webStore.js'
++import { roster } from '../ponies/roster.js'
++import { cellsError, gridOf, orient, placeErrorText, placementAt, placementCells } from './board.js'
++import { figureOf } from './data/figures.js'
++import { findLocation, locations } from './data/locations.js'
++import { loadActiveLocation, saveActiveLocation } from './store.js'
++import type { Cell, Placement, Rotation } from './types.js'
++import { createLocationsView, type PreviewModel, type TrayItem, type TrayState } from './ui/view.js'
++
++const account = createAccount()
++const { game, cloud } = createGameSession(account)
++
++createAccountBar(account, { beforeSignOut: () => cloud.flush() })
++requireSignIn(account, user => startLocations(user.id))
++
++/** Фігура в руці: яка поні й як повернута. */
++interface Held {
++  pony: string
++  rot: Rotation
++  flip: boolean
++}
++
++const HINT = 'Оберіть поні зі списку, наведіть на поле й клацніть. R — повернути, F — віддзеркалити, Esc — прибрати з руки.'
++
++async function startLocations(userId: string): Promise<void> {
++  const store = createWebStore()
++  await adoptCloudSave(game, account, userId)
++  if (account.api) {
++    try {
++      await syncHistory(store, account.api.remote, userId)
++    } catch (error) {
++      console.warn('Не вдалося звести історію з хмарою:', error)
++    }
++  }
++
++  let locationId = loadActiveLocation()
++  let held: Held | null = null
++  let hover: Cell | null = null
++  let status = HINT
++
++  const view = createLocationsView({
++    onLocation: id => {
++      locationId = id
++      saveActiveLocation(id)
++      hover = null
++      status = held ? 'Фігура лишилась у руці — поставте її тут.' : HINT
++      refresh()
++    },
++    onTray: pony => pickFromTray(pony),
++    onCellHover: cell => {
++      hover = cell
++      repaintPreview()
++    },
++    onCellClick: cell => clickCell(cell),
++    onRotate: () => rotate(),
++    onFlip: () => flip(),
++    onDrop: () => drop(),
++  })
++
++  // ---------- Модель для показу ----------
++  const owned = (): Set<string> => new Set(buildCollection(store.load(), roster).filter(entry => entry.count > 0).map(entry => entry.name))
++
++  function trayItems(): TrayItem[] {
++    const have = owned()
++    return roster.flatMap((pony): TrayItem[] => {
++      const figure = figureOf(pony.name)
++      if (!figure) return []
++      const placedId = game.placedLocation(pony.name)
++      const placedAt = placedId ? findLocation(placedId)?.name ?? placedId : null
++
++      let state: TrayState = 'free'
++      if (!have.has(pony.name)) state = 'missing'
++      else if (pony.name === game.characterName) state = 'active'
++      else if (held?.pony === pony.name) state = 'held'
++      else if (placedId === locationId) state = 'here'
++      else if (placedId) state = 'elsewhere'
++      return [{ pony, figure, state, placedAt }]
++    })
++  }
++
++  function refresh(): void {
++    const location = findLocation(locationId) ?? locations[0]
++    view.render({ location, board: game.board, tray: trayItems(), heldPony: held?.pony ?? null, status })
++    repaintPreview()
++  }
++
++  // ---------- Фігура в руці ----------
++  /** Розстановка для курсора: «перша» клітинка фігури лягає під курсор. */
++  function placementUnder(cell: Cell): Placement | null {
++    if (!held) return null
++    const figure = figureOf(held.pony)
++    if (!figure) return null
++    const first = orient(figure.cells, held.rot, held.flip)[0]
++    return { pony: held.pony, x: cell.x - first.x, y: cell.y - first.y, rot: held.rot, flip: held.flip }
++  }
++
++  function previewAt(cell: Cell | null): PreviewModel | null {
++    const placement = cell ? placementUnder(cell) : null
++    const location = findLocation(locationId)
++    if (!placement || !location) return null
++    const others = (game.board[location.id] ?? []).filter(item => item.pony !== placement.pony)
++    const cells = placementCells(placement)
++    return {
++      cells,
++      valid: cellsError(gridOf(location), cells, others) === null,
++      color: figureOf(placement.pony)?.color ?? '#fff',
++    }
++  }
++
++  function repaintPreview(): void {
++    view.paintPreview(previewAt(hover))
++  }
++
++  function pickFromTray(name: string): void {
++    const placed = game.placedLocation(name)
++    // Клік по вже поставленій поні — взяти її в руку з тим самим поворотом.
++    const current = placed ? game.board[placed]?.find(item => item.pony === name) : undefined
++    if (held?.pony === name) {
++      drop()
++      return
++    }
++    if (current && placed === locationId) {
++      game.removeFromBoard(name)
++      status = name + ' знята з поля — поставте її знову або клацніть ще раз по списку.'
++    } else {
++      status = placed ? name + ' переїде сюди з іншої локації.' : HINT
++    }
++    held = { pony: name, rot: current?.rot ?? 0, flip: current?.flip ?? false }
++    refresh()
++  }
++
++  function clickCell(cell: Cell): void {
++    const location = findLocation(locationId)
++    if (!location) return
++
++    if (!held) {
++      // Порожніми руками по поставленій фігурі — взяти її.
++      const target = placementAt(game.board[location.id] ?? [], cell)
++      if (target) pickFromTray(target.pony)
++      return
++    }
++
++    const placement = placementUnder(cell)
++    if (!placement) return
++    const result = game.placeOnBoard(location.id, placement)
++    if (result.ok) {
++      status = held.pony + ' стоїть на полі. ' + HINT
++      held = null
++    } else {
++      status = placeErrorText[result.reason]
++    }
++    refresh()
++  }
++
++  function rotate(): void {
++    if (!held) return
++    held = { ...held, rot: ((held.rot + 1) % 4) as Rotation }
++    repaintPreview()
++  }
++
++  function flip(): void {
++    if (!held) return
++    held = { ...held, flip: !held.flip }
++    repaintPreview()
++  }
++
++  function drop(): void {
++    if (!held) return
++    status = held.pony + ' повернулась до списку.'
++    held = null
++    refresh()
++  }
++
++  document.addEventListener('keydown', event => {
++    if (event.target instanceof HTMLInputElement) return
++    const key = event.key.toLowerCase()
++    if (key === 'r' || key === 'к') rotate() // «к» — та сама клавіша в українській розкладці
++    else if (key === 'f' || key === 'а') flip()
++    else if (key === 'escape') drop()
++  })
++
++  refresh()
++}
++
+diff --git a/src/locations/store.ts b/src/locations/store.ts
+new file mode 100644
+index 0000000..baf6177
+--- /dev/null
++++ b/src/locations/store.ts
+@@ -0,0 +1,25 @@
++/* Яка локація відкрита на сторінці. Єдине місце, що знає про localStorage
++   для цього вибору: сама розстановка живе в стані гри (ClickerState.board). */
++
++import { findLocation, locations } from './data/locations.js'
++
++export const LOCATION_KEY = 'ponyActiveLocation_v1'
++
++/** Остання відкрита локація; якщо такої немає чи її прибрали — перша зі списку. */
++export function loadActiveLocation(): string {
++  try {
++    const saved = localStorage.getItem(LOCATION_KEY)
++    if (saved && findLocation(saved)) return saved
++  } catch {
++    // приватний режим — просто починаємо з першої
++  }
++  return locations[0].id
++}
++
++export function saveActiveLocation(id: string): void {
++  try {
++    localStorage.setItem(LOCATION_KEY, id)
++  } catch {
++    // приватний режим або переповнене сховище — грати це не заважає
++  }
++}
+diff --git a/src/locations/types.ts b/src/locations/types.ts
+new file mode 100644
+index 0000000..faeebfa
+--- /dev/null
++++ b/src/locations/types.ts
+@@ -0,0 +1,85 @@
++/* Локації та поле з фігурами: типи. Ні логіки, ні DOM — лише опис даних. */
++
++import type { BonusGift } from '../ponies/bonuses.js'
++
++/** Клітинка поля: вільна, заблокована (X) або з зарядом ⚡. */
++export type CellKind = 'free' | 'blocked' | 'charge'
++
++/** Координати клітинки: x — стовпчик, y — рядок (від лівого верхнього кута). */
++export interface Cell {
++  x: number
++  y: number
++}
++
++/** Скільки разів фігуру повернуто за годинниковою стрілкою на 90°. */
++export type Rotation = 0 | 1 | 2 | 3
++
++/** Фігура поні — набір клітинок у власних координатах (без прив'язки до поля). */
++export interface Figure {
++  /** ім'я поні з roster.ts */
++  pony: string
++  /** колір фігури на полі */
++  color: string
++  cells: readonly Cell[]
++}
++
++/** Де й як поні стоїть на полі локації. */
++export interface Placement {
++  pony: string
++  /** лівий верхній кут рамки, що охоплює повернуту фігуру */
++  x: number
++  y: number
++  rot: Rotation
++  /** true — фігуру спершу віддзеркалено по горизонталі */
++  flip: boolean
++}
++
++/** Усі розстановки: id локації -> поні, що на ній стоять. Саме це їде у збереження. */
++export type BoardState = Record<string, Placement[]>
++
++/** Особливий бафф: діє, лише коли саме ця поні стоїть саме на цій локації. */
++export interface LocationPerk {
++  pony: string
++  bonuses: BonusGift
++  /** чому ця поні тут особлива — показується під баффом */
++  note: string
++}
++
++export interface LocationDef {
++  id: string
++  name: string
++  icon: string
++  /** короткий опис для списку локацій */
++  blurb: string
++  /** колір підсвічування поля й кнопки локації */
++  accent: string
++  /**
++   * Розмітка поля, рядок за рядком (усі однакової довжини):
++   *   #  — вільна клітинка
++   *   X  — заблокована, фігуру не поставити
++   *   *  — клітинка із зарядом ⚡: накрита фігурою, додає заряд
++   */
++  layout: readonly string[]
++  perks: readonly LocationPerk[]
++}
++
++/** Розібране поле. */
++export interface Grid {
++  width: number
++  height: number
++  /** kinds[y][x] */
++  kinds: CellKind[][]
++}
++
++/** Чому фігуру не вдалося поставити. */
++export type PlaceError =
++  | 'unknown-location'
++  | 'unknown-pony'
++  | 'active-pony'
++  | 'out-of-bounds'
++  | 'blocked'
++  | 'overlap'
++
++export type PlaceResult =
++  | { ok: true; board: BoardState }
++  | { ok: false; reason: PlaceError }
+diff --git a/src/locations/ui/view.ts b/src/locations/ui/view.ts
+new file mode 100644
+index 0000000..0a1e2c0
+--- /dev/null
++++ b/src/locations/ui/view.ts
+@@ -0,0 +1,277 @@
++/* Малювання сторінки локацій. Нічого не вирішує: отримує готову модель
++   (що зараз вибрано, що стоїть на полі) і викликає обробники, які передав main.ts.
++
++   Список, поле й інфопанель перемальовуються повністю за кожну зміну —
++   вони маленькі. Лише підсвітка під курсором оновлюється окремо (paintPreview),
++   щоб не перебудовувати поле на кожен рух миші. */
++
++import type { Pony } from '../../ponies/pony.js'
++import { describeBonuses } from '../../skills-screen/text.js'
++import { el } from '../../shared/dom.js'
++import { gridOf, placementCells, usableCells } from '../board.js'
++import { boardBonuses, chargeOf, locationBonuses } from '../buffs.js'
++import { locations } from '../data/locations.js'
++import type { BoardState, Cell, Figure, LocationDef } from '../types.js'
++
++/** Стан картки поні у списку. */
++export type TrayState = 'free' | 'held' | 'here' | 'elsewhere' | 'active' | 'missing'
++
++export interface TrayItem {
++  pony: Pony
++  figure: Figure
++  state: TrayState
++  /** назва локації, де поні стоїть (для 'here' і 'elsewhere') */
++  placedAt: string | null
++}
++
++/** Що зараз «в руці»: фігура, яку гравець несе до поля. */
++export interface PreviewModel {
++  cells: Cell[]
++  valid: boolean
++  color: string
++}
++
++export interface ViewModel {
++  location: LocationDef
++  board: BoardState
++  tray: TrayItem[]
++  heldPony: string | null
++  /** текст у рядку стану під полем */
++  status: string
++}
++
++export interface ViewHandlers {
++  onLocation(id: string): void
++  onTray(pony: string): void
++  onCellHover(cell: Cell | null): void
++  onCellClick(cell: Cell): void
++  onRotate(): void
++  onFlip(): void
++  onDrop(): void
++}
++
++const STATE_LABEL: Record<TrayState, string> = {
++  free: 'вільна',
++  held: 'у руці',
++  here: 'на полі',
++  elsewhere: 'на іншій локації',
++  active: 'ульта — не можна',
++  missing: 'не вибита',
++}
++
++export interface LocationsView {
++  render(model: ViewModel): void
++  paintPreview(preview: PreviewModel | null): void
++}
++
++export function createLocationsView(handlers: ViewHandlers): LocationsView {
++  const list = el<HTMLElement>('locationList')
++  const tray = el<HTMLUListElement>('trayList')
++  const board = el<HTMLElement>('board')
++  const perks = el<HTMLUListElement>('perkList')
++
++  el('rotateBtn').addEventListener('click', handlers.onRotate)
++  el('flipBtn').addEventListener('click', handlers.onFlip)
++  el('dropBtn').addEventListener('click', handlers.onDrop)
++
++  // Поле слухаємо одним обробником на всіх клітинках.
++  const cellOf = (event: Event): Cell | null => {
++    const node = (event.target as HTMLElement).closest<HTMLElement>('[data-x]')
++    return node ? { x: Number(node.dataset.x), y: Number(node.dataset.y) } : null
++  }
++  board.addEventListener('mouseover', event => handlers.onCellHover(cellOf(event)))
++  board.addEventListener('mouseleave', () => handlers.onCellHover(null))
++  board.addEventListener('click', event => {
++    const cell = cellOf(event)
++    if (cell) handlers.onCellClick(cell)
++  })
++  // Права кнопка миші, поки фігура в руці, — повернути її.
++  board.addEventListener('contextmenu', event => {
++    if (board.dataset.held !== 'true') return
++    event.preventDefault()
++    handlers.onRotate()
++  })
++
++  function render(model: ViewModel): void {
++    renderList(list, model, handlers.onLocation)
++    renderTray(tray, model.tray, handlers.onTray)
++    renderBoard(board, model)
++    renderInfo(perks, model)
++    board.dataset.held = String(model.heldPony !== null)
++    el('rotateBtn').toggleAttribute('disabled', model.heldPony === null)
++    el('flipBtn').toggleAttribute('disabled', model.heldPony === null)
++    el('dropBtn').toggleAttribute('disabled', model.heldPony === null)
++    el('statusLine').textContent = model.status
++  }
++
++  function paintPreview(preview: PreviewModel | null): void {
++    board.querySelectorAll('.is-ghost, .is-ghost-bad').forEach(node => node.classList.remove('is-ghost', 'is-ghost-bad'))
++    if (!preview) return
++    for (const cell of preview.cells) {
++      const node = board.querySelector<HTMLElement>(`[data-x="${cell.x}"][data-y="${cell.y}"]`)
++      if (!node) continue // частина фігури за межами поля — просто не показуємо
++      node.classList.add(preview.valid ? 'is-ghost' : 'is-ghost-bad')
++      node.style.setProperty('--ghost', preview.color)
++    }
++  }
++
++  return { render, paintPreview }
++}
++
++// ---------- Список локацій (ліва частина екрана) ----------
++
++function renderList(root: HTMLElement, model: ViewModel, onPick: (id: string) => void): void {
++  root.replaceChildren(...locations.map(location => {
++    const placed = model.board[location.id]?.length ?? 0
++    const button = document.createElement('button')
++    button.type = 'button'
++    button.className = 'loc-item'
++    button.style.setProperty('--accent', location.accent)
++    button.setAttribute('aria-current', String(location.id === model.location.id))
++
++    const title = document.createElement('span')
++    title.className = 'loc-item-name'
++    title.textContent = location.icon + ' ' + location.name
++
++    const count = document.createElement('span')
++    count.className = 'loc-item-count'
++    count.textContent = placed > 0 ? placed + ' на полі' : 'порожньо'
++
++    button.append(title, count)
++    button.addEventListener('click', () => onPick(location.id))
++    return button
++  }))
++}
++
++// ---------- Список поні ----------
++
++function renderTray(root: HTMLUListElement, items: TrayItem[], onPick: (pony: string) => void): void {
++  root.replaceChildren(...items.map(item => {
++    const li = document.createElement('li')
++    const button = document.createElement('button')
++    button.type = 'button'
++    button.className = 'tray-item is-' + item.state
++    button.disabled = item.state === 'active' || item.state === 'missing'
++    button.style.setProperty('--fig', item.figure.color)
++    button.setAttribute('aria-pressed', String(item.state === 'held'))
++
++    const text = document.createElement('span')
++    text.className = 'tray-text'
++    const name = document.createElement('span')
++    name.className = 'tray-name'
++    name.textContent = item.pony.icon + ' ' + item.pony.name + ' ' + '★'.repeat(item.pony.rarity)
++    const state = document.createElement('span')
++    state.className = 'tray-state'
++    state.textContent = item.placedAt && (item.state === 'elsewhere' || item.state === 'here')
++      ? STATE_LABEL[item.state] + ': ' + item.placedAt
++      : STATE_LABEL[item.state]
++    text.append(name, state)
++
++    button.append(miniFigure(item.figure), text)
++    button.addEventListener('click', () => onPick(item.pony.name))
++    li.appendChild(button)
++    return li
++  }))
++}
++
++/** Фігура в мініатюрі: сітка за розмірами її рамки, зайняті клітинки зафарбовано. */
++function miniFigure(figure: Figure): HTMLElement {
++  const width = Math.max(...figure.cells.map(cell => cell.x)) + 1
++  const height = Math.max(...figure.cells.map(cell => cell.y)) + 1
++  const box = document.createElement('span')
++  box.className = 'mini-figure'
++  box.style.setProperty('--cols', String(width))
++  box.style.setProperty('--rows', String(height))
++  box.setAttribute('aria-hidden', 'true')
++  for (let y = 0; y < height; y++) {
++    for (let x = 0; x < width; x++) {
++      const cell = document.createElement('span')
++      cell.className = figure.cells.some(c => c.x === x && c.y === y) ? 'mini-cell is-on' : 'mini-cell'
++      box.appendChild(cell)
++    }
++  }
++  return box
++}
++
++// ---------- Поле ----------
++
++function renderBoard(root: HTMLElement, model: ViewModel): void {
++  const { location, board } = model
++  const grid = gridOf(location)
++  const placements = board[location.id] ?? []
++
++  // Кому належить кожна клітинка + де «верхня ліва» клітинка фігури (там пишемо літеру).
++  const owner = new Map<string, { pony: string; color: string; first: boolean }>()
++  for (const placement of placements) {
++    const color = model.tray.find(item => item.pony.name === placement.pony)?.figure.color ?? '#fff'
++    placementCells(placement).forEach((cell, index) => owner.set(cell.x + ',' + cell.y, { pony: placement.pony, color, first: index === 0 }))
++  }
++
++  root.style.setProperty('--cols', String(grid.width))
++  root.style.setProperty('--accent', location.accent)
++
++  const cells: HTMLElement[] = []
++  for (let y = 0; y < grid.height; y++) {
++    for (let x = 0; x < grid.width; x++) {
++      const kind = grid.kinds[y][x]
++      const node = document.createElement('div')
++      node.className = 'loc-cell is-' + kind
++      node.dataset.x = String(x)
++      node.dataset.y = String(y)
++
++      const taken = owner.get(x + ',' + y)
++      if (taken) {
++        node.classList.add('is-filled')
++        node.style.setProperty('--fig', taken.color)
++        node.title = taken.pony
++        if (taken.first) node.textContent = taken.pony.slice(0, 1)
++        else if (kind === 'charge') node.textContent = '⚡'
++      } else if (kind === 'charge') {
++        node.textContent = '⚡'
++      }
++      cells.push(node)
++    }
++  }
++  root.replaceChildren(...cells)
++
++  const charge = chargeOf(location, placements)
++  el('chargeBadge').textContent = '+' + charge + ' ⚡'
++  el('locTitle').textContent = location.icon + ' ' + location.name
++  el('locBlurb').textContent = location.blurb + ' Вільних клітинок: ' + usableCells(grid) + '.'
++}
++
++// ---------- Баффи ----------
++
++function renderInfo(perkRoot: HTMLUListElement, model: ViewModel): void {
++  const { location, board } = model
++  const placements = board[location.id] ?? []
++
++  perkRoot.replaceChildren(...location.perks.map(perk => {
++    const state = model.tray.find(item => item.pony.name === perk.pony)
++    const active = placements.some(placement => placement.pony === perk.pony)
++
++    const li = document.createElement('li')
++    li.className = active ? 'perk is-active' : 'perk'
++
++    const head = document.createElement('div')
++    head.className = 'perk-head'
++    head.textContent = (state ? state.pony.icon + ' ' : '') + perk.pony
++    const flag = document.createElement('span')
++    flag.className = 'perk-flag'
++    flag.textContent = active ? 'діє' : state?.state === 'missing' ? 'не вибита' : 'не на цьому полі'
++    head.appendChild(flag)
++
++    const body = document.createElement('div')
++    body.textContent = describeBonuses(perk.bonuses)
++    const note = document.createElement('div')
++    note.className = 'perk-note'
++    note.textContent = perk.note
++
++    li.append(head, body, note)
++    return li
++  }))
++
++  const gifts = locationBonuses(location, placements)
++  el('buffSummary').textContent = describeBonuses(gifts) || 'Поки нічого — поставте поні на поле.'
++  el('buffTotal').textContent = describeBonuses(boardBonuses(board)) || '—'
++}
+diff --git a/test/locations.test.ts b/test/locations.test.ts
+new file mode 100644
+index 0000000..9c01244
+--- /dev/null
++++ b/test/locations.test.ts
+@@ -0,0 +1,256 @@
++import assert from 'node:assert/strict'
++import { describe, it } from 'mocha'
++import { PonyClicker } from '../src/clicker/game/PonyClicker.js'
++import {
++  cellsError, gridOf, locationOfPony, orient, parseLayout, placePony, placementCells,
++  sanitizeBoard, usableCells,
++} from '../src/locations/board.js'
++import { ALL_PERCENT_PER_CHARGE, boardBonuses, chargeOf, figureBuff, locationBonuses } from '../src/locations/buffs.js'
++import { figureOf, figures } from '../src/locations/data/figures.js'
++import { findLocation, locations } from '../src/locations/data/locations.js'
++import type { Placement, Rotation } from '../src/locations/types.js'
++import { roster } from '../src/ponies/roster.js'
++
++const at = (pony: string, x: number, y: number, rot: Rotation = 0, flip = false): Placement => ({ pony, x, y, rot, flip })
++
++/** Канонічний вигляд фігури: найменший рядок серед усіх 8 поворотів/віддзеркалень. */
++function canon(pony: string): string {
++  const figure = figureOf(pony)!
++  const variants: string[] = []
++  for (const flip of [false, true]) {
++    for (const rot of [0, 1, 2, 3] as Rotation[]) {
++      variants.push(orient(figure.cells, rot, flip).map(cell => cell.x + ',' + cell.y).join(';'))
++    }
++  }
++  return variants.sort()[0]
++}
++
++describe('фігури поні', () => {
++  it('кожна поні з roster.ts має фігуру, і зайвих фігур немає', () => {
++    assert.deepEqual(figures.map(figure => figure.pony).sort(), roster.map(pony => pony.name).sort())
++  })
++
++  it('фігури унікальні, навіть після поворотів і віддзеркалення', () => {
++    const shapes = figures.map(figure => canon(figure.pony))
++    assert.equal(new Set(shapes).size, shapes.length)
++  })
++
++  it('кольори фігур теж різні', () => {
++    assert.equal(new Set(figures.map(figure => figure.color)).size, figures.length)
++  })
++
++  it('5★ — п\'ять клітинок, 4★ — чотири', () => {
++    for (const pony of roster) {
++      assert.equal(figureOf(pony.name)!.cells.length, pony.rarity === 5 ? 5 : 4, pony.name)
++    }
++  })
++})
++
++describe('орієнтація фігури', () => {
++  it('поворот зсувається до (0, 0) і зберігає кількість клітинок', () => {
++    const cells = figureOf('German')!.cells
++    for (const rot of [0, 1, 2, 3] as Rotation[]) {
++      const turned = orient(cells, rot, false)
++      assert.equal(turned.length, cells.length)
++      assert.equal(Math.min(...turned.map(cell => cell.x)), 0)
++      assert.equal(Math.min(...turned.map(cell => cell.y)), 0)
++    }
++  })
++
++
++
++  it('віддзеркалення міняє несиметричну фігуру', () => {
++    const cells = figureOf('Mykyta')!.cells
++    assert.notDeepEqual(orient(cells, 0, false), orient(cells, 0, true))
++  })
++})
++
++describe('поле', () => {
++  it('розмітка розбирається в сітку', () => {
++    const grid = parseLayout(['#X*', '###'])
++    assert.equal(grid.width, 3)
++    assert.equal(grid.height, 2)
++    assert.deepEqual(grid.kinds[0], ['free', 'blocked', 'charge'])
++    assert.equal(usableCells(grid), 5)
++  })
++
++  it('усі рядки в кожній локації однакової довжини, а даних достатньо', () => {
++    for (const location of locations) {
++      assert.ok(new Set(location.layout.map(row => row.length)).size === 1, location.id)
++      assert.ok(usableCells(gridOf(location)) >= 12, location.id)
++    }
++  })
++
++  it('локації мають унікальні id, особливі поні існують у roster.ts', () => {
++    assert.equal(new Set(locations.map(location => location.id)).size, locations.length)
++    const names = new Set(roster.map(pony => pony.name))
++    for (const location of locations) {
++      for (const perk of location.perks) assert.ok(names.has(perk.pony), location.id + ': ' + perk.pony)
++    }
++  })
++
++  it('кожна фігура влазить хоч кудись на кожній локації', () => {
++    for (const location of locations) {
++      const grid = gridOf(location)
++      for (const figure of figures) {
++        let fits = false
++        for (const flip of [false, true]) for (const rot of [0, 1, 2, 3] as Rotation[]) {
++          for (let y = -3; y < grid.height && !fits; y++) for (let x = -3; x < grid.width && !fits; x++) {
++            fits = cellsError(grid, placementCells(at(figure.pony, x, y, rot, flip)), []) === null
++          }
++        }
++        assert.ok(fits, location.id + ' / ' + figure.pony)
++      }
++    }
++  })
++
++  it('фігура ставиться, якщо клітинки вільні', () => {
++    const result = placePony({}, 'ponyville', at('Tyhin', 0, 2), null)
++    assert.ok(result.ok)
++    if (result.ok) assert.equal(locationOfPony(result.board, 'Tyhin'), 'ponyville')
++  })
++
++  it('не ставиться на заблоковану клітинку, за межі поля й на іншу фігуру', () => {
++    // у Понівілі (2, 0) заблокована
++    const blocked = placePony({}, 'ponyville', at('Tyhin', 1, 0), null)
++    assert.deepEqual(blocked, { ok: false, reason: 'blocked' })
++
++    const outside = placePony({}, 'ponyville', at('Tyhin', 5, 5), null)
++    assert.deepEqual(outside, { ok: false, reason: 'out-of-bounds' })
++
++    const first = placePony({}, 'ponyville', at('Tyhin', 0, 2), null)
++    assert.ok(first.ok)
++    if (first.ok) {
++      const overlap = placePony(first.board, 'ponyville', at('Misha', 0, 1, 0), null)
++      assert.deepEqual(overlap, { ok: false, reason: 'overlap' })
++    }
++  })
++
++  it('невідома локація й поні без фігури відхиляються', () => {
++    assert.deepEqual(placePony({}, 'nowhere', at('Tyhin', 0, 0), null), { ok: false, reason: 'unknown-location' })
++    assert.deepEqual(placePony({}, 'ponyville', at('Nobody', 0, 0), null), { ok: false, reason: 'unknown-pony' })
++  })
++
++  it('поні з ульти на поле не ставиться', () => {
++    assert.deepEqual(placePony({}, 'ponyville', at('Tyhin', 0, 2), 'Tyhin'), { ok: false, reason: 'active-pony' })
++  })
++
++  it('переставляння: стара позиція зникає лише коли нова вдала', () => {
++    const first = placePony({}, 'ponyville', at('Tyhin', 0, 2), null)
++    assert.ok(first.ok)
++    if (!first.ok) return
++
++    const moved = placePony(first.board, 'canterlot', at('Tyhin', 0, 0), null)
++    assert.ok(moved.ok)
++    if (moved.ok) {
++      assert.equal(locationOfPony(moved.board, 'Tyhin'), 'canterlot')
++      assert.equal(moved.board.ponyville, undefined)
++    }
++
++    // невдале переставляння (заблоковано) — стара позиція лишається
++    const bad = placePony(first.board, 'canterlot', at('Tyhin', 3, 1), null)
++    assert.equal(bad.ok, false)
++    assert.equal(locationOfPony(first.board, 'Tyhin'), 'ponyville')
++  })
++})
++
++describe('баффи поля', () => {
++  const ponyville = findLocation('ponyville')!
++
++  it('поні на полі дає звичайний бафф за класом і рідкістю', () => {
++    const board = placePony({}, 'canterlot', at('Mykyta', 0, 0), null)
++    assert.ok(board.ok)
++    if (!board.ok) return
++    const bonuses = boardBonuses(board.board)
++    assert.ok(bonuses.allPercent > 0)
++    assert.ok(bonuses.sparkLuck > 0)
++  })
++
++  it('особлива поні на своїй локації дає більше, ніж на чужій', () => {
++    const home = placePony({}, 'sweet-apple-acres', at('Artem', 0, 0), null)
++    const away = placePony({}, 'canterlot', at('Artem', 1, 0), null)
++    assert.ok(home.ok && away.ok)
++    if (!home.ok || !away.ok) return
++    assert.ok(boardBonuses(home.board).perSecond > boardBonuses(away.board).perSecond)
++  })
++
++  it('заряд ⚡ рахується з накритих клітинок і додається до всіх бітсів', () => {
++    // у Понівілі (1, 1) і (4, 2) — клітинки із зарядом
++    const placements = [at('Tyhin', 0, 1)] // накриває (0,1),(1,1),(0,2),(1,2)
++    assert.equal(chargeOf(ponyville, placements), 0.5)
++    const withCharge = locationBonuses(ponyville, placements)
++    const base = figureBuff(roster.find(pony => pony.name === 'Tyhin')!)
++    assert.ok(Math.abs(withCharge.allPercent - 0.5 * ALL_PERCENT_PER_CHARGE) < 1e-9)
++    assert.equal(withCharge.perSecond, base.perSecond)
++  })
++
++  it('порожнє поле нічого не дає', () => {
++    assert.equal(boardBonuses({}).allPercent, 0)
++  })
++})
++
++describe('поле в грі', () => {
++  it('баффи входять у постійні бонуси гри', () => {
++    const game = new PonyClicker()
++    const before = game.bonuses.perHoof
++    assert.ok(game.placeOnBoard('cloudsdale', at('Georgiy', 1, 1)).ok)
++    assert.ok(game.bonuses.perHoof > before)
++    assert.ok(game.removeFromBoard('Georgiy'))
++    assert.equal(game.bonuses.perHoof, before)
++  })
++
++  it('поні з ульти не можна поставити на поле', () => {
++    const game = new PonyClicker()
++    game.setCharacter('Misha')
++    const result = game.placeOnBoard('ponyville', at('Misha', 0, 2))
++    assert.deepEqual(result, { ok: false, reason: 'active-pony' })
++  })
++
++  it('поні з поля не можна обрати для ульти', () => {
++    const game = new PonyClicker()
++    assert.ok(game.placeOnBoard('ponyville', at('Misha', 0, 1, 0)).ok)
++    assert.equal(game.setCharacter('Misha'), false)
++    assert.notEqual(game.characterName, 'Misha')
++    game.removeFromBoard('Misha')
++    assert.equal(game.setCharacter('Misha'), true)
++  })
++
++  it('розстановка переживає збереження й завантаження', () => {
++    const game = new PonyClicker()
++    game.placeOnBoard('crystal-empire', at('Mari', 0, 0, 1))
++    const copy = new PonyClicker()
++    copy.loadState(JSON.parse(JSON.stringify(game.serialize())))
++    assert.equal(copy.placedLocation('Mari'), 'crystal-empire')
++    assert.equal(copy.bonuses.allPercent, game.bonuses.allPercent)
++  })
++
++  it('старе збереження без поля завантажується з порожнім полем', () => {
++    const game = new PonyClicker()
++    const state: Record<string, unknown> = { ...game.serialize() }
++    delete state.board
++    game.loadState(state)
++    assert.deepEqual(game.board, {})
++  })
++
++  it('зіпсована розстановка зі збереження чиститься', () => {
++    const board = sanitizeBoard({
++      ponyville: [
++        at('Tyhin', 0, 2),
++        at('Tyhin', 3, 3),     // дубль: одна поні — одне місце
++        at('Misha', 1, 0),     // заблокована клітинка
++        { pony: 'Mari', x: 'a', y: 0, rot: 0, flip: false },
++        { pony: 'Artem', x: 0, y: 0, rot: 7, flip: false },
++      ],
++      nowhere: [at('Georgiy', 0, 0)],
++    }, null)
++    assert.deepEqual(Object.keys(board), ['ponyville'])
++    assert.equal(board.ponyville.length, 1)
++    assert.equal(board.ponyville[0].pony, 'Tyhin')
++  })
++
++  it('якщо в збереженні поні з ульти стоїть на полі — її знімають із поля', () => {
++    const game = new PonyClicker()
++    game.loadState({ characterName: 'Misha', board: { ponyville: [at('Misha', 0, 2)] } })
++    assert.equal(game.placedLocation('Misha'), null)
++  })
++})
+diff --git a/tsconfig.json b/tsconfig.json
+index 9a13de3..865c096 100644
+--- a/tsconfig.json
++++ b/tsconfig.json
+@@ -16,6 +16,8 @@
+   ],
+   "exclude": [
+     "src/clicker",
++    "src/locations/ui",
++    "src/locations/main.ts",
+     "src/baner",
+     "src/shared",
+     "src/history/webStore.ts",
+diff --git a/tsconfig.web.json b/tsconfig.web.json
+index 61f058d..c33ea78 100644
+--- a/tsconfig.web.json
++++ b/tsconfig.web.json
+@@ -16,6 +16,7 @@
+   "include": [
+     "src/clicker",
+     "src/events",
++    "src/locations",
+     "src/gacha-screen",
+     "src/skills-screen",
+     "src/materials",
+-- 
+2.43.0
+
