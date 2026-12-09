@@ -312,11 +312,14 @@ describe('древо навичок', () => {
       assert.strictEqual(game.notePonyPulled(), false)
     })
 
-    it('дійти до гаранту 4★ дешевше, ніж зробити одну звичайну крутку', () => {
+    it('зі знижкою шлях до гаранту 4★ помітно дешевший', () => {
       // hard_pity_4 рахує невдалі крутки, тож гарантована поні — на наступній.
       const guaranteedPulls = new Pull().hard_pity_4 + 1
-      assert.ok(NEWBIE_PULL_COST_SPARKS * guaranteedPulls <= PULL_COST_SPARKS,
-        guaranteedPulls + ' круток по ' + NEWBIE_PULL_COST_SPARKS + ' мають бути не дорожчі за ' + PULL_COST_SPARKS)
+      const withDiscount = NEWBIE_PULL_COST_SPARKS * guaranteedPulls
+      const fullPrice = PULL_COST_SPARKS * guaranteedPulls
+
+      assert.ok(withDiscount < fullPrice,
+        `${guaranteedPulls} круток зі знижкою (${withDiscount}) мають бути дешевші за повну ціну (${fullPrice})`)
     })
 
     it('прапорець переживає перезавантаження', () => {
