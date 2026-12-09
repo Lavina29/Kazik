@@ -1,7 +1,7 @@
 /* Демо-запуск казіка в консолі: крутимо банер, зберігаємо історію
    й показуємо колекцію. Логіка живе в src/gacha та src/history. */
 
-import { drop, ponyOf, type PullOutcome } from "./gacha/drop.js"
+import { drop, type PullOutcome } from "./gacha/drop.js"
 import { Pull } from "./gacha/core.js"
 import { formatPull, summarize } from "./gacha/report.js"
 import { buildCollection, historyStats, recordPulls } from "./history/collection.js"
@@ -20,7 +20,7 @@ for (let i = 0; i < PULL_COUNT; i++) {
     console.log(formatPull(char))
 }
 
-recordPulls(store, results.map(ponyOf))
+recordPulls(store, results)
 
 console.log('\n' + summarize(results))
 

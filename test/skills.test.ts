@@ -346,6 +346,19 @@ describe('древо навичок', () => {
       assert.strictEqual(copy.characterName, 'Mari')
     })
 
+    it('лічильники гаранта переживають перезавантаження', () => {
+      const game = new PonyClicker()
+      game.setPity({ pulls: 73, pulls_4: 4, chance: 6.4, garant: true, garant_4: false })
+
+      const copy = new PonyClicker()
+      copy.loadState(JSON.parse(JSON.stringify(game.serialize())))
+      assert.deepStrictEqual(copy.pity, { pulls: 73, pulls_4: 4, chance: 6.4, garant: true, garant_4: false })
+
+      const baner = Pull.restore(copy.pity)
+      assert.strictEqual(baner.pulls, 73)
+      assert.strictEqual(baner.garant, true)
+    })
+
     it('матеріали переживають перезавантаження, чужі id відкидаються', () => {
       const game = new PonyClicker()
       game.loadState({ materials: { starDust: 7, 'нема.такого': 5, cloudFeather: -3 } })

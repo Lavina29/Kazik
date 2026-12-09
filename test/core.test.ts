@@ -38,5 +38,48 @@ describe('Pull', () => {
     pull.pulls = 90 
     pull.pulling_5() 
     assert.strictEqual(pull.chance, pull.initial_chance_5) 
-  }) 
-}) 
+  })
+
+  describe('збереження гаранта', () => {
+    it('лічильники переживають перезавантаження сторінки', () => {
+      pull.pulls = 42
+      pull.pulls_4 = 6
+      pull.chance = 12.5
+      pull.garant = true
+
+      const back = Pull.restore(pull.serialize())
+      assert.strictEqual(back.pulls, 42)
+      assert.strictEqual(back.pulls_4, 6)
+      assert.strictEqual(back.chance, 12.5)
+      assert.strictEqual(back.garant, true)
+      assert.strictEqual(back.garant_4, false)
+    })
+
+    it('без збереження банер починається з нуля', () => {
+      const fresh = Pull.restore(null)
+      assert.strictEqual(fresh.pulls, 0)
+      assert.strictEqual(fresh.pulls_4, 0)
+      assert.strictEqual(fresh.chance, fresh.initial_chance_5)
+      assert.strictEqual(fresh.garant, false)
+    })
+
+    it('зіпсоване збереження не дарує вічний гарант', () => {
+      const broken = Pull.restore({
+        pulls: 9000, pulls_4: -5, chance: Number.NaN,
+        garant: 'так' as unknown as boolean, garant_4: undefined as unknown as boolean,
+      })
+      assert.strictEqual(broken.pulls, broken.hard_pity_5, 'більше за жорсткий гарант не буває')
+      assert.strictEqual(broken.pulls_4, 0, 'відʼємних круток не буває')
+      assert.strictEqual(broken.chance, broken.initial_chance_5)
+      assert.strictEqual(broken.garant, false, 'гарант лише з true')
+      assert.strictEqual(broken.garant_4, false)
+    })
+
+    it('відновлений банер і далі рахує гарант', () => {
+      pull.pulls = pull.hard_pity_5 - 1
+      const back = Pull.restore(pull.serialize())
+      assert.strictEqual(back.pulling_5(), false, 'ще не дійшли')
+      assert.strictEqual(back.pulling_5(), true, 'а тепер гарант')
+    })
+  })
+})
