@@ -1,5 +1,6 @@
 /* Спільні типи клікера. Тут немає ні логіки, ні DOM — лише опис даних. */
 
+import type { BoardState } from '../locations/types.js'
 import type { Currency } from '../shared/currency.js'
 
 export type { Currency } from '../shared/currency.js'
@@ -81,6 +82,8 @@ export interface ClickerState {
   ultEnergy: number
   /** увімкнена ульта, якщо є */
   activeUlt: ActiveUlt | null
+  /** розстановка поні на полях локацій: id локації -> фігури */
+  board: BoardState
 }
 
 export interface SparkProgress {

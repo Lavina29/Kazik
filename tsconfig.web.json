@@ -16,6 +16,7 @@
   "include": [
     "src/clicker",
     "src/events",
+    "src/locations",
     "src/gacha-screen",
     "src/skills-screen",
     "src/materials",

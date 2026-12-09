@@ -16,6 +16,8 @@
   ],
   "exclude": [
     "src/clicker",
+    "src/locations/ui",
+    "src/locations/main.ts",
     "src/baner",
     "src/shared",
     "src/history/webStore.ts",
