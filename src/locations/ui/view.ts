@@ -1,9 +1,12 @@
-/* Малювання сторінки локацій. Нічого не вирішує: отримує готову модель
+/* Малювання сторінки локації. Нічого не вирішує: отримує готову модель
    (що зараз вибрано, що стоїть на полі) і викликає обробники, які передав main.ts.
 
    Список, поле й інфопанель перемальовуються повністю за кожну зміну —
    вони маленькі. Лише підсвітка під курсором оновлюється окремо (paintPreview),
-   щоб не перебудовувати поле на кожен рух миші. */
+   щоб не перебудовувати поле на кожен рух миші.
+
+   Фон і кольори теж звідси: малюнок локації лягає під сторінку, а її
+   --accent іде на body, звідки його беруть пергаментні області. */
 
 import { ponyNameOf, type Pony } from '../../ponies/pony.js'
 import { describeBonuses } from '../../skills-screen/text.js'
@@ -93,6 +96,7 @@ export function createLocationsView(handlers: ViewHandlers): LocationsView {
   })
 
   function render(model: ViewModel): void {
+    paintScene(model.location)
     renderList(list, model, handlers.onLocation)
     renderTray(tray, model.tray, handlers.onTray)
     renderBoard(board, model)
@@ -118,7 +122,16 @@ export function createLocationsView(handlers: ViewHandlers): LocationsView {
   return { render, paintPreview }
 }
 
-// ---------- Список локацій (ліва частина екрана) ----------
+// ---------- Фон і кольори локації ----------
+
+/** Малюнок локації — під сторінку, її колір — усім пергаментам. */
+function paintScene(location: LocationDef): void {
+  el('locBackdrop').style.setProperty('--shot', 'url("' + location.image + '")')
+  document.body.style.setProperty('--accent', location.accent)
+  document.title = location.name + ' — Локації'
+}
+
+// ---------- Список локацій (ліва шухляда) ----------
 
 function renderList(root: HTMLElement, model: ViewModel, onPick: (id: string) => void): void {
   root.replaceChildren(...locations.map(location => {

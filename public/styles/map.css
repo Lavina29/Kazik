@@ -1,0 +1,123 @@
+/* Карта Еквестрії — перший екран локацій. Сама карта лежить картинкою,
+   а кнопки локацій стоять поверх неї у відсотках від її розміру
+   (координати — у data/locations.ts, point). Тому кнопки тримаються
+   своїх місць на карті за будь-якої ширини екрана. */
+
+html, body { margin: 0; min-height: 100%; }
+
+body {
+  padding: 16px;
+  background: #1d2a3a radial-gradient(circle at 50% 0%, #2f4259, #16202c 70%) fixed;
+  color: var(--parch-light);
+  font: 15px/1.55 var(--font-body);
+}
+
+.map-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  gap: 14px;
+}
+.map-page[hidden] { display: none; }
+
+.map-page h1 {
+  margin: 0;
+  text-align: center;
+  font-size: 2.2rem;
+  color: var(--parch-light);
+  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+}
+
+.map-lead {
+  margin: 0 auto;
+  max-width: 640px;
+  text-align: center;
+  font-size: .85rem;
+  color: #c9bb9a;
+}
+
+/* --- Рамка з картою --- */
+
+.map-frame {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+  padding: 10px;
+  background: linear-gradient(145deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 18px 14px 20px 16px / 16px 20px 14px 18px;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45), inset 0 0 26px rgba(150, 110, 50, .28);
+}
+
+/* Обгортка рівно за розміром картинки — інакше кнопки «попливуть». */
+.map-canvas { position: relative; line-height: 0; }
+
+.map-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+/* --- Кнопки локацій --- */
+
+.map-pin {
+  position: absolute;
+  left: calc(var(--x) * 1%);
+  top: calc(var(--y) * 1%);
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  line-height: 1.2;
+  cursor: var(--cursor);
+}
+
+/* Печатка: кружечок кольору локації зі значком усередині. */
+.map-seal {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 19px;
+  background: radial-gradient(circle at 34% 30%, #fff8e6, var(--accent) 72%);
+  border: 2px solid rgba(255, 255, 255, .85);
+  border-radius: 50%;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, .45), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: transform .14s ease, box-shadow .14s ease;
+}
+
+.map-label {
+  padding: 2px 9px;
+  font-size: .76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--ink);
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 8px 6px 9px 7px / 7px 9px 6px 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+}
+
+.map-count { display: block; font-size: .68rem; font-weight: 400; color: var(--ink-soft); }
+
+.map-pin:hover .map-seal,
+.map-pin:focus-visible .map-seal {
+  transform: scale(1.18);
+  box-shadow: 0 5px 16px rgba(0, 0, 0, .5), 0 0 0 7px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+.map-pin:hover .map-label { background: linear-gradient(180deg, #fff8e4, var(--parch)); }
+.map-pin:focus-visible { outline: none; }
+
+/* На вузьких екранах карта дрібнішає — печатки й підписи теж. */
+@media (max-width: 700px) {
+  .map-page h1 { font-size: 1.6rem; }
+  .map-seal { width: 26px; height: 26px; font-size: 13px; border-width: 1px; }
+  .map-label { padding: 1px 6px; font-size: .62rem; }
+  .map-count { display: none; }
+}

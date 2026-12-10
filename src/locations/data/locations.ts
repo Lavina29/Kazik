@@ -18,6 +18,8 @@ export const locations: readonly LocationDef[] = [
     icon: '🏡',
     blurb: 'Тихе містечко, з якого все почалося.',
     accent: '#ff6ec7',
+    image: 'img/locations/ponyville.jpg',
+    point: { x: 36.3, y: 52.9 },
     layout: [
       '##X###',
       '#*####',
@@ -37,6 +39,8 @@ export const locations: readonly LocationDef[] = [
     icon: '🏰',
     blurb: 'Столиця під білими шпилями — край магів і придворних.',
     accent: '#b266ff',
+    image: 'img/locations/canterlot.jpg',
+    point: { x: 39.6, y: 43.0 },
     layout: [
       '#*###',
       '####X',
@@ -57,6 +61,8 @@ export const locations: readonly LocationDef[] = [
     icon: '☁️',
     blurb: 'Місто на хмарах — тільки для пегасів.',
     accent: '#4fc3ff',
+    image: 'img/locations/cloudsdale.jpg',
+    point: { x: 32.9, y: 31.5 },
     layout: [
       '#*###X',
       '######',
@@ -76,6 +82,8 @@ export const locations: readonly LocationDef[] = [
     icon: '🍎',
     blurb: 'Яблучна ферма: врожай, комора, лавка під яблунею.',
     accent: '#ff9a3c',
+    image: 'img/locations/sweet-apple-acres.png',
+    point: { x: 31.3, y: 56.6 },
     layout: [
       '#*###',
       '##X##',
@@ -94,6 +102,8 @@ export const locations: readonly LocationDef[] = [
     icon: '🌲',
     blurb: 'Хащі, де магія росте сама — і не завжди слухняна.',
     accent: '#3fb8a0',
+    image: 'img/locations/everfree-forest.png',
+    point: { x: 36.2, y: 59.8 },
     layout: [
       'X#*#X#',
       '######',
@@ -115,6 +125,8 @@ export const locations: readonly LocationDef[] = [
     icon: '💎',
     blurb: 'Північна імперія, що сяє сама собою.',
     accent: '#5be3d1',
+    image: 'img/locations/crystal-empire.png',
+    point: { x: 39.8, y: 16.5 },
     layout: [
       '##X##',
       '#*###',

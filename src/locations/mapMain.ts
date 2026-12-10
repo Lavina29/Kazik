@@ -1,0 +1,34 @@
+/* Точка входу карти Еквестрії. Тут майже нічого немає: показати печатки
+   локацій і відправити гравця на поле тієї, яку він обрав.
+
+   Розстановка потрібна лише для підпису «скільки поні вже стоїть»,
+   тому карта чекає на збереження з хмари так само, як і сторінка поля. */
+
+import { createAccount } from '../account/index.js'
+import { createAccountBar } from '../account/ui/accountBar.js'
+import { requireSignIn } from '../account/ui/authGate.js'
+import { adoptCloudSave, createGameSession } from '../clicker/save.js'
+import { locations } from './data/locations.js'
+import { saveActiveLocation } from './store.js'
+import { renderMapPins } from './ui/mapView.js'
+
+const account = createAccount()
+const { game, cloud } = createGameSession(account)
+
+createAccountBar(account, { beforeSignOut: () => cloud.flush() })
+requireSignIn(account, user => startMap(user.id))
+
+async function startMap(userId: string): Promise<void> {
+  // Печатки малюються одразу з того, що вже лежить у браузері, —
+  // карта не блимає порожніми підписами, поки їде хмара.
+  draw()
+  await adoptCloudSave(game, account, userId)
+  draw()
+}
+
+function draw(): void {
+  renderMapPins(locations, game.board, id => {
+    saveActiveLocation(id)
+    window.location.href = 'location.html?id=' + encodeURIComponent(id)
+  })
+}
