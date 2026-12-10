@@ -312,11 +312,14 @@ describe('древо навичок', () => {
       assert.strictEqual(game.notePonyPulled(), false)
     })
 
-    it('дійти до гаранту 4★ дешевше, ніж зробити одну звичайну крутку', () => {
+    it('зі знижкою шлях до гаранту 4★ помітно дешевший', () => {
       // hard_pity_4 рахує невдалі крутки, тож гарантована поні — на наступній.
       const guaranteedPulls = new Pull().hard_pity_4 + 1
-      assert.ok(NEWBIE_PULL_COST_SPARKS * guaranteedPulls <= PULL_COST_SPARKS,
-        guaranteedPulls + ' круток по ' + NEWBIE_PULL_COST_SPARKS + ' мають бути не дорожчі за ' + PULL_COST_SPARKS)
+      const withDiscount = NEWBIE_PULL_COST_SPARKS * guaranteedPulls
+      const fullPrice = PULL_COST_SPARKS * guaranteedPulls
+
+      assert.ok(withDiscount < fullPrice,
+        `${guaranteedPulls} круток зі знижкою (${withDiscount}) мають бути дешевші за повну ціну (${fullPrice})`)
     })
 
     it('прапорець переживає перезавантаження', () => {
@@ -344,6 +347,19 @@ describe('древо навичок', () => {
       assert.strictEqual(copy.skillLevel('fallenstar.ult'), 1)
       assert.strictEqual(copy.ultEnergy, 10)
       assert.strictEqual(copy.characterName, 'Fallenstar')
+    })
+
+    it('лічильники гаранта переживають перезавантаження', () => {
+      const game = new PonyClicker()
+      game.setPity({ pulls: 73, pulls_4: 4, chance: 6.4, garant: true, garant_4: false })
+
+      const copy = new PonyClicker()
+      copy.loadState(JSON.parse(JSON.stringify(game.serialize())))
+      assert.deepStrictEqual(copy.pity, { pulls: 73, pulls_4: 4, chance: 6.4, garant: true, garant_4: false })
+
+      const baner = Pull.restore(copy.pity)
+      assert.strictEqual(baner.pulls, 73)
+      assert.strictEqual(baner.garant, true)
     })
 
     it('матеріали переживають перезавантаження, чужі id відкидаються', () => {

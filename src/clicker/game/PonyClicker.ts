@@ -32,8 +32,12 @@ import {
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import { scaleBonuses, sumBonuses, type BonusGift, type Bonuses } from '../../ponies/bonuses.js'
+import { locationOfPony, placePony, sanitizeBoard, withoutPony } from '../../locations/board.js'
+import { boardBonuses } from '../../locations/buffs.js'
+import type { BoardState, PlaceResult, Placement } from '../../locations/types.js'
 import { materialCatalog } from '../../materials/catalog.js'
 import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
+import type { PityState } from '../../gacha/core.js'
 import { Pony } from '../../ponies/pony.js'
 import { isNodeMaxed, isNodeUnlocked, nodeCost, permanentBonuses } from '../../ponies/power.js'
 import '../../ponies/roster.js' // реєструє поні в Pony.all
@@ -79,6 +83,13 @@ export class PonyClicker {
   materials: Record<string, number> = {}
   /** чи вибито вже хоч одну поні; поки ні — крутки дешевші */
   hasPulledPony = false
+  /** поні на полях локацій; їхні баффи входять у постійні бонуси */
+  board: BoardState = {}
+  /**
+   * Лічильники гаранта на банері. Гра їх не рахує — це робить Pull
+   * (src/gacha/core.ts); збереження лише возить їх між сторінками й у хмару.
+   */
+  pity: PityState | null = null
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -99,9 +110,14 @@ export class PonyClicker {
     return Pony.findByName(this.characterName) ?? null
   }
 
-  /** Постійні бонуси: стовбур «Гармонія» + гілка класу + пасивки обраної поні. */
+  /**
+   * Постійні бонуси: стовбур «Гармонія» + гілка класу + пасивки обраної поні
+   * + баффи поні, що стоять на полях локацій (src/locations).
+   */
   get bonuses(): Bonuses {
-    if (!this.bonusCache) this.bonusCache = permanentBonuses(this.skillLevels, this.pony)
+    if (!this.bonusCache) {
+      this.bonusCache = sumBonuses([permanentBonuses(this.skillLevels, this.pony), boardBonuses(this.board)])
+    }
     return this.bonusCache
   }
 
@@ -442,15 +458,54 @@ export class PonyClicker {
     return true
   }
 
-  /** Зміна поні міняє і клас, і персональні навички — бонуси перераховуються. */
+  // ---------- Поле локацій ----------
+  /** Де зараз стоїть поні: id локації або null. */
+  placedLocation(pony: string): string | null {
+    return locationOfPony(this.board, pony)
+  }
+
+  /**
+   * Поставити (або переставити) поні на поле локації. Поні, чия ульта
+   * зараз обрана, на поле не ставиться — це правило поля (див. placePony).
+   */
+  placeOnBoard(locationId: string, placement: Placement): PlaceResult {
+    const result = placePony(this.board, locationId, placement, this.characterName)
+    if (result.ok) {
+      this.board = result.board
+      this.forgetBonuses()
+      this.onStateChange(this.serialize())
+    }
+    return result
+  }
+
+  /** Зняти поні з поля. false — вона й так не стояла. */
+  removeFromBoard(pony: string): boolean {
+    if (this.placedLocation(pony) === null) return false
+    this.board = withoutPony(this.board, pony)
+    this.forgetBonuses()
+    this.onStateChange(this.serialize())
+    return true
+  }
+
+  /**
+   * Зміна поні міняє і клас, і персональні навички — бонуси перераховуються.
+   * Поні, що стоїть на полі, обрати не можна: або на полі, або в ульті.
+   */
   setCharacter(name: string): boolean {
     const chosen = name.trim() || DEFAULT_CHARACTER
     if (chosen === this.characterName) return false
+    if (this.placedLocation(chosen) !== null) return false
     this.characterName = chosen
     this.forgetBonuses()
     this.ultEnergy = Math.min(this.ultEnergy, this.ultEnergyMax)
     this.onStateChange(this.serialize())
     return true
+  }
+
+  /** Запам'ятати лічильники гаранта після крутки. */
+  setPity(state: PityState): void {
+    this.pity = { ...state }
+    this.onStateChange(this.serialize())
   }
 
   /** Повідомити підписників, що стан варто зберегти. */
@@ -472,8 +527,10 @@ export class PonyClicker {
       skillLevels: { ...this.skillLevels },
       materials: { ...this.materials },
       hasPulledPony: this.hasPulledPony,
+      pity: this.pity ? { ...this.pity } : null,
       ultEnergy: this.ultEnergy,
       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
+      board: Object.fromEntries(Object.entries(this.board).map(([id, list]) => [id, list.map(item => ({ ...item }))])),
     }
   }
 
@@ -495,6 +552,10 @@ export class PonyClicker {
     this.skillLevels = readSkillLevels(source)
     this.materials = readMaterials(source)
     this.hasPulledPony = source.hasPulledPony === true
+    // Перевіряє лічильники сам Pull.restore — тут лише возимо їх далі.
+    this.pity = source.pity && typeof source.pity === 'object' ? { ...source.pity } : null
+    // Розстановку чистимо від усього невалідного; поні в ульті з поля знімається.
+    this.board = sanitizeBoard(source.board, this.characterName)
     this.forgetBonuses()
 
     const saved = source.activeBoost

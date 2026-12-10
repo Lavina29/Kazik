@@ -7,6 +7,7 @@ import { roster } from '../../ponies/roster.js'
 import { Pony } from '../../ponies/pony.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import { buildCollection } from '../../history/collection.js'
+import { findLocation } from '../../locations/data/locations.js'
 import { createWebStore } from '../../history/webStore.js'
 import { el } from '../../shared/dom.js'
 
@@ -16,6 +17,8 @@ export interface CharacterOption {
   count: number
   /** сама поні; null — безкласова Поняшка за замовчуванням */
   pony: Pony | null
+  /** назва локації, де поні стоїть на полі; null — не стоїть. Такою грати не можна */
+  placedAt?: string | null
 }
 
 export interface CharacterMenu {
@@ -45,7 +48,11 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
   }
 
   const open = (): void => {
-    menu.replaceChildren(...characterOptions().map(option => renderOption(option, game.characterName, name => {
+    const options = characterOptions().map(option => {
+      const locationId = option.pony ? game.placedLocation(option.name) : null
+      return { ...option, placedAt: locationId ? findLocation(locationId)?.name ?? locationId : null }
+    })
+    menu.replaceChildren(...options.map(option => renderOption(option, game.characterName, name => {
       game.setCharacter(name)
       close()
       afterChange() // підпис, древо й ульту оновить render()
@@ -74,11 +81,14 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
 function renderOption(option: CharacterOption, current: string, onPick: (name: string) => void): HTMLLIElement {
   const item = document.createElement('li')
   if (option.count === 0 && option.name !== DEFAULT_CHARACTER) item.className = 'is-missing'
+  if (option.placedAt) item.className = 'is-missing'
 
   const button = document.createElement('button')
   button.type = 'button'
   button.setAttribute('role', 'option')
   button.setAttribute('aria-selected', String(option.name === current))
+  // Поні, що стоїть на полі локації, в ульті не працює — спершу зніміть її з поля.
+  if (option.placedAt) button.disabled = true
   if (option.pony) button.title = option.pony.kindName + ' · ульта «' + option.pony.skills.ultimate.name + '»'
 
   const name = document.createElement('span')
@@ -86,7 +96,9 @@ function renderOption(option: CharacterOption, current: string, onPick: (name: s
 
   const count = document.createElement('span')
   count.className = 'char-count'
-  count.textContent = option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
+  count.textContent = option.placedAt
+    ? 'на полі: ' + option.placedAt
+    : option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
 
   button.append(name, count)
   button.addEventListener('click', () => onPick(option.name))

@@ -15,7 +15,7 @@ export function formatCollection(entries: CollectionEntry[], stats: HistoryStats
   const lines = [
     `Колекція: ${stats.collected}/${entries.length} персонажів`,
     ...entries.map(entry => '  ' + formatEntry(entry)),
-    `Усього в історії: ${stats.total} крутів (5★ — ${stats.five}, 4★ — ${stats.four})`,
+    `Усього в історії: ${stats.total} крутів (5★ — ${stats.five}, 4★ — ${stats.four}, 3★ — ${stats.three})`,
   ]
   return lines.join('\n')
 }

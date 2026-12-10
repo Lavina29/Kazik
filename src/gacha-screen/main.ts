@@ -3,18 +3,20 @@
    Банер відкривається лише після входу — див. requireSignIn.
 
    Крутка коштує Іскри, а 3★ дає матеріал прокачки — і те, і те живе
-   в тому самому збереженні, що й клікер. */
+   в тому самому збереженні, що й клікер. Там само лежать лічильники
+   гаранта, тому вони переживають перехід між сторінками. */
 
 import { createAccount } from '../account/index.js'
+import { createHistoryUploader, type HistoryUploader } from '../account/historyQueue.js'
 import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
-import { drop, ponyOf } from '../gacha/drop.js'
+import { drop } from '../gacha/drop.js'
 import { Pull } from '../gacha/core.js'
 import { buildCollection, historyStats, recordPull } from '../history/collection.js'
-import type { HistoryStore, PullRecord } from '../history/types.js'
+import type { HistoryStore } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
 import { createReveal } from './reveal.js'
@@ -24,19 +26,29 @@ const account = createAccount()
 // Гаманець спільний із клікером: звідси беруться Іскри й сюди лягають матеріали.
 const { game: wallet, cloud } = createGameSession(account)
 
-createAccountBar(account, { beforeSignOut: () => cloud.flush() })
+// Вихід чистить локальні дані, тому спершу дописуємо все в хмару.
+let uploader: HistoryUploader | null = null
+createAccountBar(account, {
+  beforeSignOut: async () => {
+    await uploader?.flush()
+    await cloud.flush()
+  },
+})
 requireSignIn(account, user => startBaner(user.id))
 
 async function startBaner(userId: string): Promise<void> {
-  const baner = new Pull()
   const store = createWebStore()
   const view = createBanerView()
   const reveal = createReveal()
+  uploader = createHistoryUploader(account, userId)
+
+  // Гарант — це прогрес, тому піднімаємо його зі збереження, а не починаємо з нуля.
+  let baner = Pull.restore(wallet.pity)
 
   const refreshCollection = (): void => {
     const records = store.load()
-    // В історії вже є поні — отже, знижка новачка давно скінчилася.
-    if (records.length > 0) wallet.notePonyPulled()
+    // Поні в історії — отже, знижка новачка давно скінчилася. Матеріали не рахуємо.
+    if (records.some(record => record.rarity !== 3)) wallet.notePonyPulled()
     view.showCollection(buildCollection(records), historyStats(records))
   }
   const refreshWallet = (): void => {
@@ -55,6 +67,8 @@ async function startBaner(userId: string): Promise<void> {
 
   // Після входу зводимо з хмарою і гаманець, і історію круток.
   await adoptCloudSave(wallet, account, userId)
+  baner = Pull.restore(wallet.pity) // хмарне збереження могло виявитись свіжішим
+  view.showPity(baner)
   refreshWallet()
   await adoptCloudHistory(store, account, userId, refreshCollection)
 
@@ -68,12 +82,16 @@ async function startBaner(userId: string): Promise<void> {
     if (outcome.kind === 'material') wallet.addMaterial(outcome.material.id, outcome.amount)
     else wallet.notePonyPulled() // перша поні закриває знижку новачка
 
-    const record = recordPull(store, ponyOf(outcome))
+    // Лічильники гаранта змінились цією круткою — одразу в збереження.
+    wallet.setPity(baner.serialize())
+
+    // В історію йде кожна крутка, матеріали теж (їхня рідкість — 3★).
+    uploader?.add(recordPull(store, outcome))
+
     view.showResult(outcome)
     view.showPity(baner)
     refreshCollection()
     refreshWallet()
-    pushToCloud(account, userId, record)
 
     // Записали — і лише тепер показуємо заставку: закрита на пів дорозі
     // вкладка вже не з'їсть крутку.
@@ -85,6 +103,12 @@ async function startBaner(userId: string): Promise<void> {
   // Подивитися заставку, не витрачаючи Іскор: gacha.html?preview=Fallenstar
   const previewName = new URLSearchParams(location.search).get('preview')
   if (previewName) void reveal.preview(previewName)
+
+  // Ідемо зі сторінки — дописуємо те, що ще чекає в чергах.
+  window.addEventListener('pagehide', () => {
+    void uploader?.flush()
+    void cloud.flush()
+  })
 }
 
 /** Звести локальну історію з хмарною одразу після входу. */
@@ -102,13 +126,6 @@ async function adoptCloudHistory(
   } catch (error) {
     console.warn('Не вдалося звести історію з хмарою:', error)
   }
-}
-
-/** Крут уже записано локально — тепер тихо відправляємо його в хмару. */
-function pushToCloud(service: AccountService, userId: string, record: PullRecord | undefined): void {
-  if (!record || !service.api) return
-  service.api.remote.appendHistory(userId, [record])
-    .catch(error => console.warn('Не вдалося відправити крут у хмару:', error))
 }
 
 function bindClearHistory(

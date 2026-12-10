@@ -6,7 +6,7 @@ const isRecord = (value: unknown): value is PullRecord => {
   if (typeof value !== 'object' || value === null) return false
   const candidate = value as Partial<PullRecord>
   return typeof candidate.name === 'string'
-    && (candidate.rarity === 5 || candidate.rarity === 4)
+    && (candidate.rarity === 5 || candidate.rarity === 4 || candidate.rarity === 3)
     && typeof candidate.at === 'number'
     && typeof candidate.standart === 'boolean'
 }
