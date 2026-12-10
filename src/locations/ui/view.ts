@@ -126,7 +126,11 @@ export function createLocationsView(handlers: ViewHandlers): LocationsView {
 
 /** Малюнок локації — під сторінку, її колір — усім пергаментам. */
 function paintScene(location: LocationDef): void {
-  el('locBackdrop').style.setProperty('--shot', 'url("' + location.image + '")')
+  const shot = el<HTMLImageElement>('locShot')
+  if (!shot.src.endsWith(location.image)) {
+    shot.onerror = () => console.warn('Не завантажився малюнок локації:', location.image)
+    shot.src = location.image
+  }
   document.body.style.setProperty('--accent', location.accent)
   document.title = location.name + ' — Локації'
 }

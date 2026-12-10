@@ -1,7 +1,7 @@
 /* Сторінка однієї локації: поле з фігурами поверх малюнка самої локації.
 
    Шари знизу вгору:
-     .loc-backdrop — малюнок локації на весь екран, притінений на ~28 %,
+     .loc-backdrop — малюнок локації на весь екран, притінений на --veil,
      .loc-bar / .loc-main — пергаментні області з полем і поні,
      .drawer — бокові шухляди: ліворуч швидке переключення локацій,
        праворуч баффи. Обидві закриті, поки їх не покличуть.
@@ -11,12 +11,17 @@
 
 html, body { margin: 0; min-height: 100%; }
 
+:root {
+  /* Наскільки притінено малюнок локації: 0 — зовсім ні, 1 — чорний екран. */
+  --veil: .25;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   color: var(--ink);
   font: 15px/1.55 var(--font-body);
-  background: #16202c;
+  background: #2b3542;
 }
 
 /* --- Фон локації --- */
@@ -25,18 +30,25 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: #16202c var(--shot, none) center / cover no-repeat;
+  background: #3b4654;
 }
-/* Те саме притінення, що й задумано: малюнок видно, але він не сперечається
-   з полем. Зверху — легкий відтінок локації, щоб кадр був цілісним. */
+
+/* Малюнок локації. Саме <img>, а не фон: шлях резолвиться від сторінки,
+   а якщо картинки немає — видно в консолі, а не просто темний екран. */
+.loc-shot {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* Притінення рівно на чверть — малюнок лишається видним, але не сперечається
+   з полем. Один рівний шар: віньєтка з відтінком робили кадр темнішим,
+   ніж обіцяє число. */
 .loc-backdrop::after {
   content: '';
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 42%, transparent 45%, rgba(10, 14, 20, .18)),
-    linear-gradient(180deg, color-mix(in srgb, var(--accent, #4a5a6a) 14%, transparent), transparent 60%),
-    rgba(12, 16, 22, .27);
+  background: rgba(12, 16, 22, var(--veil));
 }
 
 .locations-page { min-height: 100vh; display: grid; align-content: start; gap: 14px; padding: 14px 14px 30px; }
