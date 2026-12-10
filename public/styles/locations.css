@@ -252,7 +252,7 @@ body {
   cursor: var(--cursor);
 }
 .drawer-tab--left { left: 0; transform: translateY(-50%); border-radius: 0 12px 12px 0; }
-.drawer-tab--right { right: 0; transform: translateY(-50%) rotate(180deg); border-radius: 0 12px 12px 0; }
+.drawer-tab--right { right: 0; transform: translateY(-50%); border-radius: 12px 0 0 12px; }
 .drawer-tab:hover { background: linear-gradient(180deg, #fff8e4, var(--parch)); }
 
 .drawer {
