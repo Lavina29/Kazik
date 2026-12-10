@@ -4,7 +4,6 @@
    Числа заряду беруться з правил (buffs.ts), щоб довідка не розійшлася
    з грою, коли ці числа колись поміняють. */
 
-import { el } from '../../shared/dom.js'
 import { ALL_PERCENT_PER_CHARGE, CHARGE_PER_CELL } from '../buffs.js'
 
 interface Section {
@@ -66,10 +65,20 @@ const SECTIONS: readonly Section[] = [
   },
 ]
 
-/** Підключити кнопку «?» до вікна з довідкою. Викликається раз на сторінку. */
+/**
+ * Підключити кнопку «?» до вікна з довідкою. Викликається раз на сторінку.
+ *
+ * Якщо розмітки довідки на сторінці немає — просто попереджає й виходить.
+ * Довідка другорядна, і через неї не має падати все інше: браузер інколи
+ * тримає в кеші стару сторінку поруч зі свіжим скриптом.
+ */
 export function createHelp(): void {
-  const dialog = el<HTMLDialogElement>('helpDialog')
-  const button = el<HTMLButtonElement>('helpButton')
+  const dialog = document.getElementById('helpDialog')
+  const button = document.getElementById('helpButton')
+  if (!(dialog instanceof HTMLDialogElement) || !button) {
+    console.warn('Розмітки довідки на сторінці немає — кнопку «?» пропущено. Спробуйте оновити сторінку з Ctrl+F5.')
+    return
+  }
 
   const title = document.createElement('h2')
   title.id = 'helpTitle'

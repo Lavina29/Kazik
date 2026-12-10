@@ -20,10 +20,11 @@ createAccountBar(account, { beforeSignOut: () => cloud.flush() })
 requireSignIn(account, user => startMap(user.id))
 
 async function startMap(userId: string): Promise<void> {
-  createHelp()
   // Таблички малюються одразу з того, що вже лежить у браузері, —
-  // карта не блимає порожніми підписами, поки їде хмара.
+  // карта не блимає порожніми підписами, поки їде хмара. Спершу вони,
+  // і лише потім другорядна довідка.
   draw()
+  createHelp()
   await adoptCloudSave(game, account, userId)
   draw()
 }
