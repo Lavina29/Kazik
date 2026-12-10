@@ -55,7 +55,7 @@ describe('Pony', () => {
     })
 
     it('поні знаходиться за іменем', () => {
-        assert.strictEqual(Pony.findByName('Mari')?.kind, 'unicorn')
+        assert.strictEqual(Pony.findByName('Fallenstar')?.kind, 'unicorn')
         assert.strictEqual(Pony.findByName('Такої немає'), undefined)
     })
 

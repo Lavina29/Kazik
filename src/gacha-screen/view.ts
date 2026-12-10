@@ -1,11 +1,13 @@
 /* Показ вікна банера: усе, що пише в DOM. Нічого не вирішує про ґачу. */
 
 import type { PullOutcome } from '../gacha/drop.js'
+import { formerNames } from '../ponies/legacy.js'
 import type { Rarity } from '../ponies/pony.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
+import { stoneUrl } from '../materials/catalog.js'
 import type { CollectionEntry, HistoryStats } from '../history/types.js'
-import { el } from '../shared/dom.js'
+import { el, iconImage } from '../shared/dom.js'
 import { formatNumber } from '../shared/format.js'
 
 /** Клас за рідкістю — кольори лежать у styles/gacha.css */
@@ -53,7 +55,15 @@ export function createBanerView(): BanerView {
       output.className = outcome.kind === 'pony'
         ? 'result ' + RARITY_CLASS[outcome.pony.rarity]
         : 'result is-material'
-      output.textContent = formatPull(outcome)
+      // Матеріалу ставимо його камінець — той самий, що літав на орбіті.
+      if (outcome.kind === 'material') {
+        output.replaceChildren(
+          iconImage(stoneUrl(outcome.material), outcome.material.name),
+          ' ' + formatPull(outcome),
+        )
+      } else {
+        output.textContent = formatPull(outcome)
+      }
     },
 
     showPity(baner) {
@@ -94,7 +104,10 @@ function renderEntry(entry: CollectionEntry): HTMLLIElement {
   const item = document.createElement('li')
   item.className = [RARITY_CLASS[entry.rarity], entry.count === 0 ? 'is-missing' : '']
     .filter(Boolean).join(' ')
-  item.title = entry.standart ? 'стандартний' : 'банерний'
+  // Склад колись перейменували: підкажемо, ким ця поні була раніше.
+  const former = formerNames(entry.id)
+  item.title = (entry.standart ? 'стандартний' : 'банерний')
+    + (former.length ? ' · раніше ' + former.join(', ') : '')
 
   const name = document.createElement('span')
   name.className = 'char-name'

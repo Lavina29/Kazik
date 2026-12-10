@@ -2,6 +2,7 @@
    Чисті функції без стану й без DOM — розстановка (BoardState) завжди
    створюється нова, стара не змінюється. */
 
+import { ponyIdOf } from '../ponies/legacy.js'
 import { figureOf } from './data/figures.js'
 import { findLocation, locations } from './data/locations.js'
 import type { BoardState, Cell, CellKind, Grid, LocationDef, PlaceError, PlaceResult, Placement, Rotation } from './types.js'
@@ -141,7 +142,8 @@ function readPlacement(item: unknown): Placement | null {
   if (typeof pony !== 'string') return null
   if (!Number.isInteger(x) || !Number.isInteger(y)) return null
   if (rot !== 0 && rot !== 1 && rot !== 2 && rot !== 3) return null
-  return { pony, x: x as number, y: y as number, rot, flip: flip === true }
+  // У старих збереженнях тут лежало ім'я поні, а не id.
+  return { pony: ponyIdOf(pony), x: x as number, y: y as number, rot, flip: flip === true }
 }
 
 /** Текст помилки для гравця. */

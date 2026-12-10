@@ -50,7 +50,7 @@ export interface ActiveBoost {
 
 /** Увімкнена ульта. Пам'ятаємо поні, бо саме її ульта зараз працює. */
 export interface ActiveUlt {
-  /** ім'я поні, яка ввімкнула ульту */
+  /** id поні, яка ввімкнула ульту */
   pony: string
   /** час закінчення, Date.now() + тривалість */
   until: number
@@ -71,8 +71,8 @@ export interface ClickerState {
   fractionCarry: number
   upgradesOwned: Record<string, number>
   activeBoost: ActiveBoost | null
-  /** вибрана поні: від неї залежать класові та персональні навички */
-  characterName: string
+  /** id вибраної поні: від неї залежать класові та персональні навички */
+  characterId: string
   /** куплені рівні вузлів древа навичок; вузол без запису — нуль */
   skillLevels: Record<string, number>
   /** матеріали прокачки з банера: id матеріалу -> скільки є */

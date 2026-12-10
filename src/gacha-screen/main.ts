@@ -19,6 +19,7 @@ import { buildCollection, historyStats, recordPull } from '../history/collection
 import type { HistoryStore } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
+import { createReveal } from './reveal.js'
 import { createBanerView } from './view.js'
 
 const account = createAccount()
@@ -38,6 +39,7 @@ requireSignIn(account, user => startBaner(user.id))
 async function startBaner(userId: string): Promise<void> {
   const store = createWebStore()
   const view = createBanerView()
+  const reveal = createReveal()
   uploader = createHistoryUploader(account, userId)
 
   // Гарант — це прогрес, тому піднімаємо його зі збереження, а не починаємо з нуля.
@@ -90,9 +92,17 @@ async function startBaner(userId: string): Promise<void> {
     view.showPity(baner)
     refreshCollection()
     refreshWallet()
+
+    // Записали — і лише тепер показуємо заставку: закрита на пів дорозі
+    // вкладка вже не з'їсть крутку.
+    void reveal.play(outcome)
   })
 
   bindClearHistory(store, account, userId, refreshCollection)
+
+  // Подивитися заставку, не витрачаючи Іскор: gacha.html?preview=fallenstar
+  const previewId = new URLSearchParams(location.search).get('preview')
+  if (previewId) void reveal.preview(previewId)
 
   // Ідемо зі сторінки — дописуємо те, що ще чекає в чергах.
   window.addEventListener('pagehide', () => {

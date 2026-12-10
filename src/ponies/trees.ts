@@ -170,7 +170,7 @@ export function personalBranch(pony: Pony): SkillBranch {
     cost.currency === 'material' ? { ...cost, materialId: own.id } : cost
 
   return {
-    id: 'personal.' + pony.name,
+    id: 'personal.' + pony.id,
     title: 'Навички: ' + pony.name,
     note: 'Діє, поки обрана ця поні',
     scope: 'personal',

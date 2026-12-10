@@ -6,6 +6,7 @@ import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost, Currency } from '../types.js'
+import { ponyNameOf } from '../../ponies/pony.js'
 import { el } from '../../shared/dom.js'
 import { formatNumber, formatPercent, formatTime } from '../../shared/format.js'
 import type { ShopCards } from './shop.js'
@@ -33,7 +34,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
 
   function renderCharacter(): void {
     const pony = game.pony
-    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : game.characterName
+    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : ponyNameOf(game.characterId)
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
   }
 

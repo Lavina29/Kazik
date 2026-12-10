@@ -2,12 +2,12 @@
    Нічого не вирішує — лише показує те, що каже PonyClicker. */
 
 import type { PonyClicker } from '../clicker/game/PonyClicker.js'
-import { findMaterial, materialCatalog, materialFor } from '../materials/catalog.js'
+import { findMaterial, materialCatalog, materialFor, stoneUrl } from '../materials/catalog.js'
 import type { Material } from '../materials/types.js'
-import type { Pony } from '../ponies/pony.js'
+import { ponyNameOf, type Pony } from '../ponies/pony.js'
 import { activeBranches } from '../ponies/power.js'
 import { classBranches, type SkillNode } from '../ponies/trees.js'
-import { el } from '../shared/dom.js'
+import { el, iconImage } from '../shared/dom.js'
 import { formatNumber } from '../shared/format.js'
 import type { SkillCards } from './tree.js'
 
@@ -39,22 +39,27 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
   }
 
   function renderHeader(pony: Pony | null, own: Material | null): void {
-    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : game.characterName
+    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : ponyNameOf(game.characterId)
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
     labels.skillHint.textContent = pony
       ? 'Зараз працюють: «Гармонія», гілка «' + classBranches[pony.kind].title + '» і власні навички поні ' + pony.name + '.'
       : 'У Поняшки немає класу — працює лише «Гармонія». Обери поні, щоб увімкнути клас і ульту.'
 
     labels.personalTitle.textContent = pony ? 'Навички: ' + pony.name : 'Навички поні'
-    labels.personalHint.textContent = pony && own
-      ? 'Спершу ульта, далі пасивки. Качаються матеріалом «' + own.name + '» ' + own.icon +
-        ' — він падає з банера на 3★.'
-      : 'Обери поні, щоб відкрити її ульту й пасивки.'
+    if (pony && own) {
+      labels.personalHint.replaceChildren(
+        'Спершу ульта, далі пасивки. Качаються матеріалом «' + own.name + '» ',
+        iconImage(stoneUrl(own), own.name),
+        ' — він падає з банера на 3★.',
+      )
+    } else {
+      labels.personalHint.textContent = 'Обери поні, щоб відкрити її ульту й пасивки.'
+    }
   }
 
   function renderNodes(pony: Pony | null): void {
     const activeIds = new Set(activeBranches(pony).flatMap(branch => branch.nodes.map(node => node.id)))
-    const mineIds = new Set((skills.personalNodes[game.characterName] ?? []).map(node => node.id))
+    const mineIds = new Set((skills.personalNodes[game.characterId] ?? []).map(node => node.id))
 
     for (const node of skills.all) {
       const card = skills.nodes[node.id]
@@ -97,12 +102,12 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
       return
     }
     if (poor) {
-      button.textContent = 'Бракує ' + formatNumber(short) + ' ' + iconOf(node)
-      button.title = 'Ціна: ' + formatNumber(cost) + ' ' + iconOf(node) +
+      button.replaceChildren('Бракує ' + formatNumber(short) + ' ', iconOf(node))
+      button.title = 'Ціна: ' + formatNumber(cost) + ' ' + nameOf(node) +
         ', у вас ' + formatNumber(game.skillBalance(node))
       return
     }
-    button.textContent = (level > 0 ? 'Прокачати: ' : 'Відкрити: ') + formatNumber(cost) + ' ' + iconOf(node)
+    button.replaceChildren((level > 0 ? 'Прокачати: ' : 'Відкрити: ') + formatNumber(cost) + ' ', iconOf(node))
   }
 
   return function render(): void {
@@ -114,13 +119,22 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
   }
 }
 
-/** Значок валюти вузла: монетки, Іскри або «свій» матеріал поні. */
-function iconOf(node: SkillNode): string {
+const materialOf = (node: SkillNode): Material | undefined =>
+  node.cost.materialId ? findMaterial(node.cost.materialId) : undefined
+
+/** Значок валюти вузла: монетки, Іскри або камінець «свого» матеріалу поні. */
+function iconOf(node: SkillNode): string | HTMLImageElement {
   if (node.cost.currency === 'material') {
-    const material = node.cost.materialId ? findMaterial(node.cost.materialId) : undefined
-    return material?.icon ?? '✦'
+    const material = materialOf(node)
+    return material ? iconImage(stoneUrl(material), material.name) : '✦'
   }
   return node.cost.currency === 'sparks' ? '✨' : '🪙'
+}
+
+/** Та сама валюта словами — у підказці картинки не буває. */
+function nameOf(node: SkillNode): string {
+  if (node.cost.currency === 'material') return materialOf(node)?.name ?? 'матеріалу'
+  return node.cost.currency === 'sparks' ? 'Іскор' : 'монеток'
 }
 
 interface MaterialChip {
@@ -137,9 +151,8 @@ function buildMaterialChips(list: HTMLElement): Record<string, MaterialChip> {
     item.className = 'material'
     item.title = material.name + ' — для ' + material.rarity + '★ поні класу «' + material.kind + '»'
 
-    const icon = document.createElement('span')
-    icon.className = 'material-icon'
-    icon.textContent = material.icon
+    const icon = iconImage(stoneUrl(material), material.name)
+    icon.classList.add('material-icon')
 
     const name = document.createElement('span')
     name.className = 'material-name'

@@ -2,10 +2,12 @@
 
 import type { PullOutcome } from "./drop.js"
 
-/** Один крут одним рядком: «5★ Mari (Єдиноріг) — банерна» або «3★ 🪶 Хмарне перо ×12». */
+/** Один крут одним рядком: «5★ Fallenstar (Єдиноріг) — банерна» або «3★ Хмарне перо ×12».
+    Це чистий текст — для консолі й заголовків. Камінець матеріалу малює той,
+    хто працює з DOM (див. gacha-screen/view.ts і reveal.ts). */
 export const formatPull = (outcome: PullOutcome): string => {
     if (outcome.kind === "material") {
-        return `3★ ${outcome.material.icon} ${outcome.material.name} ×${outcome.amount}`
+        return `3★ ${outcome.material.name} ×${outcome.amount}`
     }
     const { pony } = outcome
     const stars = "★".repeat(pony.rarity)

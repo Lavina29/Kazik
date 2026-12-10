@@ -27,7 +27,7 @@ function canon(pony: string): string {
 
 describe('фігури поні', () => {
   it('кожна поні з roster.ts має фігуру, і зайвих фігур немає', () => {
-    assert.deepEqual(figures.map(figure => figure.pony).sort(), roster.map(pony => pony.name).sort())
+    assert.deepEqual(figures.map(figure => figure.pony).sort(), roster.map(pony => pony.id).sort())
   })
 
   it('фігури унікальні, навіть після поворотів і віддзеркалення', () => {
@@ -41,14 +41,14 @@ describe('фігури поні', () => {
 
   it('5★ — п\'ять клітинок, 4★ — чотири', () => {
     for (const pony of roster) {
-      assert.equal(figureOf(pony.name)!.cells.length, pony.rarity === 5 ? 5 : 4, pony.name)
+      assert.equal(figureOf(pony.id)!.cells.length, pony.rarity === 5 ? 5 : 4, pony.name)
     }
   })
 })
 
 describe('орієнтація фігури', () => {
   it('поворот зсувається до (0, 0) і зберігає кількість клітинок', () => {
-    const cells = figureOf('German')!.cells
+    const cells = figureOf('ribbon')!.cells
     for (const rot of [0, 1, 2, 3] as Rotation[]) {
       const turned = orient(cells, rot, false)
       assert.equal(turned.length, cells.length)
@@ -60,7 +60,7 @@ describe('орієнтація фігури', () => {
 
 
   it('віддзеркалення міняє несиметричну фігуру', () => {
-    const cells = figureOf('Mykyta')!.cells
+    const cells = figureOf('candy')!.cells
     assert.notDeepEqual(orient(cells, 0, false), orient(cells, 0, true))
   })
 })
@@ -83,9 +83,9 @@ describe('поле', () => {
 
   it('локації мають унікальні id, особливі поні існують у roster.ts', () => {
     assert.equal(new Set(locations.map(location => location.id)).size, locations.length)
-    const names = new Set(roster.map(pony => pony.name))
+    const ids = new Set(roster.map(pony => pony.id))
     for (const location of locations) {
-      for (const perk of location.perks) assert.ok(names.has(perk.pony), location.id + ': ' + perk.pony)
+      for (const perk of location.perks) assert.ok(ids.has(perk.pony), location.id + ': ' + perk.pony)
     }
   })
 
@@ -105,52 +105,52 @@ describe('поле', () => {
   })
 
   it('фігура ставиться, якщо клітинки вільні', () => {
-    const result = placePony({}, 'ponyville', at('Tyhin', 0, 2), null)
+    const result = placePony({}, 'ponyville', at('feather', 0, 2), null)
     assert.ok(result.ok)
-    if (result.ok) assert.equal(locationOfPony(result.board, 'Tyhin'), 'ponyville')
+    if (result.ok) assert.equal(locationOfPony(result.board, 'feather'), 'ponyville')
   })
 
   it('не ставиться на заблоковану клітинку, за межі поля й на іншу фігуру', () => {
     // у Понівілі (2, 0) заблокована
-    const blocked = placePony({}, 'ponyville', at('Tyhin', 1, 0), null)
+    const blocked = placePony({}, 'ponyville', at('feather', 1, 0), null)
     assert.deepEqual(blocked, { ok: false, reason: 'blocked' })
 
-    const outside = placePony({}, 'ponyville', at('Tyhin', 5, 5), null)
+    const outside = placePony({}, 'ponyville', at('feather', 5, 5), null)
     assert.deepEqual(outside, { ok: false, reason: 'out-of-bounds' })
 
-    const first = placePony({}, 'ponyville', at('Tyhin', 0, 2), null)
+    const first = placePony({}, 'ponyville', at('feather', 0, 2), null)
     assert.ok(first.ok)
     if (first.ok) {
-      const overlap = placePony(first.board, 'ponyville', at('Misha', 0, 1, 0), null)
+      const overlap = placePony(first.board, 'ponyville', at('velvet', 0, 1, 0), null)
       assert.deepEqual(overlap, { ok: false, reason: 'overlap' })
     }
   })
 
   it('невідома локація й поні без фігури відхиляються', () => {
-    assert.deepEqual(placePony({}, 'nowhere', at('Tyhin', 0, 0), null), { ok: false, reason: 'unknown-location' })
+    assert.deepEqual(placePony({}, 'nowhere', at('feather', 0, 0), null), { ok: false, reason: 'unknown-location' })
     assert.deepEqual(placePony({}, 'ponyville', at('Nobody', 0, 0), null), { ok: false, reason: 'unknown-pony' })
   })
 
   it('поні з ульти на поле не ставиться', () => {
-    assert.deepEqual(placePony({}, 'ponyville', at('Tyhin', 0, 2), 'Tyhin'), { ok: false, reason: 'active-pony' })
+    assert.deepEqual(placePony({}, 'ponyville', at('feather', 0, 2), 'feather'), { ok: false, reason: 'active-pony' })
   })
 
   it('переставляння: стара позиція зникає лише коли нова вдала', () => {
-    const first = placePony({}, 'ponyville', at('Tyhin', 0, 2), null)
+    const first = placePony({}, 'ponyville', at('feather', 0, 2), null)
     assert.ok(first.ok)
     if (!first.ok) return
 
-    const moved = placePony(first.board, 'canterlot', at('Tyhin', 0, 0), null)
+    const moved = placePony(first.board, 'canterlot', at('feather', 0, 0), null)
     assert.ok(moved.ok)
     if (moved.ok) {
-      assert.equal(locationOfPony(moved.board, 'Tyhin'), 'canterlot')
+      assert.equal(locationOfPony(moved.board, 'feather'), 'canterlot')
       assert.equal(moved.board.ponyville, undefined)
     }
 
     // невдале переставляння (заблоковано) — стара позиція лишається
-    const bad = placePony(first.board, 'canterlot', at('Tyhin', 3, 1), null)
+    const bad = placePony(first.board, 'canterlot', at('feather', 3, 1), null)
     assert.equal(bad.ok, false)
-    assert.equal(locationOfPony(first.board, 'Tyhin'), 'ponyville')
+    assert.equal(locationOfPony(first.board, 'feather'), 'ponyville')
   })
 })
 
@@ -158,7 +158,7 @@ describe('баффи поля', () => {
   const ponyville = findLocation('ponyville')!
 
   it('поні на полі дає звичайний бафф за класом і рідкістю', () => {
-    const board = placePony({}, 'canterlot', at('Mykyta', 0, 0), null)
+    const board = placePony({}, 'canterlot', at('candy', 0, 0), null)
     assert.ok(board.ok)
     if (!board.ok) return
     const bonuses = boardBonuses(board.board)
@@ -167,8 +167,8 @@ describe('баффи поля', () => {
   })
 
   it('особлива поні на своїй локації дає більше, ніж на чужій', () => {
-    const home = placePony({}, 'sweet-apple-acres', at('Artem', 0, 0), null)
-    const away = placePony({}, 'canterlot', at('Artem', 1, 0), null)
+    const home = placePony({}, 'sweet-apple-acres', at('honey', 0, 0), null)
+    const away = placePony({}, 'canterlot', at('honey', 1, 0), null)
     assert.ok(home.ok && away.ok)
     if (!home.ok || !away.ok) return
     assert.ok(boardBonuses(home.board).perSecond > boardBonuses(away.board).perSecond)
@@ -176,10 +176,10 @@ describe('баффи поля', () => {
 
   it('заряд ⚡ рахується з накритих клітинок і додається до всіх бітсів', () => {
     // у Понівілі (1, 1) і (4, 2) — клітинки із зарядом
-    const placements = [at('Tyhin', 0, 1)] // накриває (0,1),(1,1),(0,2),(1,2)
+    const placements = [at('feather', 0, 1)] // накриває (0,1),(1,1),(0,2),(1,2)
     assert.equal(chargeOf(ponyville, placements), 0.5)
     const withCharge = locationBonuses(ponyville, placements)
-    const base = figureBuff(roster.find(pony => pony.name === 'Tyhin')!)
+    const base = figureBuff(roster.find(pony => pony.id === 'feather')!)
     assert.ok(Math.abs(withCharge.allPercent - 0.5 * ALL_PERCENT_PER_CHARGE) < 1e-9)
     assert.equal(withCharge.perSecond, base.perSecond)
   })
@@ -193,34 +193,34 @@ describe('поле в грі', () => {
   it('баффи входять у постійні бонуси гри', () => {
     const game = new PonyClicker()
     const before = game.bonuses.perHoof
-    assert.ok(game.placeOnBoard('cloudsdale', at('Georgiy', 1, 1)).ok)
+    assert.ok(game.placeOnBoard('cloudsdale', at('berry', 1, 1)).ok)
     assert.ok(game.bonuses.perHoof > before)
-    assert.ok(game.removeFromBoard('Georgiy'))
+    assert.ok(game.removeFromBoard('berry'))
     assert.equal(game.bonuses.perHoof, before)
   })
 
   it('поні з ульти не можна поставити на поле', () => {
     const game = new PonyClicker()
-    game.setCharacter('Misha')
-    const result = game.placeOnBoard('ponyville', at('Misha', 0, 2))
+    game.setCharacter('velvet')
+    const result = game.placeOnBoard('ponyville', at('velvet', 0, 2))
     assert.deepEqual(result, { ok: false, reason: 'active-pony' })
   })
 
   it('поні з поля не можна обрати для ульти', () => {
     const game = new PonyClicker()
-    assert.ok(game.placeOnBoard('ponyville', at('Misha', 0, 1, 0)).ok)
-    assert.equal(game.setCharacter('Misha'), false)
-    assert.notEqual(game.characterName, 'Misha')
-    game.removeFromBoard('Misha')
-    assert.equal(game.setCharacter('Misha'), true)
+    assert.ok(game.placeOnBoard('ponyville', at('velvet', 0, 1, 0)).ok)
+    assert.equal(game.setCharacter('velvet'), false)
+    assert.notEqual(game.characterId, 'velvet')
+    game.removeFromBoard('velvet')
+    assert.equal(game.setCharacter('velvet'), true)
   })
 
   it('розстановка переживає збереження й завантаження', () => {
     const game = new PonyClicker()
-    game.placeOnBoard('crystal-empire', at('Mari', 0, 0, 1))
+    game.placeOnBoard('crystal-empire', at('fallenstar', 0, 0, 1))
     const copy = new PonyClicker()
     copy.loadState(JSON.parse(JSON.stringify(game.serialize())))
-    assert.equal(copy.placedLocation('Mari'), 'crystal-empire')
+    assert.equal(copy.placedLocation('fallenstar'), 'crystal-empire')
     assert.equal(copy.bonuses.allPercent, game.bonuses.allPercent)
   })
 
@@ -235,22 +235,22 @@ describe('поле в грі', () => {
   it('зіпсована розстановка зі збереження чиститься', () => {
     const board = sanitizeBoard({
       ponyville: [
-        at('Tyhin', 0, 2),
-        at('Tyhin', 3, 3),     // дубль: одна поні — одне місце
-        at('Misha', 1, 0),     // заблокована клітинка
-        { pony: 'Mari', x: 'a', y: 0, rot: 0, flip: false },
-        { pony: 'Artem', x: 0, y: 0, rot: 7, flip: false },
+        at('feather', 0, 2),
+        at('feather', 3, 3),     // дубль: одна поні — одне місце
+        at('velvet', 1, 0),     // заблокована клітинка
+        { pony: 'fallenstar', x: 'a', y: 0, rot: 0, flip: false },
+        { pony: 'honey', x: 0, y: 0, rot: 7, flip: false },
       ],
-      nowhere: [at('Georgiy', 0, 0)],
+      nowhere: [at('berry', 0, 0)],
     }, null)
     assert.deepEqual(Object.keys(board), ['ponyville'])
     assert.equal(board.ponyville.length, 1)
-    assert.equal(board.ponyville[0].pony, 'Tyhin')
+    assert.equal(board.ponyville[0].pony, 'feather')
   })
 
   it('якщо в збереженні поні з ульти стоїть на полі — її знімають із поля', () => {
     const game = new PonyClicker()
-    game.loadState({ characterName: 'Misha', board: { ponyville: [at('Misha', 0, 2)] } })
-    assert.equal(game.placedLocation('Misha'), null)
+    game.loadState({ characterId: 'velvet', board: { ponyville: [at('velvet', 0, 2)] } })
+    assert.equal(game.placedLocation('velvet'), null)
   })
 })

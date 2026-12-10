@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <title>Банер</title>
+<link rel="stylesheet" href="styles/cursor.css">
 <link rel="stylesheet" href="styles/gacha.css">
 <link rel="stylesheet" href="styles/account.css">
 <script src="appwrite-config.js"></script>
@@ -63,6 +64,35 @@
     </div>
     <small id="status" class="muted"></small>
   </div>
+
+<!-- Заставка крутки: камінці, спалах і приз. Логіка — src/gacha-screen/reveal.ts -->
+<div class="reveal" id="reveal" hidden>
+  <div class="reveal-stage">
+    <div class="reveal-flash" id="revealFlash"></div>
+
+    <div class="reveal-orbit" id="revealOrbit">
+      <span class="orbit-slot" style="--i: 0"><img src="img/stones/red.png" alt=""></span>
+      <span class="orbit-slot" style="--i: 1"><img src="img/stones/orange.png" alt=""></span>
+      <span class="orbit-slot" style="--i: 2"><img src="img/stones/pink.png" alt=""></span>
+      <span class="orbit-slot" style="--i: 3"><img src="img/stones/purple.png" alt=""></span>
+      <span class="orbit-slot" style="--i: 4"><img src="img/stones/blue.png" alt=""></span>
+      <span class="orbit-slot" style="--i: 5"><img src="img/stones/light-blue.png" alt=""></span>
+    </div>
+
+    <div class="reveal-core" id="revealCore">
+      <img src="img/stones/core.png" alt="">
+      <span class="reveal-core-tint"></span>
+    </div>
+
+    <figure class="reveal-prize" id="revealPrize">
+      <img id="revealArt" alt="" hidden>
+      <span class="reveal-emoji" id="revealEmoji" hidden></span>
+      <figcaption id="revealName"></figcaption>
+    </figure>
+  </div>
+
+  <p class="reveal-hint" id="revealHint"></p>
+</div>
 
 </body>
 </html>

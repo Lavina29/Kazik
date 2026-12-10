@@ -27,7 +27,7 @@
   border-radius: 10px;
   padding: 8px 16px;
   font-weight: bold;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 #modalCancel { background: #eadcff; color: var(--text); }

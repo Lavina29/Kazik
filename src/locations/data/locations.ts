@@ -27,8 +27,8 @@ export const locations: readonly LocationDef[] = [
       'X####*',
     ],
     perks: [
-      { pony: 'Artem', bonuses: { secondPercent: 0.10 }, note: 'Рідні грядки: пекарні Понівіля працюють краще.' },
-      { pony: 'Misha', bonuses: { perSecond: 20 }, note: 'Свіже печиво на кожному розі.' },
+      { pony: 'honey', bonuses: { secondPercent: 0.10 }, note: 'Рідні грядки: пекарні Понівіля працюють краще.' },
+      { pony: 'velvet', bonuses: { perSecond: 20 }, note: 'Квіткові клумби тягнуться через усе місто.' },
     ],
   },
   {
@@ -47,8 +47,8 @@ export const locations: readonly LocationDef[] = [
       '###X#',
     ],
     perks: [
-      { pony: 'Mari', bonuses: { allPercent: 0.08 }, note: 'Королівська магія підсилює кожен бітс.' },
-      { pony: 'Mykyta', bonuses: { sparkLuck: 0.10, energyPerClick: 1 }, note: 'Придворна школа магії — учень ловить Іскри на льоту.' },
+      { pony: 'fallenstar', bonuses: { allPercent: 0.08 }, note: 'Королівська магія підсилює кожен бітс.' },
+      { pony: 'candy', bonuses: { sparkLuck: 0.10, energyPerClick: 1 }, note: 'Придворна школа магії — учениця ловить Іскри на льоту.' },
     ],
   },
   {
@@ -65,9 +65,9 @@ export const locations: readonly LocationDef[] = [
       '##X##*',
     ],
     perks: [
-      { pony: 'German', bonuses: { critChance: 0.06, critPower: 0.30 }, note: 'Швидкісні перегони: кожен клік — як звуковий бар\'єр.' },
-      { pony: 'Georgiy', bonuses: { hoofPercent: 0.08 }, note: 'Хмарний патруль знає всі течії.' },
-      { pony: 'Mykola', bonuses: { perHoof: 12 }, note: 'Вітер у гриві додає копитам швидкості.' },
+      { pony: 'ribbon', bonuses: { critChance: 0.06, critPower: 0.30 }, note: 'Швидкісні перегони: кожен клік — як звуковий бар\'єр.' },
+      { pony: 'berry', bonuses: { hoofPercent: 0.08 }, note: 'Хмарний патруль знає всі течії.' },
+      { pony: 'frosty', bonuses: { perHoof: 12 }, note: 'Вітер у гриві додає копитам швидкості.' },
     ],
   },
   {
@@ -84,8 +84,8 @@ export const locations: readonly LocationDef[] = [
       '#####',
     ],
     perks: [
-      { pony: 'Tyhin', bonuses: { boostTimePercent: 0.15, perSecond: 10 }, note: 'Запаси комори розтягують дію бустів.' },
-      { pony: 'Artem', bonuses: { perSecond: 30 }, note: 'Яблучні жнива — його стихія.' },
+      { pony: 'feather', bonuses: { boostTimePercent: 0.15, perSecond: 10 }, note: 'Тиха мелодія розтягує дію бустів.' },
+      { pony: 'honey', bonuses: { perSecond: 30 }, note: 'Великий медозбір — її стихія.' },
     ],
   },
   {
@@ -103,9 +103,9 @@ export const locations: readonly LocationDef[] = [
       '#X####',
     ],
     perks: [
-      { pony: 'Mari', bonuses: { ultSeconds: 4 }, note: 'Дика магія продовжує її ульту.' },
-      { pony: 'Mykyta', bonuses: { ultPowerPercent: 0.15 }, note: 'Серед хащ фокус ловиться легше.' },
-      { pony: 'Misha', bonuses: { energyPerClick: 1 }, note: 'Лісове багаття гріє — і заряджає.' },
+      { pony: 'fallenstar', bonuses: { ultSeconds: 4 }, note: 'Дика магія продовжує її ульту.' },
+      { pony: 'candy', bonuses: { ultPowerPercent: 0.15 }, note: 'Серед хащ фокус ловиться легше.' },
+      { pony: 'velvet', bonuses: { energyPerClick: 1 }, note: 'Лісове багаття гріє — і заряджає.' },
     ],
   },
   {
@@ -126,9 +126,9 @@ export const locations: readonly LocationDef[] = [
       '###**',
     ],
     perks: [
-      { pony: 'Mari', bonuses: { allPercent: 0.06, ultPowerPercent: 0.10 }, note: 'Кришталеве серце підсилює будь-яку магію.' },
-      { pony: 'German', bonuses: { critPower: 0.40 }, note: 'Крижане повітря робить удар різкішим.' },
-      { pony: 'Tyhin', bonuses: { secondPercent: 0.10 }, note: 'Міцна спина — на північних вітрах.' },
+      { pony: 'fallenstar', bonuses: { allPercent: 0.06, ultPowerPercent: 0.10 }, note: 'Кришталеве серце підсилює будь-яку магію.' },
+      { pony: 'ribbon', bonuses: { critPower: 0.40 }, note: 'Крижане повітря робить удар різкішим.' },
+      { pony: 'feather', bonuses: { secondPercent: 0.10 }, note: 'Пісня за роботою гріє навіть на північних вітрах.' },
     ],
   },
 ]

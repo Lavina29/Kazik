@@ -5,7 +5,7 @@
    вони маленькі. Лише підсвітка під курсором оновлюється окремо (paintPreview),
    щоб не перебудовувати поле на кожен рух миші. */
 
-import type { Pony } from '../../ponies/pony.js'
+import { ponyNameOf, type Pony } from '../../ponies/pony.js'
 import { describeBonuses } from '../../skills-screen/text.js'
 import { el } from '../../shared/dom.js'
 import { gridOf, placementCells, usableCells } from '../board.js'
@@ -168,7 +168,7 @@ function renderTray(root: HTMLUListElement, items: TrayItem[], onPick: (pony: st
     text.append(name, state)
 
     button.append(miniFigure(item.figure), text)
-    button.addEventListener('click', () => onPick(item.pony.name))
+    button.addEventListener('click', () => onPick(item.pony.id))
     li.appendChild(button)
     return li
   }))
@@ -201,10 +201,11 @@ function renderBoard(root: HTMLElement, model: ViewModel): void {
   const placements = board[location.id] ?? []
 
   // Кому належить кожна клітинка + де «верхня ліва» клітинка фігури (там пишемо літеру).
-  const owner = new Map<string, { pony: string; color: string; first: boolean }>()
+  const owner = new Map<string, { name: string; color: string; first: boolean }>()
   for (const placement of placements) {
-    const color = model.tray.find(item => item.pony.name === placement.pony)?.figure.color ?? '#fff'
-    placementCells(placement).forEach((cell, index) => owner.set(cell.x + ',' + cell.y, { pony: placement.pony, color, first: index === 0 }))
+    const item = model.tray.find(item => item.pony.id === placement.pony)
+    const name = item?.pony.name ?? ponyNameOf(placement.pony)
+    placementCells(placement).forEach((cell, index) => owner.set(cell.x + ',' + cell.y, { name, color: item?.figure.color ?? '#fff', first: index === 0 }))
   }
 
   root.style.setProperty('--cols', String(grid.width))
@@ -223,8 +224,8 @@ function renderBoard(root: HTMLElement, model: ViewModel): void {
       if (taken) {
         node.classList.add('is-filled')
         node.style.setProperty('--fig', taken.color)
-        node.title = taken.pony
-        if (taken.first) node.textContent = taken.pony.slice(0, 1)
+        node.title = taken.name
+        if (taken.first) node.textContent = taken.name.slice(0, 1)
         else if (kind === 'charge') node.textContent = '⚡'
       } else if (kind === 'charge') {
         node.textContent = '⚡'
@@ -247,7 +248,7 @@ function renderInfo(perkRoot: HTMLUListElement, model: ViewModel): void {
   const placements = board[location.id] ?? []
 
   perkRoot.replaceChildren(...location.perks.map(perk => {
-    const state = model.tray.find(item => item.pony.name === perk.pony)
+    const state = model.tray.find(item => item.pony.id === perk.pony)
     const active = placements.some(placement => placement.pony === perk.pony)
 
     const li = document.createElement('li')
@@ -255,7 +256,7 @@ function renderInfo(perkRoot: HTMLUListElement, model: ViewModel): void {
 
     const head = document.createElement('div')
     head.className = 'perk-head'
-    head.textContent = (state ? state.pony.icon + ' ' : '') + perk.pony
+    head.textContent = (state ? state.pony.icon + ' ' : '') + (state?.pony.name ?? ponyNameOf(perk.pony))
     const flag = document.createElement('span')
     flag.className = 'perk-flag'
     flag.textContent = active ? 'діє' : state?.state === 'missing' ? 'не вибита' : 'не на цьому полі'

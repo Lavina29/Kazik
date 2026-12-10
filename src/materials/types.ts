@@ -6,7 +6,8 @@ import type { PonyKind, Rarity } from '../ponies/pony.js'
 export interface Material {
   id: string
   name: string
-  icon: string
+  /** камінець у public/img/stones/ — свій колір на кожен клас і рідкість */
+  stone: string
   /** поні якого класу це годиться */
   kind: PonyKind
   /** поні якої рідкості це годиться */

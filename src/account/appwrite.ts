@@ -2,6 +2,7 @@
    Це єдиний файл, який справді говорить із хмарою. */
 
 import type { Models } from 'appwrite'
+import { pullIdOf } from '../ponies/legacy.js'
 import type { PullRarity, PullRecord } from '../history/types.js'
 import type { AppwriteBundle } from './sdk.js'
 import type { AccountApi, AccountUser, AuthApi, Credentials, RemoteApi } from './types.js'
@@ -13,6 +14,12 @@ const HISTORY_MAX_PAGES = 20
 interface PullRow extends Models.Row {
   userId: string
   at: number
+  /**
+   * Стовпчик у хмарі так і зветься `name`, але лежить у ньому постійний id
+   * поні або матеріалу. Перейменувати стовпчик можна лише з ключем API
+   * (npm run setup:appwrite), а користі з цього — нуль, тож не чіпаємо.
+   * Записи, зроблені до появи id, перекладає pullIdOf.
+   */
   name: string
   rarity: number
   standart: boolean
@@ -85,12 +92,15 @@ export function createRemoteApi(bundle: AppwriteBundle): RemoteApi {
             sdk.Query.offset(page * HISTORY_PAGE),
           ],
         })
-        records.push(...result.rows.map(row => ({
-          at: row.at,
-          name: row.name,
-          rarity: toRarity(row.rarity),
-          standart: row.standart,
-        } satisfies PullRecord)))
+        records.push(...result.rows.map(row => {
+          const rarity = toRarity(row.rarity)
+          return {
+            at: row.at,
+            id: pullIdOf(row.name, rarity),
+            rarity,
+            standart: row.standart,
+          } satisfies PullRecord
+        }))
         if (result.rows.length < HISTORY_PAGE) break
       }
 
@@ -104,7 +114,7 @@ export function createRemoteApi(bundle: AppwriteBundle): RemoteApi {
           databaseId,
           tableId: config.tables.pulls,
           rowId: sdk.ID.unique(),
-          data: { userId, at: record.at, name: record.name, rarity: record.rarity, standart: record.standart },
+          data: { userId, at: record.at, name: record.id, rarity: record.rarity, standart: record.standart },
           permissions: ownerPermissions(userId),
         })
       }

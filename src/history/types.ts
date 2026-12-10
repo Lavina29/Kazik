@@ -12,7 +12,12 @@ export type PullRarity = Rarity | 3
 export interface PullRecord {
   /** коли, Date.now() */
   at: number
-  name: string
+  /**
+   * Постійний id поні (Pony.id) або матеріалу (Material.id) — не підпис.
+   * Через нього перейменування складу не рве історію: старі записи
+   * перекладає src/ponies/legacy.ts під час читання.
+   */
+  id: string
   rarity: PullRarity
   /** true — стандартний персонаж; для матеріалів завжди false */
   standart: boolean
@@ -20,6 +25,9 @@ export interface PullRecord {
 
 /** Рядок колекції: персонаж і скільки разів він випав. */
 export interface CollectionEntry {
+  /** постійний id поні */
+  id: string
+  /** теперішній підпис — лише щоб показати */
   name: string
   rarity: Rarity
   standart: boolean

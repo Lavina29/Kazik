@@ -9,12 +9,12 @@ import { buildCollection, historyStats, materialRecord, ponyRecord, recordPull, 
 import { createFileStore } from '../src/history/fileStore.js'
 import { parseRecords } from '../src/history/parse.js'
 
-const mari = roster[0]      // 5★ банерна
-const artem = roster[1]     // 5★ стандартний
+const fallenstar = roster[0]      // 5★ банерна
+const honey = roster[1]     // 5★ стандартний
 const feather = materialCatalog[2]  // матеріал прокачки, випадає як 3★
 
 const toRecord = ponyRecord
-const pulled = (pony: typeof mari): PullOutcome => ({ kind: 'pony', pony })
+const pulled = (pony: typeof fallenstar): PullOutcome => ({ kind: 'pony', pony })
 const found = (material: typeof feather, amount = 1): PullOutcome => ({ kind: 'material', material, amount })
 
 describe('history', () => {
@@ -30,25 +30,25 @@ describe('history', () => {
         })
 
         it('пропускає биті записи, лишає цілі', () => {
-            const text = JSON.stringify([toRecord(mari, 1), { name: 'X' }, null, toRecord(artem, 2)])
-            assert.deepStrictEqual(parseRecords(text).map(r => r.name), ['Mari', 'Artem'])
+            const text = JSON.stringify([toRecord(fallenstar, 1), { name: 'X' }, null, toRecord(honey, 2)])
+            assert.deepStrictEqual(parseRecords(text).map(r => r.id), ['fallenstar', 'honey'])
         })
 
         it('читає записи матеріалів (3★)', () => {
             const text = JSON.stringify([materialRecord(feather, 1), { ...materialRecord(feather, 2), rarity: 2 }])
             const records = parseRecords(text)
             assert.deepStrictEqual(records.map(r => r.rarity), [3], 'рідкість 2 не існує — такий запис пропускаємо')
-            assert.strictEqual(records[0].name, feather.name)
+            assert.strictEqual(records[0].id, feather.id)
         })
     })
 
     describe('buildCollection', () => {
         it('рахує, скільки разів випав кожен персонаж', () => {
-            const records = [toRecord(mari, 1), toRecord(mari, 5), toRecord(artem, 3)]
+            const records = [toRecord(fallenstar, 1), toRecord(fallenstar, 5), toRecord(honey, 3)]
             const byName = new Map(buildCollection(records).map(e => [e.name, e]))
-            assert.strictEqual(byName.get('Mari')?.count, 2)
-            assert.strictEqual(byName.get('Mari')?.lastAt, 5)
-            assert.strictEqual(byName.get('Artem')?.count, 1)
+            assert.strictEqual(byName.get('Fallenstar')?.count, 2)
+            assert.strictEqual(byName.get('Fallenstar')?.lastAt, 5)
+            assert.strictEqual(byName.get('Honey Drizzle')?.count, 1)
         })
 
         it('показує всіх персонажів програми, навіть не вибитих', () => {
@@ -58,10 +58,10 @@ describe('history', () => {
         })
 
         it('матеріали не потрапляють у колекцію поні', () => {
-            const sneaky = { ...feather, name: mari.name }
-            const entries = buildCollection([materialRecord(sneaky, 1), toRecord(mari, 2)])
+            const sneaky = { ...feather, id: fallenstar.id }
+            const entries = buildCollection([materialRecord(sneaky, 1), toRecord(fallenstar, 2)])
             const byName = new Map(entries.map(e => [e.name, e]))
-            assert.strictEqual(byName.get('Mari')?.count, 1, 'рахуємо лише саму поні')
+            assert.strictEqual(byName.get('Fallenstar')?.count, 1, 'рахуємо лише саму поні')
             assert.strictEqual(entries.length, roster.length, 'зайвих рядків не з\'явилось')
         })
 
@@ -74,17 +74,17 @@ describe('history', () => {
 
     describe('historyStats', () => {
         it('рахує підсумки за рідкістю та зібраних', () => {
-            const stats = historyStats([toRecord(mari, 1), toRecord(mari, 2), toRecord(roster[3], 3)])
+            const stats = historyStats([toRecord(fallenstar, 1), toRecord(fallenstar, 2), toRecord(roster[3], 3)])
             assert.deepStrictEqual(stats, { total: 3, five: 2, four: 1, three: 0, collected: 2 })
         })
 
         it('матеріали рахуються окремо й не йдуть у колекцію', () => {
-            const stats = historyStats([toRecord(mari, 1), materialRecord(feather, 2), materialRecord(feather, 3)])
+            const stats = historyStats([toRecord(fallenstar, 1), materialRecord(feather, 2), materialRecord(feather, 3)])
             assert.deepStrictEqual(stats, { total: 3, five: 1, four: 0, three: 2, collected: 1 })
         })
 
         it('матеріал з іменем поні не зараховується в колекцію', () => {
-            const sneaky = { ...feather, name: mari.name }
+            const sneaky = { ...feather, id: fallenstar.id }
             const stats = historyStats([materialRecord(sneaky, 1)])
             assert.strictEqual(stats.collected, 0)
             assert.strictEqual(stats.three, 1)
@@ -107,29 +107,29 @@ describe('history', () => {
 
         it('записує й читає назад, створюючи теку', () => {
             const store = createFileStore(file)
-            recordPull(store, pulled(mari))
-            recordPull(store, pulled(artem))
-            assert.deepStrictEqual(store.load().map(r => r.name), ['Mari', 'Artem'])
+            recordPull(store, pulled(fallenstar))
+            recordPull(store, pulled(honey))
+            assert.deepStrictEqual(store.load().map(r => r.id), ['fallenstar', 'honey'])
         })
 
         it('матеріал теж потрапляє в історію — як 3★', () => {
             const store = createFileStore(file)
             recordPull(store, found(feather, 12))
             assert.deepStrictEqual(store.load(), [{
-                at: store.load()[0].at, name: feather.name, rarity: 3, standart: false,
+                at: store.load()[0].at, id: feather.id, rarity: 3, standart: false,
             }])
         })
 
         it('серія крутів дописується пачкою', () => {
             const store = createFileStore(file)
-            recordPull(store, pulled(mari))
-            recordPulls(store, [pulled(artem), found(feather), pulled(mari)])
-            assert.deepStrictEqual(store.load().map(r => r.name), ['Mari', 'Artem', feather.name, 'Mari'])
+            recordPull(store, pulled(fallenstar))
+            recordPulls(store, [pulled(honey), found(feather), pulled(fallenstar)])
+            assert.deepStrictEqual(store.load().map(r => r.id), ['fallenstar', 'honey', feather.id, 'fallenstar'])
         })
 
         it('clear() лишає порожню історію', () => {
             const store = createFileStore(file)
-            recordPulls(store, [pulled(mari), pulled(artem)])
+            recordPulls(store, [pulled(fallenstar), pulled(honey)])
             store.clear()
             assert.deepStrictEqual(store.load(), [])
         })

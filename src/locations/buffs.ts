@@ -44,7 +44,7 @@ export function chargeOf(location: LocationDef, placements: readonly Placement[]
 
 /** Бафф однієї розставленої поні: звичайний плюс особливий, якщо він тут є. */
 export function placementBuff(location: LocationDef, placement: Placement): BonusGift[] {
-  const pony = Pony.findByName(placement.pony)
+  const pony = Pony.findById(placement.pony)
   if (!pony) return []
   const perk = perkOf(location, placement.pony)
   return perk ? [figureBuff(pony), perk.bonuses] : [figureBuff(pony)]
