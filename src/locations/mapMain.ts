@@ -10,6 +10,7 @@ import { requireSignIn } from '../account/ui/authGate.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { locations } from './data/locations.js'
 import { saveActiveLocation } from './store.js'
+import { createHelp } from './ui/help.js'
 import { renderMapPins } from './ui/mapView.js'
 
 const account = createAccount()
@@ -19,7 +20,8 @@ createAccountBar(account, { beforeSignOut: () => cloud.flush() })
 requireSignIn(account, user => startMap(user.id))
 
 async function startMap(userId: string): Promise<void> {
-  // Печатки малюються одразу з того, що вже лежить у браузері, —
+  createHelp()
+  // Таблички малюються одразу з того, що вже лежить у браузері, —
   // карта не блимає порожніми підписами, поки їде хмара.
   draw()
   await adoptCloudSave(game, account, userId)

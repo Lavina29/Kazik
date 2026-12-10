@@ -22,6 +22,7 @@ import { findLocation, locations } from './data/locations.js'
 import { loadActiveLocation, saveActiveLocation } from './store.js'
 import type { Cell, Placement, Rotation } from './types.js'
 import { createDrawers } from './ui/drawers.js'
+import { createHelp } from './ui/help.js'
 import { createLocationsView, type PreviewModel, type TrayItem, type TrayState } from './ui/view.js'
 
 const account = createAccount()
@@ -61,6 +62,7 @@ async function startLocations(userId: string): Promise<void> {
   let hover: Cell | null = null
   let status = HINT
 
+  createHelp()
   const drawers = createDrawers([
     { tab: 'switchTab', panel: 'switchDrawer' },
     { tab: 'buffTab', panel: 'buffDrawer' },
@@ -205,6 +207,8 @@ async function startLocations(userId: string): Promise<void> {
 
   document.addEventListener('keydown', event => {
     if (event.target instanceof HTMLInputElement) return
+    // Поки відкрита довідка, клавіші поля не працюють: Esc закриває саме її.
+    if (document.querySelector('dialog[open]')) return
     const key = event.key.toLowerCase()
     if (key === 'r' || key === 'к') rotate() // «к» — та сама клавіша в українській розкладці
     else if (key === 'f' || key === 'а') flip()

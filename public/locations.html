@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/cursor.css">
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/account.css">
+<link rel="stylesheet" href="styles/help.css">
 <link rel="stylesheet" href="styles/map.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
@@ -46,7 +47,15 @@
     <button id="accountAction" type="button">Вийти</button>
   </div>
 
+<<<<<<< HEAD
   <h1>Карта Еквестрії</h1>
+=======
+  <div class="map-head">
+    <h1>Карта Еквестрії</h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як працюють локації" title="Як працюють локації">?</button>
+  </div>
+  <p class="map-lead">Оберіть край, куди вирушають поні. На кожній печатці видно, скільки їх уже стоїть на тамтешньому полі.</p>
+>>>>>>> 39035eed045f09ddc60bf441559d2a247c590910
 
   <div class="map-frame">
     <div class="map-canvas">
@@ -55,6 +64,9 @@
       <div class="map-pins" id="mapPins"></div>
     </div>
   </div>
+
+  <!-- Вікно довідки наповнює ui/help.ts. -->
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
 </div>
 
 </body>

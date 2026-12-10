@@ -20,6 +20,8 @@ body {
 }
 .map-page[hidden] { display: none; }
 
+.map-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
 .map-page h1 {
   margin: 0;
   text-align: center;
@@ -98,7 +100,9 @@ body {
 
 /* На вузьких екранах карта дрібнішає — таблички теж. */
 @media (max-width: 700px) {
-  .map-page h1 { font-size: 1.6rem; }
+  .map-head { display: flex; align-items: center; justify-content: center; gap: 10px; }
+
+.map-page h1 { font-size: 1.6rem; }
   .map-pin { padding: 2px 6px; border-bottom-width: 2px; }
   .map-label { font-size: .62rem; }
   .map-count { display: none; }
