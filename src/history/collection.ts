@@ -4,7 +4,7 @@
 import type { PullOutcome } from '../gacha/drop.js'
 import type { Material } from '../materials/types.js'
 import type { Pony } from '../ponies/pony.js'
-import { roster } from '../ponies/roster.js'
+import { roster, STARTER_PONY_ID } from '../ponies/roster.js'
 import type { CollectionEntry, HistoryStats, HistoryStore, PullRecord } from './types.js'
 
 /** Поні -> запис історії. */
@@ -76,6 +76,16 @@ export function buildCollection(records: PullRecord[], characters: Pony[] = rost
       Number(b.count > 0) - Number(a.count > 0)
       || b.rarity - a.rarity
       || a.name.localeCompare(b.name, 'uk'))
+}
+
+/**
+ * Ким можна грати: стартова поні (її видають безкоштовно, щоб було з ким
+ * почати) плюс усі, кого вибито з банера. Саме це бачить меню поні над
+ * клікером і список фігур на сторінці локацій.
+ */
+export function ownedCollection(records: PullRecord[], characters: Pony[] = roster): CollectionEntry[] {
+  return buildCollection(records, characters)
+    .filter(entry => entry.count > 0 || entry.id === STARTER_PONY_ID)
 }
 
 export function historyStats(records: PullRecord[], characters: Pony[] = roster): HistoryStats {

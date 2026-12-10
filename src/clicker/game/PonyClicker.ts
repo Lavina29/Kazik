@@ -38,9 +38,9 @@ import { materialCatalog } from '../../materials/catalog.js'
 import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
 import type { PityState } from '../../gacha/core.js'
 import { ponyIdOf, skillIdOf } from '../../ponies/legacy.js'
-import { DEFAULT_PONY_ID, Pony } from '../../ponies/pony.js'
+import { Pony } from '../../ponies/pony.js'
 import { isNodeMaxed, isNodeUnlocked, nodeCost, permanentBonuses } from '../../ponies/power.js'
-import '../../ponies/roster.js' // реєструє поні в Pony.all
+import { STARTER_PONY_ID } from '../../ponies/roster.js' // заразом реєструє поні в Pony.all
 import type { Ultimate } from '../../ponies/skills.js'
 import { HARMONY_MIGRATION, type SkillNode } from '../../ponies/trees.js'
 import { computeSparkProgress, sparkCostOfTier } from './sparks.js'
@@ -72,7 +72,7 @@ export class PonyClicker {
   /** одночасно діє лише один буст */
   activeBoost: ActiveBoost | null = null
   /** id обраної поні: від неї залежать класові та персональні навички */
-  characterId: string = DEFAULT_PONY_ID
+  characterId: string = STARTER_PONY_ID
   /** куплені рівні вузлів древа навичок */
   skillLevels: Record<string, number> = {}
   /** накопичена кліками енергія ульти */
@@ -105,7 +105,7 @@ export class PonyClicker {
   }
 
   // ---------- Поні та її навички ----------
-  /** Обрана поні; null — грає безкласова Поняшка або невідомий id. */
+  /** Обрана поні; null — хіба що в збереженні невідомий id. */
   get pony(): Pony | null {
     return Pony.findById(this.characterId) ?? null
   }
@@ -492,7 +492,7 @@ export class PonyClicker {
    * Поні, що стоїть на полі, обрати не можна: або на полі, або в ульті.
    */
   setCharacter(id: string): boolean {
-    const chosen = id.trim() || DEFAULT_PONY_ID
+    const chosen = id.trim() || STARTER_PONY_ID
     if (chosen === this.characterId) return false
     if (this.placedLocation(chosen) !== null) return false
     this.characterId = chosen
@@ -591,14 +591,15 @@ function readSkillLevels(source: Partial<ClickerState>): Record<string, number> 
 
 /**
  * Обрана поні зі збереження. Старі збереження тримали тут ім'я («Artem»),
- * нові — постійний id («honey»); ponyIdOf розуміє і те, і те.
+ * нові — постійний id («honey»); ponyIdOf розуміє і те, і те. Порожньо —
+ * це новий гравець: йому дістається стартова поні.
  */
 function readCharacterId(source: Partial<ClickerState>): string {
   const legacy = (source as { characterName?: unknown }).characterName
   const saved = typeof source.characterId === 'string' && source.characterId.trim()
     ? source.characterId
     : typeof legacy === 'string' && legacy.trim() ? legacy : ''
-  return saved ? ponyIdOf(saved) : DEFAULT_PONY_ID
+  return saved ? ponyIdOf(saved) : STARTER_PONY_ID
 }
 
 /** Матеріали зі збереження: лишаємо тільки відомі й тільки додатні. */

@@ -9,13 +9,6 @@ export type Rarity = 5 | 4
 /** Три класи поні. Клас вирішує, яка гілка древа працює (див. trees.ts). */
 export type PonyKind = 'earth' | 'pegasus' | 'unicorn'
 
-/**
- * Поні за замовчуванням: безкласова Поняшка. У ростері її немає —
- * це просто «ще нікого не обрано», тому в неї лише id та підпис.
- */
-export const DEFAULT_PONY_ID = 'ponyashka'
-export const DEFAULT_PONY_NAME = 'Поняшка'
-
 export abstract class Pony {
   /** Усі створені поні. Реєстрація відбувається в конструкторі. */
   static readonly all: Pony[] = []
@@ -67,8 +60,5 @@ export abstract class Pony {
   }
 }
 
-/** Підпис поні за id: з ростера, Поняшка або сам id, якщо такої поні вже немає. */
-export function ponyNameOf(id: string): string {
-  if (id === DEFAULT_PONY_ID) return DEFAULT_PONY_NAME
-  return Pony.findById(id)?.name ?? id
-}
+/** Підпис поні за id; сам id — якщо такої поні вже немає. */
+export const ponyNameOf = (id: string): string => Pony.findById(id)?.name ?? id

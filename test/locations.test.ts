@@ -193,9 +193,10 @@ describe('поле в грі', () => {
   it('баффи входять у постійні бонуси гри', () => {
     const game = new PonyClicker()
     const before = game.bonuses.perHoof
-    assert.ok(game.placeOnBoard('cloudsdale', at('berry', 1, 1)).ok)
+    // Не стартовою: поні, якою зараз грають, на поле не ставиться.
+    assert.ok(game.placeOnBoard('cloudsdale', at('frosty', 1, 1)).ok)
     assert.ok(game.bonuses.perHoof > before)
-    assert.ok(game.removeFromBoard('berry'))
+    assert.ok(game.removeFromBoard('frosty'))
     assert.equal(game.bonuses.perHoof, before)
   })
 

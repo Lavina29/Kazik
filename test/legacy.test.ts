@@ -7,8 +7,8 @@ import { PonyClicker } from '../src/clicker/game/PonyClicker.js'
 import { buildCollection, historyStats } from '../src/history/collection.js'
 import { parseRecords } from '../src/history/parse.js'
 import { formerNames, ponyIdOf, pullIdOf, skillIdOf } from '../src/ponies/legacy.js'
-import { DEFAULT_PONY_ID, Pony } from '../src/ponies/pony.js'
-import { roster } from '../src/ponies/roster.js'
+import { Pony } from '../src/ponies/pony.js'
+import { roster, STARTER_PONY_ID } from '../src/ponies/roster.js'
 
 describe('старі імена поні', () => {
   describe('ponyIdOf', () => {
@@ -26,9 +26,9 @@ describe('старі імена поні', () => {
       for (const pony of roster) assert.strictEqual(ponyIdOf(pony.id), pony.id)
     })
 
-    it('Поняшка — це завжди Поняшка', () => {
-      assert.strictEqual(ponyIdOf('Поняшка'), DEFAULT_PONY_ID)
-      assert.strictEqual(ponyIdOf(DEFAULT_PONY_ID), DEFAULT_PONY_ID)
+    it('безкласова Поняшка стає стартовою поні', () => {
+      assert.strictEqual(ponyIdOf('Поняшка'), STARTER_PONY_ID)
+      assert.strictEqual(ponyIdOf('ponyashka'), STARTER_PONY_ID)
     })
 
     it('невідоме лишаємо як є — краще показати, ніж стерти', () => {
@@ -123,8 +123,8 @@ describe('старі імена поні', () => {
       assert.deepStrictEqual(formerNames('honey'), ['Artem'])
     })
 
-    it('у Поняшки колишніх імен немає', () => {
-      assert.deepStrictEqual(formerNames(DEFAULT_PONY_ID), [])
+    it('у стартової поні своє колишнє ім\'я, а не «Поняшка»', () => {
+      assert.deepStrictEqual(formerNames(STARTER_PONY_ID), ['Georgiy'])
     })
   })
 })

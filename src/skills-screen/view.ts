@@ -43,7 +43,7 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
     labels.skillHint.textContent = pony
       ? 'Зараз працюють: «Гармонія», гілка «' + classBranches[pony.kind].title + '» і власні навички поні ' + pony.name + '.'
-      : 'У Поняшки немає класу — працює лише «Гармонія». Обери поні, щоб увімкнути клас і ульту.'
+      : 'Цієї поні більше немає в грі — працює лише «Гармонія». Обери іншу в меню над клікером.'
 
     labels.personalTitle.textContent = pony ? 'Навички: ' + pony.name : 'Навички поні'
     labels.personalHint.textContent = pony && own
