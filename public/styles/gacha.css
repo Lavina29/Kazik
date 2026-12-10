@@ -97,3 +97,121 @@ button:hover { background: #4a3a6e; }
 
 .actions { display: flex; gap: 10px; justify-content: center; }
 button.ghost { background: transparent; }
+
+/* --- Заставка крутки --- */
+/* Колір рідкості приходить із reveal.ts у змінну --rarity, і від нього
+   залежить усе: тінь, спалах, заливка зоряного каменя та підпис. */
+
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(circle at 50% 46%, #2a1f47 0%, #120d20 72%);
+  cursor: pointer;
+  user-select: none;
+  --rarity: #a996c9;
+}
+.reveal[hidden] { display: none; }
+
+.reveal-stage {
+  position: relative;
+  width: min(360px, 80vw);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Шість камінців: кожен у своїй обгортці, повернутій на свої 60°.
+   Крутиться й схлопується сама орбіта — камінці їдуть за нею. */
+.reveal-orbit { position: absolute; inset: 0; }
+
+.orbit-slot {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(60deg * var(--i)));
+}
+.orbit-slot img {
+  position: absolute;
+  left: 50%;
+  top: 2%;
+  width: 16%;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, .22));
+}
+
+/* Зоряний камінь намальований сірим — колір рідкості накладаємо зверху
+   режимом color: він бере відтінок із заливки, а світлотінь лишає малюнку. */
+.reveal-core {
+  position: relative;
+  isolation: isolate;
+  width: 26%;
+  opacity: 0;
+}
+.reveal-core img {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0 26px var(--rarity));
+}
+.reveal-core-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--rarity);
+  mix-blend-mode: color;
+  -webkit-mask: url(../img/stones/core.png) center / contain no-repeat;
+  mask: url(../img/stones/core.png) center / contain no-repeat;
+}
+
+.reveal-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--rarity) 42%, transparent 72%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.reveal-prize {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+}
+.reveal-prize img {
+  max-height: 74%;
+  max-width: 88%;
+  filter: drop-shadow(0 8px 26px rgba(0, 0, 0, .6));
+}
+.reveal-prize img[hidden],
+.reveal-emoji[hidden] { display: none; }
+
+/* Поні без арта — великий значок класу замість малюнка. */
+.reveal-emoji { font-size: 72px; line-height: 1; }
+
+.reveal-prize figcaption {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--rarity);
+  text-shadow: 0 0 18px var(--rarity);
+}
+
+.reveal-hint {
+  margin: 0;
+  min-height: 1.4em;
+  font-size: 13px;
+  color: #a996c9;
+}

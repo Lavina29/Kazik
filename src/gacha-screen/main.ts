@@ -17,6 +17,7 @@ import { buildCollection, historyStats, recordPull } from '../history/collection
 import type { HistoryStore, PullRecord } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
+import { createReveal } from './reveal.js'
 import { createBanerView } from './view.js'
 
 const account = createAccount()
@@ -30,6 +31,7 @@ async function startBaner(userId: string): Promise<void> {
   const baner = new Pull()
   const store = createWebStore()
   const view = createBanerView()
+  const reveal = createReveal()
 
   const refreshCollection = (): void => {
     const records = store.load()
@@ -72,9 +74,17 @@ async function startBaner(userId: string): Promise<void> {
     refreshCollection()
     refreshWallet()
     pushToCloud(account, userId, record)
+
+    // Записали — і лише тепер показуємо заставку: закрита на пів дорозі
+    // вкладка вже не з'їсть крутку.
+    void reveal.play(outcome)
   })
 
   bindClearHistory(store, account, userId, refreshCollection)
+
+  // Подивитися заставку, не витрачаючи Іскор: gacha.html?preview=Fallenstar
+  const previewName = new URLSearchParams(location.search).get('preview')
+  if (previewName) void reveal.preview(previewName)
 }
 
 /** Звести локальну історію з хмарною одразу після входу. */

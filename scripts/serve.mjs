@@ -14,6 +14,7 @@ const MIME = {
   '.js': 'text/javascript; charset=utf-8',
   '.map': 'application/json; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.png': 'image/png',
   '.ts': 'text/plain; charset=utf-8',
 }
 
@@ -37,5 +38,5 @@ createServer(async (request, response) => {
   }
 }).listen(PORT, () => {
   console.log(`Понівільський клікер: http://localhost:${PORT}/`)
-  console.log(`Банер:               http://localhost:${PORT}/baner.html`)
+  console.log(`Банер:               http://localhost:${PORT}/gacha.html`)
 })
