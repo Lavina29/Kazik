@@ -1,6 +1,7 @@
-/* Точка входу сторінки локацій. Тут живе вся взаємодія: яка фігура «в руці»,
-   як вона повернута, де наведено курсор. Правила (влазить чи ні, баффи) —
-   у board.ts і buffs.ts, показ — у ui/view.ts, розстановка — у стані гри.
+/* Точка входу сторінки однієї локації (location.html?id=…). Тут живе вся
+   взаємодія: яка фігура «в руці», як вона повернута, де наведено курсор.
+   Правила (влазить чи ні, баффи) — у board.ts і buffs.ts, показ — у ui/view.ts,
+   розстановка — у стані гри. Сама карта зі списком країв — на locations.html.
 
    Гаманець і розстановка спільні з клікером (clicker/save.ts): поставлена
    поні одразу лягає в localStorage й іде в хмару. Хто в колекції — береться
@@ -20,6 +21,8 @@ import { figureOf } from './data/figures.js'
 import { findLocation, locations } from './data/locations.js'
 import { loadActiveLocation, saveActiveLocation } from './store.js'
 import type { Cell, Placement, Rotation } from './types.js'
+import { createDrawers } from './ui/drawers.js'
+import { createHelp } from './ui/help.js'
 import { createLocationsView, type PreviewModel, type TrayItem, type TrayState } from './ui/view.js'
 
 const account = createAccount()
@@ -37,6 +40,12 @@ interface Held {
 
 const HINT = 'Оберіть поні зі списку, наведіть на поле й клацніть. R — повернути, F — віддзеркалити, Esc — прибрати з руки.'
 
+/** Яку локацію відкривати: ту, що в адресі, інакше останню відкриту. */
+function startingLocation(): string {
+  const asked = new URLSearchParams(window.location.search).get('id')
+  return asked && findLocation(asked) ? asked : loadActiveLocation()
+}
+
 async function startLocations(userId: string): Promise<void> {
   const store = createWebStore()
   await adoptCloudSave(game, account, userId)
@@ -48,15 +57,24 @@ async function startLocations(userId: string): Promise<void> {
     }
   }
 
-  let locationId = loadActiveLocation()
+  let locationId = startingLocation()
   let held: Held | null = null
   let hover: Cell | null = null
   let status = HINT
+
+  createHelp()
+  const drawers = createDrawers([
+    { tab: 'switchTab', panel: 'switchDrawer' },
+    { tab: 'buffTab', panel: 'buffDrawer' },
+  ])
 
   const view = createLocationsView({
     onLocation: id => {
       locationId = id
       saveActiveLocation(id)
+      // Адреса йде за вибором: перезавантаження лишить гравця тут же.
+      window.history.replaceState(null, '', 'location.html?id=' + encodeURIComponent(id))
+      drawers.closeAll()
       hover = null
       status = held ? 'Фігура лишилась у руці — поставте її тут.' : HINT
       refresh()
@@ -189,10 +207,13 @@ async function startLocations(userId: string): Promise<void> {
 
   document.addEventListener('keydown', event => {
     if (event.target instanceof HTMLInputElement) return
+    // Поки відкрита довідка, клавіші поля не працюють: Esc закриває саме її.
+    if (document.querySelector('dialog[open]')) return
     const key = event.key.toLowerCase()
     if (key === 'r' || key === 'к') rotate() // «к» — та сама клавіша в українській розкладці
     else if (key === 'f' || key === 'а') flip()
-    else if (key === 'escape') drop()
+    // Esc спершу прибирає відкриту шухляду, і лише потім фігуру з руки.
+    else if (key === 'escape') drawers.anyOpen() ? drawers.closeAll() : drop()
   })
 
   refresh()

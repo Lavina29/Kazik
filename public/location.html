@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<!-- Поле однієї локації. Сюди приходять із карти (locations.html) за ?id=.
+     Лише розмітка. Стилі — у styles/locations.css, логіка — у src/locations/. -->
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Локація</title>
+<link rel="stylesheet" href="styles/cursor.css">
+<link rel="stylesheet" href="styles/fonts.css">
+<link rel="stylesheet" href="styles/account.css">
+<link rel="stylesheet" href="styles/help.css">
+<link rel="stylesheet" href="styles/locations.css">
+<script src="appwrite-config.js"></script>
+<script src="vendor/appwrite.js"></script>
+<script type="module" src="js/locations/main.js"></script>
+</head>
+<body>
+<!-- Екран входу. Поки не увійшли, поля не видно. -->
+<div class="auth-gate" id="authGate">
+  <div class="auth-card">
+    <h1 class="auth-title">Локації</h1>
+    <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
+
+    <form class="auth-form" id="accountForm" novalidate hidden>
+      <h2 id="accountFormTitle">Вхід</h2>
+      <label for="accountEmail">Email</label>
+      <input id="accountEmail" type="email" required autocomplete="email">
+      <label id="accountNameRow" for="accountName">Ім'я</label>
+      <input id="accountName" type="text" autocomplete="nickname">
+      <label for="accountPassword">Пароль</label>
+      <input id="accountPassword" type="password" required minlength="8" autocomplete="current-password">
+      <p id="accountError" class="account-error" hidden></p>
+      <button type="submit" id="accountSubmit">Увійти</button>
+      <button type="button" id="accountSwitch" class="account-switch">Немає акаунта? Зареєструватися</button>
+    </form>
+  </div>
+</div>
+
+<div class="locations-page" id="app" hidden>
+  <!-- Малюнок локації на весь екран; src підставляє view.ts. -->
+  <div class="loc-backdrop" id="locBackdrop">
+    <img class="loc-shot" id="locShot" alt="">
+  </div>
+
+  <header class="parchment loc-bar" id="accountBar">
+    <a class="nav-link" href="locations.html">← Карта</a>
+    <h1 id="locTitle"></h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як працюють локації" title="Як працюють локації">?</button>
+    <span id="accountStatus" class="account-status"></span>
+    <button id="accountAction" type="button">Вийти</button>
+  </header>
+
+  <main class="loc-main">
+    <!-- Поле з клітинками. -->
+    <section class="loc-field">
+      <p class="loc-blurb" id="locBlurb"></p>
+
+      <div class="loc-board-wrap">
+        <div class="loc-board" id="board" aria-label="Поле локації"></div>
+      </div>
+
+      <div class="loc-toolbar">
+        <button type="button" id="rotateBtn" disabled>Повернути (R)</button>
+        <button type="button" id="flipBtn" disabled>Віддзеркалити (F)</button>
+        <button type="button" id="dropBtn" disabled>Прибрати з руки (Esc)</button>
+        <span class="charge-badge" id="chargeBadge" title="Заряд: накриті клітинки ⚡">+0 ⚡</span>
+      </div>
+      <p class="loc-status" id="statusLine" aria-live="polite"></p>
+    </section>
+
+    <!-- Поні зі своїми блоками. -->
+    <section class="parchment loc-tray">
+      <h2>Поні</h2>
+      <ul class="tray-list" id="trayList"></ul>
+    </section>
+  </main>
+
+  <!-- Спільне затемнення під відкритою шухлядою. -->
+  <button class="drawer-veil" id="drawerVeil" type="button" aria-label="Закрити бокове меню" hidden></button>
+
+  <!-- Ліворуч: швидке переключення локацій. -->
+  <button class="drawer-tab drawer-tab--left" id="switchTab" type="button" aria-expanded="false" aria-controls="switchDrawer">Локації</button>
+  <aside class="parchment drawer drawer--left" id="switchDrawer" data-open="false" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Куди далі</h2>
+      <button type="button" class="drawer-close" data-close="switch" aria-label="Закрити">✕</button>
+    </div>
+    <nav class="loc-list" id="locationList" aria-label="Локації"></nav>
+  </aside>
+
+  <!-- Праворуч: баффи. -->
+  <button class="drawer-tab drawer-tab--right" id="buffTab" type="button" aria-expanded="false" aria-controls="buffDrawer">Баффи</button>
+  <aside class="parchment drawer drawer--right" id="buffDrawer" data-open="false" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Баффи</h2>
+      <button type="button" class="drawer-close" data-close="buff" aria-label="Закрити">✕</button>
+    </div>
+
+    <h4>Особливі поні цієї локації</h4>
+    <ul class="perk-list" id="perkList"></ul>
+
+    <h4>Ця локація дає</h4>
+    <p class="loc-sum" id="buffSummary"></p>
+    <h4>Усі поля разом</h4>
+    <p class="loc-sum" id="buffTotal"></p>
+  </aside>
+
+  <!-- Вікно довідки наповнює ui/help.ts. -->
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
+</div>
+
+</body>
+</html>

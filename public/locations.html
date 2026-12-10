@@ -1,22 +1,25 @@
 <!DOCTYPE html>
-<!-- Лише розмітка. Стилі — у styles/locations.css, логіка — у src/locations/ (зібране до js/). -->
+<!-- Карта Еквестрії: перший екран локацій. Поля з блоками — на location.html.
+     Лише розмітка. Стилі — у styles/map.css, логіка — у src/locations/ (зібране до js/). -->
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Локації</title>
+<title>Карта Еквестрії</title>
 <link rel="stylesheet" href="styles/cursor.css">
+<link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/account.css">
-<link rel="stylesheet" href="styles/locations.css">
+<link rel="stylesheet" href="styles/help.css">
+<link rel="stylesheet" href="styles/map.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
-<script type="module" src="js/locations/main.js"></script>
+<script type="module" src="js/locations/mapMain.js"></script>
 </head>
 <body>
-<!-- Екран входу. Поки не увійшли, сторінки не видно. -->
+<!-- Екран входу. Поки не увійшли, карти не видно. -->
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
-    <h1 class="auth-title">🗺️ Локації</h1>
+    <h1 class="auth-title">Локації</h1>
     <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
 
     <form class="auth-form" id="accountForm" novalidate hidden>
@@ -34,56 +37,32 @@
   </div>
 </div>
 
-<div class="locations-page" id="app" hidden>
+<div class="map-page" id="app" hidden>
   <div class="account-bar account-bar--dark" id="accountBar">
     <a class="nav-link" href="index.html">← До клікера</a>
-    <a class="nav-link" href="gacha.html">🎲 Банер</a>
-    <a class="nav-link" href="skills.html">🌳 Навички</a>
-    <a class="nav-link" href="events.html">🎪 Івенти</a>
+    <a class="nav-link" href="gacha.html">Банер</a>
+    <a class="nav-link" href="skills.html">Навички</a>
+    <a class="nav-link" href="events.html">Івенти</a>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
   </div>
 
-  <h1>🗺️ Локації</h1>
-  <p class="loc-lead">Розставляйте вибитих поні на полях. Кожна дає бафф, а на «своїй» локації — ще й особливий.
-    Поні, чия ульта зараз обрана в клікері, на поле не ставиться.</p>
-
-  <div class="loc-layout">
-    <!-- Ліворуч: список локацій. -->
-    <nav class="loc-list" id="locationList" aria-label="Локації"></nav>
-
-    <!-- Посередині: фігури поні. -->
-    <section class="loc-panel loc-tray">
-      <h2>Поні</h2>
-      <ul class="tray-list" id="trayList"></ul>
-    </section>
-
-    <!-- Праворуч: поле вибраної локації. -->
-    <section class="loc-panel loc-field">
-      <h2 id="locTitle"></h2>
-      <p class="loc-note" id="locBlurb"></p>
-
-      <div class="loc-board-wrap">
-        <div class="loc-board" id="board" aria-label="Поле локації"></div>
-      </div>
-
-      <div class="loc-toolbar">
-        <button type="button" id="rotateBtn" disabled>⟳ Повернути (R)</button>
-        <button type="button" id="flipBtn" disabled>⇋ Віддзеркалити (F)</button>
-        <button type="button" id="dropBtn" disabled>✕ Прибрати з руки (Esc)</button>
-        <span class="charge-badge" id="chargeBadge" title="Заряд: накриті клітинки ⚡">+0 ⚡</span>
-      </div>
-      <p class="loc-status" id="statusLine" aria-live="polite"></p>
-
-      <h4>Особливі поні цієї локації</h4>
-      <ul class="perk-list" id="perkList"></ul>
-
-      <h4>Ця локація дає</h4>
-      <p class="loc-sum" id="buffSummary"></p>
-      <h4>Усі поля разом</h4>
-      <p class="loc-sum" id="buffTotal"></p>
-    </section>
+  <div class="map-head">
+    <h1>Карта Еквестрії</h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як працюють локації" title="Як працюють локації">?</button>
   </div>
+  <p class="map-lead">Оберіть край, куди вирушають поні. На кожній печатці видно, скільки їх уже стоїть на тамтешньому полі.</p>
+
+  <div class="map-frame">
+    <div class="map-canvas">
+      <img class="map-image" src="img/locations/equestria-map.png" alt="Мальована карта Еквестрії">
+      <!-- Печатки локацій розставляє mapMain.ts за координатами з даних. -->
+      <div class="map-pins" id="mapPins"></div>
+    </div>
+  </div>
+
+  <!-- Вікно довідки наповнює ui/help.ts. -->
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
 </div>
 
 </body>

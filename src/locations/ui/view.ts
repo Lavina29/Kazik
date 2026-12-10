@@ -1,9 +1,12 @@
-/* Малювання сторінки локацій. Нічого не вирішує: отримує готову модель
+/* Малювання сторінки локації. Нічого не вирішує: отримує готову модель
    (що зараз вибрано, що стоїть на полі) і викликає обробники, які передав main.ts.
 
    Список, поле й інфопанель перемальовуються повністю за кожну зміну —
    вони маленькі. Лише підсвітка під курсором оновлюється окремо (paintPreview),
-   щоб не перебудовувати поле на кожен рух миші. */
+   щоб не перебудовувати поле на кожен рух миші.
+
+   Фон і кольори теж звідси: малюнок локації лягає під сторінку, а її
+   --accent іде на body, звідки його беруть пергаментні області. */
 
 import { ponyNameOf, type Pony } from '../../ponies/pony.js'
 import { describeBonuses } from '../../skills-screen/text.js'
@@ -93,6 +96,7 @@ export function createLocationsView(handlers: ViewHandlers): LocationsView {
   })
 
   function render(model: ViewModel): void {
+    paintScene(model.location)
     renderList(list, model, handlers.onLocation)
     renderTray(tray, model.tray, handlers.onTray)
     renderBoard(board, model)
@@ -118,7 +122,20 @@ export function createLocationsView(handlers: ViewHandlers): LocationsView {
   return { render, paintPreview }
 }
 
-// ---------- Список локацій (ліва частина екрана) ----------
+// ---------- Фон і кольори локації ----------
+
+/** Малюнок локації — під сторінку, її колір — усім пергаментам. */
+function paintScene(location: LocationDef): void {
+  const shot = el<HTMLImageElement>('locShot')
+  if (!shot.src.endsWith(location.image)) {
+    shot.onerror = () => console.warn('Не завантажився малюнок локації:', location.image)
+    shot.src = location.image
+  }
+  document.body.style.setProperty('--accent', location.accent)
+  document.title = location.name + ' — Локації'
+}
+
+// ---------- Список локацій (ліва шухляда) ----------
 
 function renderList(root: HTMLElement, model: ViewModel, onPick: (id: string) => void): void {
   root.replaceChildren(...locations.map(location => {
@@ -131,7 +148,7 @@ function renderList(root: HTMLElement, model: ViewModel, onPick: (id: string) =>
 
     const title = document.createElement('span')
     title.className = 'loc-item-name'
-    title.textContent = location.icon + ' ' + location.name
+    title.textContent = location.name
 
     const count = document.createElement('span')
     count.className = 'loc-item-count'
@@ -159,7 +176,7 @@ function renderTray(root: HTMLUListElement, items: TrayItem[], onPick: (pony: st
     text.className = 'tray-text'
     const name = document.createElement('span')
     name.className = 'tray-name'
-    name.textContent = item.pony.icon + ' ' + item.pony.name + ' ' + '★'.repeat(item.pony.rarity)
+    name.textContent = item.pony.name + ' ' + '★'.repeat(item.pony.rarity)
     const state = document.createElement('span')
     state.className = 'tray-state'
     state.textContent = item.placedAt && (item.state === 'elsewhere' || item.state === 'here')
@@ -200,12 +217,14 @@ function renderBoard(root: HTMLElement, model: ViewModel): void {
   const grid = gridOf(location)
   const placements = board[location.id] ?? []
 
-  // Кому належить кожна клітинка + де «верхня ліва» клітинка фігури (там пишемо літеру).
-  const owner = new Map<string, { name: string; color: string; first: boolean }>()
+  // Кому належить кожна клітинка — щоб зафарбувати її кольором поні.
+  const owner = new Map<string, { name: string; color: string }>()
   for (const placement of placements) {
     const item = model.tray.find(item => item.pony.id === placement.pony)
     const name = item?.pony.name ?? ponyNameOf(placement.pony)
-    placementCells(placement).forEach((cell, index) => owner.set(cell.x + ',' + cell.y, { name, color: item?.figure.color ?? '#fff', first: index === 0 }))
+    for (const cell of placementCells(placement)) {
+      owner.set(cell.x + ',' + cell.y, { name, color: item?.figure.color ?? '#fff' })
+    }
   }
 
   root.style.setProperty('--cols', String(grid.width))
@@ -222,11 +241,12 @@ function renderBoard(root: HTMLElement, model: ViewModel): void {
 
       const taken = owner.get(x + ',' + y)
       if (taken) {
+        // Літери на блоках не потрібні: хто де стоїть, видно з кольору.
+        // Підказка на наведення лишається, а ⚡ — це правило поля.
         node.classList.add('is-filled')
         node.style.setProperty('--fig', taken.color)
         node.title = taken.name
-        if (taken.first) node.textContent = taken.name.slice(0, 1)
-        else if (kind === 'charge') node.textContent = '⚡'
+        if (kind === 'charge') node.textContent = '⚡'
       } else if (kind === 'charge') {
         node.textContent = '⚡'
       }
@@ -237,7 +257,7 @@ function renderBoard(root: HTMLElement, model: ViewModel): void {
 
   const charge = chargeOf(location, placements)
   el('chargeBadge').textContent = '+' + charge + ' ⚡'
-  el('locTitle').textContent = location.icon + ' ' + location.name
+  el('locTitle').textContent = location.name
   el('locBlurb').textContent = location.blurb + ' Вільних клітинок: ' + usableCells(grid) + '.'
 }
 
@@ -256,7 +276,7 @@ function renderInfo(perkRoot: HTMLUListElement, model: ViewModel): void {
 
     const head = document.createElement('div')
     head.className = 'perk-head'
-    head.textContent = (state ? state.pony.icon + ' ' : '') + (state?.pony.name ?? ponyNameOf(perk.pony))
+    head.textContent = state?.pony.name ?? ponyNameOf(perk.pony)
     const flag = document.createElement('span')
     flag.className = 'perk-flag'
     flag.textContent = active ? 'діє' : state?.state === 'missing' ? 'не вибита' : 'не на цьому полі'
