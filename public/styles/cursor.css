@@ -1,9 +1,8 @@
 /* Кастомний курсор-зірочка. Вістря зірки стоїть у точці (0, 0) картинки,
-   тому гарячу точку задано як "0 0". Файли — public/img/ui/. */
+   тому гарячу точку задано як "0 0". Файл — public/img/ui/cursor.png. */
 
 :root {
   --cursor: url("../img/ui/cursor.png") 0 0, auto;
-  --cursor-pointer: url("../img/ui/cursor-pointer.png") 0 0, pointer;
 }
 
 html, body { cursor: var(--cursor); }
