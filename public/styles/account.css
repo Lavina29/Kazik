@@ -21,7 +21,7 @@
   color: inherit;
   font: inherit;
   font-size: .82rem;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor);
 }
 .account-bar button:hover { border-color: #b266ff; }
 .account-bar button[hidden] { display: none; }
@@ -90,7 +90,7 @@
   padding: 8px 16px;
   font: inherit;
   font-weight: bold;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor);
 }
 #accountCancel { background: #eadcff; color: #4a2a5e; }
 #accountSubmit { background: linear-gradient(90deg, #b266ff, #ff6ec7); color: #fff; }
@@ -104,7 +104,7 @@
   font: inherit;
   font-size: .8rem;
   text-decoration: underline;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor);
 }
 
 .account-dialog-backdrop--dark .account-dialog {
@@ -175,7 +175,7 @@
   color: #fff;
   font: inherit;
   font-weight: bold;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor);
 }
 .auth-form #accountSubmit:disabled { background: #cfc3dd; cursor: not-allowed; }
 
@@ -190,7 +190,7 @@
   font: inherit;
   font-size: .82rem;
   text-decoration: none;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor);
 }
 .nav-link:hover, .button-link:hover { border-color: #b266ff; }
 
