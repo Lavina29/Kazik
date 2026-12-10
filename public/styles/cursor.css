@@ -1,0 +1,12 @@
+/* Кастомний курсор-зірочка. Вістря зірки стоїть у точці (0, 0) картинки,
+   тому гарячу точку задано як "0 0". Файли — public/img/ui/. */
+
+:root {
+  --cursor: url("../img/ui/cursor.png") 0 0, auto;
+  --cursor-pointer: url("../img/ui/cursor-pointer.png") 0 0, pointer;
+}
+
+html, body { cursor: var(--cursor); }
+
+/* Поля вводу лишаються з текстовою кареткою — у них інакше важко цілитись. */
+input, textarea, select { cursor: auto; }

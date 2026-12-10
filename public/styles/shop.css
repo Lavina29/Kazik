@@ -28,7 +28,7 @@
   padding: 8px;
   font-weight: bold;
   color: #fff;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   background: linear-gradient(90deg, var(--accent), var(--accent2));
 }
 .upgrade button:disabled { background: #cfc3dd; cursor: not-allowed; }
@@ -46,5 +46,5 @@
   border-radius: 8px;
   border: 1px solid #c9b3e6;
   background: #fff;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }

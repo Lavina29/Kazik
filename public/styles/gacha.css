@@ -61,7 +61,7 @@ button {
   border: 1px solid #4a3a6e;
   border-radius: 6px;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 button:hover { background: #4a3a6e; }
 
