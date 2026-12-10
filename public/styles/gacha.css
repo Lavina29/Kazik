@@ -61,7 +61,7 @@ button {
   border: 1px solid #4a3a6e;
   border-radius: 6px;
   font: inherit;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 button:hover { background: #4a3a6e; }
 
@@ -110,7 +110,7 @@ button.ghost { background: transparent; }
   align-items: center;
   justify-content: center;
   background: radial-gradient(circle at 50% 46%, #2a1f47 0%, #120d20 72%);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   user-select: none;
   --rarity: #a996c9;
 }
