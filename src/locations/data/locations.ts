@@ -19,7 +19,7 @@ export const locations: readonly LocationDef[] = [
     blurb: 'Тихе містечко, з якого все почалося.',
     accent: '#ff6ec7',
     image: 'img/locations/ponyville.jpg',
-    point: { x: 36.3, y: 52.9 },
+    point: { x: 35.5, y: 50.8 },
     layout: [
       '##X###',
       '#*####',
@@ -83,7 +83,7 @@ export const locations: readonly LocationDef[] = [
     blurb: 'Яблучна ферма: врожай, комора, лавка під яблунею.',
     accent: '#ff9a3c',
     image: 'img/locations/sweet-apple-acres.png',
-    point: { x: 31.3, y: 56.6 },
+    point: { x: 24.5, y: 57.8 },
     layout: [
       '#*###',
       '##X##',
@@ -103,7 +103,7 @@ export const locations: readonly LocationDef[] = [
     blurb: 'Хащі, де магія росте сама — і не завжди слухняна.',
     accent: '#3fb8a0',
     image: 'img/locations/everfree-forest.png',
-    point: { x: 36.2, y: 59.8 },
+    point: { x: 39.5, y: 63.2 },
     layout: [
       'X#*#X#',
       '######',

@@ -7,8 +7,8 @@ html, body { margin: 0; min-height: 100%; }
 
 body {
   padding: 16px;
-  background: #1d2a3a radial-gradient(circle at 50% 0%, #2f4259, #16202c 70%) fixed;
-  color: var(--parch-light);
+  background: linear-gradient(165deg, #fbf4e4, #ecdcbd 60%, #e2cfa9) fixed;
+  color: var(--ink);
   font: 15px/1.55 var(--font-body);
 }
 
@@ -24,8 +24,8 @@ body {
   margin: 0;
   text-align: center;
   font-size: 2.2rem;
-  color: var(--parch-light);
-  text-shadow: 0 2px 0 rgba(0, 0, 0, .35);
+  color: var(--ink);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
 }
 
 .map-lead {
@@ -33,7 +33,7 @@ body {
   max-width: 640px;
   text-align: center;
   font-size: .85rem;
-  color: #c9bb9a;
+  color: var(--ink-soft);
 }
 
 /* --- Рамка з картою --- */
@@ -46,7 +46,7 @@ body {
   background: linear-gradient(145deg, var(--parch-light), var(--parch-dark));
   border: 1px solid var(--parch-edge);
   border-radius: 18px 14px 20px 16px / 16px 20px 14px 18px;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .45), inset 0 0 26px rgba(150, 110, 50, .28);
+  box-shadow: 0 12px 32px rgba(90, 66, 30, .28), inset 0 0 26px rgba(150, 110, 50, .22);
 }
 
 /* Обгортка рівно за розміром картинки — інакше кнопки «попливуть». */
@@ -60,6 +60,8 @@ body {
 }
 
 /* --- Кнопки локацій --- */
+/* Сам підпис і є кнопка: табличка з назвою, під нею — скільки поні на полі.
+   Колір локації лишився смужкою знизу, щоб таблички не були однакові. */
 
 .map-pin {
   position: absolute;
@@ -68,56 +70,36 @@ body {
   transform: translate(-50%, -50%);
   display: grid;
   justify-items: center;
-  gap: 4px;
-  padding: 0;
-  background: none;
-  border: 0;
-  color: inherit;
+  gap: 1px;
+  padding: 4px 11px 3px;
+  white-space: nowrap;
+  color: var(--ink);
   font: inherit;
-  line-height: 1.2;
+  line-height: 1.18;
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-bottom: 3px solid var(--accent);
+  border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px;
+  box-shadow: 0 3px 10px rgba(40, 28, 10, .4);
   cursor: var(--cursor);
-}
-
-/* Печатка: кружечок кольору локації зі значком усередині. */
-.map-seal {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  font-size: 19px;
-  background: radial-gradient(circle at 34% 30%, #fff8e6, var(--accent) 72%);
-  border: 2px solid rgba(255, 255, 255, .85);
-  border-radius: 50%;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, .45), 0 0 0 4px color-mix(in srgb, var(--accent) 45%, transparent);
   transition: transform .14s ease, box-shadow .14s ease;
 }
 
-.map-label {
-  padding: 2px 9px;
-  font-size: .76rem;
-  font-weight: 600;
-  white-space: nowrap;
-  color: var(--ink);
-  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
-  border: 1px solid var(--parch-edge);
-  border-radius: 8px 6px 9px 7px / 7px 9px 6px 8px;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, .4);
+.map-label { font-size: .8rem; font-weight: 600; }
+.map-count { font-size: .68rem; font-weight: 400; color: var(--ink-soft); }
+
+.map-pin:hover,
+.map-pin:focus-visible {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: linear-gradient(180deg, #fff9e8, var(--parch));
+  box-shadow: 0 6px 18px rgba(40, 28, 10, .5);
+  outline: none;
 }
 
-.map-count { display: block; font-size: .68rem; font-weight: 400; color: var(--ink-soft); }
-
-.map-pin:hover .map-seal,
-.map-pin:focus-visible .map-seal {
-  transform: scale(1.18);
-  box-shadow: 0 5px 16px rgba(0, 0, 0, .5), 0 0 0 7px color-mix(in srgb, var(--accent) 55%, transparent);
-}
-.map-pin:hover .map-label { background: linear-gradient(180deg, #fff8e4, var(--parch)); }
-.map-pin:focus-visible { outline: none; }
-
-/* На вузьких екранах карта дрібнішає — печатки й підписи теж. */
+/* На вузьких екранах карта дрібнішає — таблички теж. */
 @media (max-width: 700px) {
   .map-page h1 { font-size: 1.6rem; }
-  .map-seal { width: 26px; height: 26px; font-size: 13px; border-width: 1px; }
-  .map-label { padding: 1px 6px; font-size: .62rem; }
+  .map-pin { padding: 2px 6px; border-bottom-width: 2px; }
+  .map-label { font-size: .62rem; }
   .map-count { display: none; }
 }

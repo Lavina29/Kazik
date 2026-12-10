@@ -2,7 +2,8 @@
 
    Шари знизу вгору:
      .loc-backdrop — малюнок локації на весь екран, притінений на --veil,
-     .loc-bar / .loc-main — пергаментні області з полем і поні,
+     .loc-board-wrap — напівпрозоре скло з клітинками (--glass),
+     .loc-bar / .loc-tray — пергаментні області зі стрічкою й поні,
      .drawer — бокові шухляди: ліворуч швидке переключення локацій,
        праворуч баффи. Обидві закриті, поки їх не покличуть.
 
@@ -14,6 +15,8 @@ html, body { margin: 0; min-height: 100%; }
 :root {
   /* Наскільки притінено малюнок локації: 0 — зовсім ні, 1 — чорний екран. */
   --veil: .25;
+  /* Те саме для скла під клітинками. */
+  --glass: .45;
 }
 
 body {
@@ -139,15 +142,24 @@ body {
   margin: 0 auto;
 }
 
-.loc-blurb { margin: 0 0 10px; font-size: .85rem; color: var(--ink-soft); }
+/* Текст поля лежить просто на малюнку, тому світлий і з тінню. */
+.loc-blurb {
+  margin: 0 0 10px;
+  font-size: .85rem;
+  color: var(--parch-light);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+}
 
+/* Зона з клітинками — напівпрозоре темне скло: малюнок локації видно
+   крізь неї, але поле читається. Силу затемнення міняє --glass. */
 .loc-board-wrap {
   display: flex;
   justify-content: center;
-  padding: 12px;
-  background: rgba(70, 51, 28, .14);
-  border: 1px solid rgba(181, 147, 86, .55);
-  border-radius: 12px;
+  padding: 14px;
+  background: rgba(10, 14, 20, var(--glass));
+  border: 1px solid rgba(243, 227, 189, .4);
+  border-radius: 16px 12px 18px 14px / 14px 18px 12px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4), inset 0 0 30px rgba(0, 0, 0, .25);
 }
 
 .loc-board {
@@ -164,25 +176,26 @@ body {
   align-items: center;
   justify-content: center;
   font-weight: 600;
-  color: var(--ink);
-  background: linear-gradient(160deg, rgba(255, 252, 240, .85), rgba(224, 199, 147, .85));
-  border: 1px solid var(--parch-edge);
+  color: var(--parch-light);
+  background: rgba(251, 241, 216, .16);
+  border: 1px solid rgba(243, 227, 189, .5);
   border-radius: 7px 5px 8px 6px / 6px 8px 5px 7px;
   transition: background .08s, box-shadow .08s;
 }
 .loc-cell.is-blocked {
-  background: repeating-linear-gradient(45deg, #c7ab76, #c7ab76 6px, #b99a61 6px, #b99a61 12px);
-  border-color: #9d7f48;
+  background: repeating-linear-gradient(45deg, rgba(0, 0, 0, .42), rgba(0, 0, 0, .42) 6px, rgba(0, 0, 0, .16) 6px, rgba(0, 0, 0, .16) 12px);
+  border-color: rgba(243, 227, 189, .22);
 }
-.loc-cell.is-charge { color: #8a6a12; font-size: 1.2rem; border-color: #c79a2c; }
+.loc-cell.is-charge { color: #ffd977; font-size: 1.2rem; border-color: rgba(255, 206, 92, .7); }
 
 .loc-board[data-held="true"] .loc-cell:not(.is-blocked) { cursor: var(--cursor); }
 
+/* Поставлена фігура — суцільний колір поні: саме по ньому її й упізнають. */
 .loc-cell.is-filled {
   background: var(--fig);
   border-color: color-mix(in srgb, var(--fig) 70%, #46331c);
   color: #2a1d0c;
-  box-shadow: 0 0 10px -2px var(--fig), inset 0 0 0 2px rgba(255, 255, 255, .35);
+  box-shadow: 0 0 12px -2px var(--fig), inset 0 0 0 2px rgba(255, 255, 255, .35);
 }
 
 .loc-cell.is-ghost { background: var(--ghost); opacity: .65; border-color: var(--ghost); }
@@ -205,7 +218,13 @@ body {
 .loc-toolbar button:disabled { opacity: .45; cursor: not-allowed; }
 .loc-toolbar .charge-badge { margin-left: auto; }
 
-.loc-status { min-height: 1.4em; margin: 8px 0 0; font-size: .82rem; color: var(--ink-soft); }
+.loc-status {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  font-size: .82rem;
+  color: var(--parch-light);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .85);
+}
 
 /* --- Поні з блоками --- */
 

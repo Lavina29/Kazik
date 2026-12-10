@@ -1,4 +1,4 @@
-/* Печатки локацій на карті Еквестрії. Нічого не вирішує: отримує список
+/* Кнопки локацій на карті Еквестрії. Нічого не вирішує: отримує список
    локацій і розстановку, малює кнопки й повідомляє про клік.
 
    Координати беруться з даних (LocationDef.point) у відсотках, тому
@@ -25,11 +25,6 @@ export function renderMapPins(
     button.style.setProperty('--accent', item.accent)
     button.title = item.blurb
 
-    const seal = document.createElement('span')
-    seal.className = 'map-seal'
-    seal.setAttribute('aria-hidden', 'true')
-    seal.textContent = item.icon
-
     const label = document.createElement('span')
     label.className = 'map-label'
     label.textContent = item.name
@@ -37,9 +32,8 @@ export function renderMapPins(
     const count = document.createElement('span')
     count.className = 'map-count'
     count.textContent = placed > 0 ? placed + ' на полі' : 'порожньо'
-    label.appendChild(count)
 
-    button.append(seal, label)
+    button.append(label, count)
     button.addEventListener('click', () => onPick(item.id))
     return button
   }))

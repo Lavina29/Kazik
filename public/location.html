@@ -18,7 +18,7 @@
 <!-- Екран входу. Поки не увійшли, поля не видно. -->
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
-    <h1 class="auth-title">🗺️ Локації</h1>
+    <h1 class="auth-title">Локації</h1>
     <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
 
     <form class="auth-form" id="accountForm" novalidate hidden>
@@ -51,7 +51,7 @@
 
   <main class="loc-main">
     <!-- Поле з клітинками. -->
-    <section class="parchment loc-field">
+    <section class="loc-field">
       <p class="loc-blurb" id="locBlurb"></p>
 
       <div class="loc-board-wrap">
@@ -59,9 +59,9 @@
       </div>
 
       <div class="loc-toolbar">
-        <button type="button" id="rotateBtn" disabled>⟳ Повернути (R)</button>
-        <button type="button" id="flipBtn" disabled>⇋ Віддзеркалити (F)</button>
-        <button type="button" id="dropBtn" disabled>✕ Прибрати з руки (Esc)</button>
+        <button type="button" id="rotateBtn" disabled>Повернути (R)</button>
+        <button type="button" id="flipBtn" disabled>Віддзеркалити (F)</button>
+        <button type="button" id="dropBtn" disabled>Прибрати з руки (Esc)</button>
         <span class="charge-badge" id="chargeBadge" title="Заряд: накриті клітинки ⚡">+0 ⚡</span>
       </div>
       <p class="loc-status" id="statusLine" aria-live="polite"></p>
@@ -78,7 +78,7 @@
   <button class="drawer-veil" id="drawerVeil" type="button" aria-label="Закрити бокове меню" hidden></button>
 
   <!-- Ліворуч: швидке переключення локацій. -->
-  <button class="drawer-tab drawer-tab--left" id="switchTab" type="button" aria-expanded="false" aria-controls="switchDrawer">🗺️ Локації</button>
+  <button class="drawer-tab drawer-tab--left" id="switchTab" type="button" aria-expanded="false" aria-controls="switchDrawer">Локації</button>
   <aside class="parchment drawer drawer--left" id="switchDrawer" data-open="false" aria-hidden="true">
     <div class="drawer-head">
       <h2>Куди далі</h2>
@@ -88,7 +88,7 @@
   </aside>
 
   <!-- Праворуч: баффи. -->
-  <button class="drawer-tab drawer-tab--right" id="buffTab" type="button" aria-expanded="false" aria-controls="buffDrawer">✨ Баффи</button>
+  <button class="drawer-tab drawer-tab--right" id="buffTab" type="button" aria-expanded="false" aria-controls="buffDrawer">Баффи</button>
   <aside class="parchment drawer drawer--right" id="buffDrawer" data-open="false" aria-hidden="true">
     <div class="drawer-head">
       <h2>Баффи</h2>
