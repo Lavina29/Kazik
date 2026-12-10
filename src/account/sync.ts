@@ -8,7 +8,7 @@ import type { HistoryStore, PullRecord } from '../history/types.js'
 import type { RemoteApi } from './types.js'
 
 /** Два записи вважаємо одним і тим самим крутом. */
-export const recordKey = (record: PullRecord): string => `${record.at}|${record.name}`
+export const recordKey = (record: PullRecord): string => `${record.at}|${record.id}`
 
 export interface HistoryMerge {
   merged: PullRecord[]

@@ -16,7 +16,7 @@ export type Rotation = 0 | 1 | 2 | 3
 
 /** Фігура поні — набір клітинок у власних координатах (без прив'язки до поля). */
 export interface Figure {
-  /** ім'я поні з roster.ts */
+  /** id поні з roster.ts */
   pony: string
   /** колір фігури на полі */
   color: string
@@ -25,6 +25,7 @@ export interface Figure {
 
 /** Де й як поні стоїть на полі локації. */
 export interface Placement {
+  /** id поні */
   pony: string
   /** лівий верхній кут рамки, що охоплює повернуту фігуру */
   x: number
@@ -39,6 +40,7 @@ export type BoardState = Record<string, Placement[]>
 
 /** Особливий бафф: діє, лише коли саме ця поні стоїть саме на цій локації. */
 export interface LocationPerk {
+  /** id поні */
   pony: string
   bonuses: BonusGift
   /** чому ця поні тут особлива — показується під баффом */

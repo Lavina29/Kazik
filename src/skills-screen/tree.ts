@@ -12,7 +12,7 @@ import { describeNode } from './text.js'
 export interface SkillCards {
   /** картка кожного вузла древа за його id */
   nodes: Record<string, Card>
-  /** вузли персональної гілки кожної поні — щоб показувати лише обрану */
+  /** вузли персональної гілки кожної поні за її id — щоб показувати лише обрану */
   personalNodes: Record<string, SkillNode[]>
   /** усі вузли одним списком — render.ts обходить саме його */
   all: SkillNode[]
@@ -29,7 +29,7 @@ export function buildSkillTree(game: PonyClicker, afterBuy: () => void): SkillCa
   const personalList = el('personalBranchList')
   for (const pony of roster) {
     const branch = personalBranch(pony)
-    cards.personalNodes[pony.name] = branch.nodes
+    cards.personalNodes[pony.id] = branch.nodes
     addBranch(cards, branch, personalList, game, afterBuy)
   }
 

@@ -37,7 +37,7 @@ describe('древо навичок', () => {
     })
 
     it('персональна гілка — це ульта, а далі пасивки', () => {
-      const fallenstar = Pony.findByName('Fallenstar')!
+      const fallenstar = Pony.findById('fallenstar')!
       const branch = personalBranch(fallenstar)
 
       assert.strictEqual(branch.nodes[0].id, fallenstar.skills.ultimate.id)
@@ -61,27 +61,27 @@ describe('древо навичок', () => {
     })
 
     it('класова гілка мовчить за поні іншого класу', () => {
-      const game = richGame('Honey Drizzle') // земна
+      const game = richGame('honey') // земна
       game.buySkill('earth.roots')   // +5 бітсів щосекунди
 
       assert.strictEqual(game.baseBitsPerSecond, 5)
-      game.setCharacter('Ribbon Star')    // пегас
+      game.setCharacter('ribbon')    // пегас
       assert.strictEqual(game.baseBitsPerSecond, 0)
       assert.strictEqual(game.skillLevel('earth.roots'), 1) // куплене не зникло
     })
 
     it('персональні пасивки діють лише за свою поні', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.buySkill('fallenstar.ult')
       game.buySkill('fallenstar.aura') // +6% до всіх бітсів
 
       assert.strictEqual(game.harmonyBonus, 0.06)
-      game.setCharacter('Candy Cloud')
+      game.setCharacter('candy')
       assert.strictEqual(game.harmonyBonus, 0)
     })
 
     it('бонуси ульти не працюють, поки її не ввімкнено', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.buySkill('fallenstar.ult') // ульта дає +150%, але лише під час дії
       assert.strictEqual(game.harmonyBonus, 0)
       assert.strictEqual(game.bitsPerHoofRaw(), 1)
@@ -90,13 +90,13 @@ describe('древо навичок', () => {
 
   describe('купівля вузлів', () => {
     it('закритий вузол не купується, поки не відкритий попередній', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       assert.strictEqual(game.buySkill('fallenstar.aura'), false)
       assert.strictEqual(game.skillLevel('fallenstar.aura'), 0)
     })
 
     it('платимо тією валютою, що вказана у вузлі', () => {
-      const game = richGame('Ribbon Star')
+      const game = richGame('ribbon')
       const bitsBefore = game.bitsPurse
       const sparksBefore = game.sparksOfFriendship
 
@@ -110,7 +110,7 @@ describe('древо навичок', () => {
     })
 
     it('ульта й пасивки коштують «свій» матеріал поні', () => {
-      const game = richGame('Ribbon Star') // пегас 5★
+      const game = richGame('ribbon') // пегас 5★
       const own = materialFor('pegasus', 5)
       const other = materialFor('pegasus', 4)
       const ownBefore = game.materialBalance(own.id)
@@ -128,7 +128,7 @@ describe('древо навичок', () => {
     })
 
     it('без матеріалу ульту не відкрити, навіть із повним гаманцем', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.materials[materialFor('unicorn', 5).id] = 0
 
       assert.strictEqual(game.buySkill('fallenstar.ult'), false)
@@ -136,7 +136,7 @@ describe('древо навичок', () => {
     })
 
     it('більше за maxLevel не продається', () => {
-      const game = richGame('Honey Drizzle')
+      const game = richGame('honey')
       const node = game.findSkill('earth.roots')!
       for (let i = 0; i < node.maxLevel + 3; i++) game.buySkill(node.id)
 
@@ -145,7 +145,7 @@ describe('древо навичок', () => {
     })
 
     it('рівні складаються: 5 рівнів «Міцного коріння» — +25 щосекунди', () => {
-      const game = richGame('Honey Drizzle')
+      const game = richGame('honey')
       for (let i = 0; i < 5; i++) game.buySkill('earth.roots')
       assert.strictEqual(game.baseBitsPerSecond, 25)
     })
@@ -153,14 +153,14 @@ describe('древо навичок', () => {
 
   describe('ульта', () => {
     it('без купленого вузла кнопка не працює', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.ultEnergy = 100
       assert.strictEqual(game.canCastUlt(), false)
       assert.strictEqual(game.castUlt(), false)
     })
 
     it('енергія копиться за кліки', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.buySkill('fallenstar.ult')
       game.clickHoof()
       game.clickHoof()
@@ -169,7 +169,7 @@ describe('древо навичок', () => {
     })
 
     it('увімкнена ульта додає бонуси й сама гасне', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.buySkill('fallenstar.ult')
       game.ultEnergy = game.ultEnergyMax
 
@@ -185,7 +185,7 @@ describe('древо навичок', () => {
     })
 
     it('навички єдинорога подовжують і підсилюють ульту', () => {
-      const game = richGame('Candy Cloud')
+      const game = richGame('candy')
       game.buySkill('unicorn.spark')
       game.buySkill('unicorn.focus')
       game.buySkill('unicorn.telekinesis')
@@ -207,7 +207,7 @@ describe('древо навичок', () => {
       const always = new PonyClicker({ random: () => 0 }) // завжди крит
       always.bitsPurse = 10_000_000
       always.sparksOfFriendship = 1000
-      always.setCharacter('Ribbon Star')
+      always.setCharacter('ribbon')
       always.buySkill('pegasus.wingbeat') // +3 за клік
       always.buySkill('pegasus.speed')    // +6% за клік
       always.buySkill('pegasus.sonic')    // 10% шансу криту
@@ -218,7 +218,7 @@ describe('древо навичок', () => {
     })
 
     it('земна поні розтягує бусти', () => {
-      const game = richGame('Honey Drizzle')
+      const game = richGame('honey')
       game.buySkill('earth.roots')
       game.buySkill('earth.harvest')
       game.buySkill('earth.feast') // +20% до тривалості бустів
@@ -231,7 +231,7 @@ describe('древо навичок', () => {
       const game = new PonyClicker({ random: () => 0 }) // завжди щастить
       game.bitsPurse = 10_000_000
       game.sparksOfFriendship = 1000
-      game.setCharacter('Candy Cloud')
+      game.setCharacter('candy')
       game.buySkill('unicorn.spark')
       game.buySkill('unicorn.focus')
       game.buySkill('unicorn.starlight') // шанс на додаткову Іскру
@@ -338,7 +338,7 @@ describe('древо навичок', () => {
 
   describe('збереження', () => {
     it('рівні вузлів і ульта переживають перезавантаження', () => {
-      const game = richGame('Fallenstar')
+      const game = richGame('fallenstar')
       game.buySkill('fallenstar.ult')
       game.ultEnergy = 10
 
@@ -346,7 +346,7 @@ describe('древо навичок', () => {
       copy.loadState(game.serialize())
       assert.strictEqual(copy.skillLevel('fallenstar.ult'), 1)
       assert.strictEqual(copy.ultEnergy, 10)
-      assert.strictEqual(copy.characterName, 'Fallenstar')
+      assert.strictEqual(copy.characterId, 'fallenstar')
     })
 
     it('лічильники гаранта переживають перезавантаження', () => {

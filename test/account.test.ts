@@ -6,8 +6,8 @@ import { mergeHistories, pickSave, syncHistory } from '../src/account/sync.js'
 import type { AccountApi, AccountUser, AuthApi, RemoteApi } from '../src/account/types.js'
 import type { HistoryStore, PullRecord } from '../src/history/types.js'
 
-const record = (at: number, name: string, rarity: 5 | 4 = 4): PullRecord =>
-    ({ at, name, rarity, standart: false })
+const record = (at: number, id: string, rarity: 5 | 4 = 4): PullRecord =>
+    ({ at, id, rarity, standart: false })
 
 /** Сховище історії в пам'яті — щоб не чіпати ні файл, ні localStorage. */
 function memoryStore(initial: PullRecord[] = []): HistoryStore {
@@ -64,17 +64,17 @@ describe('account', () => {
 
     describe('mergeHistories', () => {
         it('об’єднує без дублікатів і за часом', () => {
-            const local = [record(3, 'Fallenstar'), record(1, 'Honey Drizzle')]
-            const remote = [record(1, 'Honey Drizzle'), record(2, 'Velvet Rose')]
+            const local = [record(3, 'fallenstar'), record(1, 'honey')]
+            const remote = [record(1, 'honey'), record(2, 'velvet')]
             const merge = mergeHistories(local, remote)
 
             assert.deepStrictEqual(merge.merged.map(r => r.at), [1, 2, 3])
-            assert.deepStrictEqual(merge.missingLocally.map(r => r.name), ['Velvet Rose'])
-            assert.deepStrictEqual(merge.missingRemotely.map(r => r.name), ['Fallenstar'])
+            assert.deepStrictEqual(merge.missingLocally.map(r => r.id), ['velvet'])
+            assert.deepStrictEqual(merge.missingRemotely.map(r => r.id), ['fallenstar'])
         })
 
         it('однакові списки нічого не міняють', () => {
-            const same = [record(1, 'Fallenstar')]
+            const same = [record(1, 'fallenstar')]
             const merge = mergeHistories(same, [...same])
             assert.strictEqual(merge.missingLocally.length, 0)
             assert.strictEqual(merge.missingRemotely.length, 0)
@@ -114,19 +114,19 @@ describe('account', () => {
         }
 
         it('доливає хмарні записи локально й навпаки', async () => {
-            const store = memoryStore([record(3, 'Fallenstar')])
-            const remote = fakeRemote([record(1, 'Honey Drizzle')])
+            const store = memoryStore([record(3, 'fallenstar')])
+            const remote = fakeRemote([record(1, 'honey')])
 
             const result = await syncHistory(store, remote.api, 'user-1')
 
             assert.deepStrictEqual(result, { downloaded: 1, uploaded: 1, total: 2 })
             assert.deepStrictEqual(store.load().map(r => r.at), [1, 3])
-            assert.deepStrictEqual(remote.peek().map(r => r.name).sort(), ['Fallenstar', 'Honey Drizzle'])
+            assert.deepStrictEqual(remote.peek().map(r => r.id).sort(), ['fallenstar', 'honey'])
         })
 
         it('повторний запуск нічого не дублює', async () => {
-            const store = memoryStore([record(1, 'Honey Drizzle')])
-            const remote = fakeRemote([record(1, 'Honey Drizzle')])
+            const store = memoryStore([record(1, 'honey')])
+            const remote = fakeRemote([record(1, 'honey')])
 
             const result = await syncHistory(store, remote.api, 'user-1')
             assert.deepStrictEqual(result, { downloaded: 0, uploaded: 0, total: 1 })

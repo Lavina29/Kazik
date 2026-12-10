@@ -4,7 +4,7 @@
 import type { PonyClicker } from '../clicker/game/PonyClicker.js'
 import { findMaterial, materialCatalog, materialFor } from '../materials/catalog.js'
 import type { Material } from '../materials/types.js'
-import type { Pony } from '../ponies/pony.js'
+import { ponyNameOf, type Pony } from '../ponies/pony.js'
 import { activeBranches } from '../ponies/power.js'
 import { classBranches, type SkillNode } from '../ponies/trees.js'
 import { el } from '../shared/dom.js'
@@ -39,7 +39,7 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
   }
 
   function renderHeader(pony: Pony | null, own: Material | null): void {
-    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : game.characterName
+    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : ponyNameOf(game.characterId)
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
     labels.skillHint.textContent = pony
       ? 'Зараз працюють: «Гармонія», гілка «' + classBranches[pony.kind].title + '» і власні навички поні ' + pony.name + '.'
@@ -54,7 +54,7 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
 
   function renderNodes(pony: Pony | null): void {
     const activeIds = new Set(activeBranches(pony).flatMap(branch => branch.nodes.map(node => node.id)))
-    const mineIds = new Set((skills.personalNodes[game.characterName] ?? []).map(node => node.id))
+    const mineIds = new Set((skills.personalNodes[game.characterId] ?? []).map(node => node.id))
 
     for (const node of skills.all) {
       const card = skills.nodes[node.id]

@@ -2,9 +2,8 @@
    залежать класова гілка древа, персональні пасивки й ульта
    (див. PonyClicker.setCharacter та src/ponies/power.ts). */
 
-import { DEFAULT_CHARACTER } from '../config.js'
 import { roster } from '../../ponies/roster.js'
-import { Pony } from '../../ponies/pony.js'
+import { DEFAULT_PONY_ID, DEFAULT_PONY_NAME, Pony } from '../../ponies/pony.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import { buildCollection } from '../../history/collection.js'
 import { findLocation } from '../../locations/data/locations.js'
@@ -12,6 +11,8 @@ import { createWebStore } from '../../history/webStore.js'
 import { el } from '../../shared/dom.js'
 
 export interface CharacterOption {
+  /** постійний id поні (у Поняшки — DEFAULT_PONY_ID) */
+  id: string
   name: string
   /** скільки разів вибита на банері; 0 — ще не вибита */
   count: number
@@ -29,11 +30,12 @@ export interface CharacterMenu {
 export function characterOptions(): CharacterOption[] {
   const collection = buildCollection(createWebStore().load(), roster)
   return [
-    { name: DEFAULT_CHARACTER, count: 0, pony: null },
+    { id: DEFAULT_PONY_ID, name: DEFAULT_PONY_NAME, count: 0, pony: null },
     ...collection.map(entry => ({
+      id: entry.id,
       name: entry.name,
       count: entry.count,
-      pony: Pony.findByName(entry.name) ?? null,
+      pony: Pony.findById(entry.id) ?? null,
     })),
   ]
 }
@@ -49,11 +51,11 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
 
   const open = (): void => {
     const options = characterOptions().map(option => {
-      const locationId = option.pony ? game.placedLocation(option.name) : null
+      const locationId = option.pony ? game.placedLocation(option.id) : null
       return { ...option, placedAt: locationId ? findLocation(locationId)?.name ?? locationId : null }
     })
-    menu.replaceChildren(...options.map(option => renderOption(option, game.characterName, name => {
-      game.setCharacter(name)
+    menu.replaceChildren(...options.map(option => renderOption(option, game.characterId, id => {
+      game.setCharacter(id)
       close()
       afterChange() // підпис, древо й ульту оновить render()
     })))
@@ -78,15 +80,15 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
   return { close }
 }
 
-function renderOption(option: CharacterOption, current: string, onPick: (name: string) => void): HTMLLIElement {
+function renderOption(option: CharacterOption, current: string, onPick: (id: string) => void): HTMLLIElement {
   const item = document.createElement('li')
-  if (option.count === 0 && option.name !== DEFAULT_CHARACTER) item.className = 'is-missing'
+  if (option.count === 0 && option.id !== DEFAULT_PONY_ID) item.className = 'is-missing'
   if (option.placedAt) item.className = 'is-missing'
 
   const button = document.createElement('button')
   button.type = 'button'
   button.setAttribute('role', 'option')
-  button.setAttribute('aria-selected', String(option.name === current))
+  button.setAttribute('aria-selected', String(option.id === current))
   // Поні, що стоїть на полі локації, в ульті не працює — спершу зніміть її з поля.
   if (option.placedAt) button.disabled = true
   if (option.pony) button.title = option.pony.kindName + ' · ульта «' + option.pony.skills.ultimate.name + '»'
@@ -98,10 +100,10 @@ function renderOption(option: CharacterOption, current: string, onPick: (name: s
   count.className = 'char-count'
   count.textContent = option.placedAt
     ? 'на полі: ' + option.placedAt
-    : option.name === DEFAULT_CHARACTER ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
+    : option.id === DEFAULT_PONY_ID ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
 
   button.append(name, count)
-  button.addEventListener('click', () => onPick(option.name))
+  button.addEventListener('click', () => onPick(option.id))
   item.appendChild(button)
   return item
 }

@@ -18,17 +18,18 @@ function draw(pony: string, color: string, rows: readonly string[]): Figure {
 
 export const figures: readonly Figure[] = [
   // 5★ — п'ять клітинок
-  draw('Fallenstar',    '#d6392a', ['.#.', '###', '.#.']),     // хрест
-  draw('Honey Drizzle', '#ef8a38', ['##', '##', '#.']),        // «П»
-  draw('Ribbon Star',   '#ef6b86', ['#.', '#.', '#.', '##']),  // довга «Г»
+  draw('fallenstar',  '#d6392a', ['.#.', '###', '.#.']),     // хрест
+  draw('honey',       '#ef8a38', ['##', '##', '#.']),        // «П»
+  draw('ribbon',      '#ef6b86', ['#.', '#.', '#.', '##']),  // довга «Г»
 
   // 4★ — чотири клітинки
-  draw('Frosty Gleam',  '#9fe6d2', ['###', '.#.']),            // «Т»
-  draw('Candy Cloud',   '#b9a0e8', ['.##', '##.']),            // зигзаг
-  draw('Feather Song',  '#e3dd7e', ['##', '##']),              // квадрат
-  draw('Berry Braid',   '#a8438a', ['#.', '#.', '##']),        // коротка «Г»
-  draw('Velvet Rose',   '#e8a9bf', ['#', '#', '#', '#']),      // паличка
+  draw('frosty',      '#9fe6d2', ['###', '.#.']),            // «Т»
+  draw('candy',       '#b9a0e8', ['.##', '##.']),            // зигзаг
+  draw('feather',     '#e3dd7e', ['##', '##']),              // квадрат
+  draw('berry',       '#a8438a', ['#.', '#.', '##']),        // коротка «Г»
+  draw('velvet',      '#e8a9bf', ['#', '#', '#', '#']),      // паличка
 ]
 
+/** Фігура поні за її id. */
 export const figureOf = (pony: string): Figure | undefined =>
   figures.find(figure => figure.pony === pony)
