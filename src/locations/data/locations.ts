@@ -27,8 +27,8 @@ export const locations: readonly LocationDef[] = [
       'X####*',
     ],
     perks: [
-      { pony: 'Honey Drizzle', bonuses: { secondPercent: 0.10 }, note: 'Рідні грядки: пекарні Понівіля працюють краще.' },
-      { pony: 'Velvet Rose', bonuses: { perSecond: 20 }, note: 'Квіткові клумби тягнуться через усе місто.' },
+      { pony: 'honey', bonuses: { secondPercent: 0.10 }, note: 'Рідні грядки: пекарні Понівіля працюють краще.' },
+      { pony: 'velvet', bonuses: { perSecond: 20 }, note: 'Квіткові клумби тягнуться через усе місто.' },
     ],
   },
   {
@@ -47,8 +47,8 @@ export const locations: readonly LocationDef[] = [
       '###X#',
     ],
     perks: [
-      { pony: 'Fallenstar', bonuses: { allPercent: 0.08 }, note: 'Королівська магія підсилює кожен бітс.' },
-      { pony: 'Candy Cloud', bonuses: { sparkLuck: 0.10, energyPerClick: 1 }, note: 'Придворна школа магії — учениця ловить Іскри на льоту.' },
+      { pony: 'fallenstar', bonuses: { allPercent: 0.08 }, note: 'Королівська магія підсилює кожен бітс.' },
+      { pony: 'candy', bonuses: { sparkLuck: 0.10, energyPerClick: 1 }, note: 'Придворна школа магії — учениця ловить Іскри на льоту.' },
     ],
   },
   {
@@ -65,9 +65,9 @@ export const locations: readonly LocationDef[] = [
       '##X##*',
     ],
     perks: [
-      { pony: 'Ribbon Star', bonuses: { critChance: 0.06, critPower: 0.30 }, note: 'Швидкісні перегони: кожен клік — як звуковий бар\'єр.' },
-      { pony: 'Berry Braid', bonuses: { hoofPercent: 0.08 }, note: 'Хмарний патруль знає всі течії.' },
-      { pony: 'Frosty Gleam', bonuses: { perHoof: 12 }, note: 'Вітер у гриві додає копитам швидкості.' },
+      { pony: 'ribbon', bonuses: { critChance: 0.06, critPower: 0.30 }, note: 'Швидкісні перегони: кожен клік — як звуковий бар\'єр.' },
+      { pony: 'berry', bonuses: { hoofPercent: 0.08 }, note: 'Хмарний патруль знає всі течії.' },
+      { pony: 'frosty', bonuses: { perHoof: 12 }, note: 'Вітер у гриві додає копитам швидкості.' },
     ],
   },
   {
@@ -84,8 +84,8 @@ export const locations: readonly LocationDef[] = [
       '#####',
     ],
     perks: [
-      { pony: 'Feather Song', bonuses: { boostTimePercent: 0.15, perSecond: 10 }, note: 'Тиха мелодія розтягує дію бустів.' },
-      { pony: 'Honey Drizzle', bonuses: { perSecond: 30 }, note: 'Великий медозбір — її стихія.' },
+      { pony: 'feather', bonuses: { boostTimePercent: 0.15, perSecond: 10 }, note: 'Тиха мелодія розтягує дію бустів.' },
+      { pony: 'honey', bonuses: { perSecond: 30 }, note: 'Великий медозбір — її стихія.' },
     ],
   },
   {
@@ -103,9 +103,9 @@ export const locations: readonly LocationDef[] = [
       '#X####',
     ],
     perks: [
-      { pony: 'Fallenstar', bonuses: { ultSeconds: 4 }, note: 'Дика магія продовжує її ульту.' },
-      { pony: 'Candy Cloud', bonuses: { ultPowerPercent: 0.15 }, note: 'Серед хащ фокус ловиться легше.' },
-      { pony: 'Velvet Rose', bonuses: { energyPerClick: 1 }, note: 'Лісове багаття гріє — і заряджає.' },
+      { pony: 'fallenstar', bonuses: { ultSeconds: 4 }, note: 'Дика магія продовжує її ульту.' },
+      { pony: 'candy', bonuses: { ultPowerPercent: 0.15 }, note: 'Серед хащ фокус ловиться легше.' },
+      { pony: 'velvet', bonuses: { energyPerClick: 1 }, note: 'Лісове багаття гріє — і заряджає.' },
     ],
   },
   {
@@ -126,9 +126,9 @@ export const locations: readonly LocationDef[] = [
       '###**',
     ],
     perks: [
-      { pony: 'Fallenstar', bonuses: { allPercent: 0.06, ultPowerPercent: 0.10 }, note: 'Кришталеве серце підсилює будь-яку магію.' },
-      { pony: 'Ribbon Star', bonuses: { critPower: 0.40 }, note: 'Крижане повітря робить удар різкішим.' },
-      { pony: 'Feather Song', bonuses: { secondPercent: 0.10 }, note: 'Пісня за роботою гріє навіть на північних вітрах.' },
+      { pony: 'fallenstar', bonuses: { allPercent: 0.06, ultPowerPercent: 0.10 }, note: 'Кришталеве серце підсилює будь-яку магію.' },
+      { pony: 'ribbon', bonuses: { critPower: 0.40 }, note: 'Крижане повітря робить удар різкішим.' },
+      { pony: 'feather', bonuses: { secondPercent: 0.10 }, note: 'Пісня за роботою гріє навіть на північних вітрах.' },
     ],
   },
 ]

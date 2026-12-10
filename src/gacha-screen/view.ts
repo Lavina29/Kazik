@@ -1,6 +1,7 @@
 /* Показ вікна банера: усе, що пише в DOM. Нічого не вирішує про ґачу. */
 
 import type { PullOutcome } from '../gacha/drop.js'
+import { formerNames } from '../ponies/legacy.js'
 import type { Rarity } from '../ponies/pony.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
@@ -94,7 +95,10 @@ function renderEntry(entry: CollectionEntry): HTMLLIElement {
   const item = document.createElement('li')
   item.className = [RARITY_CLASS[entry.rarity], entry.count === 0 ? 'is-missing' : '']
     .filter(Boolean).join(' ')
-  item.title = entry.standart ? 'стандартний' : 'банерний'
+  // Склад колись перейменували: підкажемо, ким ця поні була раніше.
+  const former = formerNames(entry.id)
+  item.title = (entry.standart ? 'стандартний' : 'банерний')
+    + (former.length ? ' · раніше ' + former.join(', ') : '')
 
   const name = document.createElement('span')
   name.className = 'char-name'

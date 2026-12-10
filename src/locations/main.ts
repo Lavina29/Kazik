@@ -13,6 +13,7 @@ import { requireSignIn } from '../account/ui/authGate.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { buildCollection } from '../history/collection.js'
 import { createWebStore } from '../history/webStore.js'
+import { ponyNameOf } from '../ponies/pony.js'
 import { roster } from '../ponies/roster.js'
 import { cellsError, gridOf, orient, placeErrorText, placementAt, placementCells } from './board.js'
 import { figureOf } from './data/figures.js'
@@ -72,20 +73,20 @@ async function startLocations(userId: string): Promise<void> {
   })
 
   // ---------- Модель для показу ----------
-  const owned = (): Set<string> => new Set(buildCollection(store.load(), roster).filter(entry => entry.count > 0).map(entry => entry.name))
+  const owned = (): Set<string> => new Set(buildCollection(store.load(), roster).filter(entry => entry.count > 0).map(entry => entry.id))
 
   function trayItems(): TrayItem[] {
     const have = owned()
     return roster.flatMap((pony): TrayItem[] => {
-      const figure = figureOf(pony.name)
+      const figure = figureOf(pony.id)
       if (!figure) return []
-      const placedId = game.placedLocation(pony.name)
+      const placedId = game.placedLocation(pony.id)
       const placedAt = placedId ? findLocation(placedId)?.name ?? placedId : null
 
       let state: TrayState = 'free'
-      if (!have.has(pony.name)) state = 'missing'
-      else if (pony.name === game.characterName) state = 'active'
-      else if (held?.pony === pony.name) state = 'held'
+      if (!have.has(pony.id)) state = 'missing'
+      else if (pony.id === game.characterId) state = 'active'
+      else if (held?.pony === pony.id) state = 'held'
       else if (placedId === locationId) state = 'here'
       else if (placedId) state = 'elsewhere'
       return [{ pony, figure, state, placedAt }]
@@ -125,21 +126,22 @@ async function startLocations(userId: string): Promise<void> {
     view.paintPreview(previewAt(hover))
   }
 
-  function pickFromTray(name: string): void {
-    const placed = game.placedLocation(name)
+  function pickFromTray(id: string): void {
+    const placed = game.placedLocation(id)
     // Клік по вже поставленій поні — взяти її в руку з тим самим поворотом.
-    const current = placed ? game.board[placed]?.find(item => item.pony === name) : undefined
-    if (held?.pony === name) {
+    const current = placed ? game.board[placed]?.find(item => item.pony === id) : undefined
+    if (held?.pony === id) {
       drop()
       return
     }
+    const name = ponyNameOf(id)
     if (current && placed === locationId) {
-      game.removeFromBoard(name)
+      game.removeFromBoard(id)
       status = name + ' знята з поля — поставте її знову або клацніть ще раз по списку.'
     } else {
       status = placed ? name + ' переїде сюди з іншої локації.' : HINT
     }
-    held = { pony: name, rot: current?.rot ?? 0, flip: current?.flip ?? false }
+    held = { pony: id, rot: current?.rot ?? 0, flip: current?.flip ?? false }
     refresh()
   }
 
@@ -158,7 +160,7 @@ async function startLocations(userId: string): Promise<void> {
     if (!placement) return
     const result = game.placeOnBoard(location.id, placement)
     if (result.ok) {
-      status = held.pony + ' стоїть на полі. ' + HINT
+      status = ponyNameOf(held.pony) + ' стоїть на полі. ' + HINT
       held = null
     } else {
       status = placeErrorText[result.reason]
@@ -180,7 +182,7 @@ async function startLocations(userId: string): Promise<void> {
 
   function drop(): void {
     if (!held) return
-    status = held.pony + ' повернулась до списку.'
+    status = ponyNameOf(held.pony) + ' повернулась до списку.'
     held = null
     refresh()
   }

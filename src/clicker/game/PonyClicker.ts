@@ -23,7 +23,6 @@ import {
   PULL_COST_SPARKS,
   BASE_CRIT_MULTIPLIER,
   BASE_ENERGY_PER_CLICK,
-  DEFAULT_CHARACTER,
   DEFAULT_ENERGY_CAP,
   DOWNGRADE_WARNING_TIME_SHARE,
   SPARKS_PER_TIER,
@@ -38,7 +37,8 @@ import type { BoardState, PlaceResult, Placement } from '../../locations/types.j
 import { materialCatalog } from '../../materials/catalog.js'
 import { findSkillNode, skillNodes } from '../../ponies/catalog.js'
 import type { PityState } from '../../gacha/core.js'
-import { Pony } from '../../ponies/pony.js'
+import { ponyIdOf, skillIdOf } from '../../ponies/legacy.js'
+import { DEFAULT_PONY_ID, Pony } from '../../ponies/pony.js'
 import { isNodeMaxed, isNodeUnlocked, nodeCost, permanentBonuses } from '../../ponies/power.js'
 import '../../ponies/roster.js' // реєструє поні в Pony.all
 import type { Ultimate } from '../../ponies/skills.js'
@@ -71,8 +71,8 @@ export class PonyClicker {
   upgradesOwned: Record<string, number> = {}
   /** одночасно діє лише один буст */
   activeBoost: ActiveBoost | null = null
-  /** обрана поні: від неї залежать класові та персональні навички */
-  characterName: string = DEFAULT_CHARACTER
+  /** id обраної поні: від неї залежать класові та персональні навички */
+  characterId: string = DEFAULT_PONY_ID
   /** куплені рівні вузлів древа навичок */
   skillLevels: Record<string, number> = {}
   /** накопичена кліками енергія ульти */
@@ -105,9 +105,9 @@ export class PonyClicker {
   }
 
   // ---------- Поні та її навички ----------
-  /** Обрана поні; null — грає безкласова Поняшка або невідоме ім'я. */
+  /** Обрана поні; null — грає безкласова Поняшка або невідомий id. */
   get pony(): Pony | null {
-    return Pony.findByName(this.characterName) ?? null
+    return Pony.findById(this.characterId) ?? null
   }
 
   /**
@@ -231,7 +231,7 @@ export class PonyClicker {
   /** Ульта, що працює просто зараз (її могла ввімкнути й інша поні). */
   getActiveUlt(at: number = Date.now()): Ultimate | null {
     if (!this.activeUlt || this.activeUlt.until <= at) return null
-    return Pony.findByName(this.activeUlt.pony)?.skills.ultimate ?? null
+    return Pony.findById(this.activeUlt.pony)?.skills.ultimate ?? null
   }
   ultSecondsLeft(at: number = Date.now()): number {
     if (!this.activeUlt || !this.getActiveUlt(at)) return 0
@@ -251,7 +251,7 @@ export class PonyClicker {
   castUlt(at: number = Date.now()): boolean {
     const ult = this.ultimate
     if (!ult || !this.canCastUlt(at)) return false
-    this.activeUlt = { pony: this.characterName, until: at + this.ultDurationSec(ult) * 1000 }
+    this.activeUlt = { pony: this.characterId, until: at + this.ultDurationSec(ult) * 1000 }
     this.ultEnergy = 0
     this.onStateChange(this.serialize())
     return true
@@ -459,7 +459,7 @@ export class PonyClicker {
   }
 
   // ---------- Поле локацій ----------
-  /** Де зараз стоїть поні: id локації або null. */
+  /** Де зараз стоїть поні (за її id): id локації або null. */
   placedLocation(pony: string): string | null {
     return locationOfPony(this.board, pony)
   }
@@ -469,7 +469,7 @@ export class PonyClicker {
    * зараз обрана, на поле не ставиться — це правило поля (див. placePony).
    */
   placeOnBoard(locationId: string, placement: Placement): PlaceResult {
-    const result = placePony(this.board, locationId, placement, this.characterName)
+    const result = placePony(this.board, locationId, placement, this.characterId)
     if (result.ok) {
       this.board = result.board
       this.forgetBonuses()
@@ -491,11 +491,11 @@ export class PonyClicker {
    * Зміна поні міняє і клас, і персональні навички — бонуси перераховуються.
    * Поні, що стоїть на полі, обрати не можна: або на полі, або в ульті.
    */
-  setCharacter(name: string): boolean {
-    const chosen = name.trim() || DEFAULT_CHARACTER
-    if (chosen === this.characterName) return false
+  setCharacter(id: string): boolean {
+    const chosen = id.trim() || DEFAULT_PONY_ID
+    if (chosen === this.characterId) return false
     if (this.placedLocation(chosen) !== null) return false
-    this.characterName = chosen
+    this.characterId = chosen
     this.forgetBonuses()
     this.ultEnergy = Math.min(this.ultEnergy, this.ultEnergyMax)
     this.onStateChange(this.serialize())
@@ -523,7 +523,7 @@ export class PonyClicker {
       fractionCarry: this.fractionCarry,
       upgradesOwned: { ...this.upgradesOwned },
       activeBoost: this.activeBoost ? { ...this.activeBoost } : null,
-      characterName: this.characterName,
+      characterId: this.characterId,
       skillLevels: { ...this.skillLevels },
       materials: { ...this.materials },
       hasPulledPony: this.hasPulledPony,
@@ -546,16 +546,14 @@ export class PonyClicker {
       if (upgrade.maxOwned !== undefined) owned = Math.min(owned, upgrade.maxOwned)
       this.upgradesOwned[upgrade.id] = owned
     })
-    this.characterName = typeof source.characterName === 'string' && source.characterName.trim()
-      ? source.characterName
-      : DEFAULT_CHARACTER
+    this.characterId = readCharacterId(source)
     this.skillLevels = readSkillLevels(source)
     this.materials = readMaterials(source)
     this.hasPulledPony = source.hasPulledPony === true
     // Перевіряє лічильники сам Pull.restore — тут лише возимо їх далі.
     this.pity = source.pity && typeof source.pity === 'object' ? { ...source.pity } : null
     // Розстановку чистимо від усього невалідного; поні в ульті з поля знімається.
-    this.board = sanitizeBoard(source.board, this.characterName)
+    this.board = sanitizeBoard(source.board, this.characterId)
     this.forgetBonuses()
 
     const saved = source.activeBoost
@@ -564,8 +562,9 @@ export class PonyClicker {
       : null
 
     const savedUlt = source.activeUlt
-    this.activeUlt = savedUlt && Pony.findByName(savedUlt.pony) && Number(savedUlt.until) > 0
-      ? { pony: savedUlt.pony, until: Number(savedUlt.until) }
+    const ultPony = savedUlt && typeof savedUlt.pony === 'string' ? ponyIdOf(savedUlt.pony) : null
+    this.activeUlt = savedUlt && ultPony && Pony.findById(ultPony) && Number(savedUlt.until) > 0
+      ? { pony: ultPony, until: Number(savedUlt.until) }
       : null
     this.ultEnergy = Math.max(0, Math.min(Math.floor(Number(source.ultEnergy)) || 0, this.ultEnergyMax))
   }
@@ -577,15 +576,29 @@ export class PonyClicker {
  */
 function readSkillLevels(source: Partial<ClickerState>): Record<string, number> {
   const levels: Record<string, number> = {}
+  // Вузли поні колись звалися за іменем («artem.ult»), тепер — за id («honey.ult»).
+  const saved = new Map(Object.entries(source.skillLevels ?? {}).map(([id, level]) => [skillIdOf(id), level]))
 
   for (const node of skillNodes) {
-    const saved = Math.floor(Number(source.skillLevels?.[node.id])) || 0
-    if (saved > 0) levels[node.id] = Math.min(saved, node.maxLevel)
+    const level = Math.floor(Number(saved.get(node.id))) || 0
+    if (level > 0) levels[node.id] = Math.min(level, node.maxLevel)
   }
   for (const [oldId, nodeId] of Object.entries(HARMONY_MIGRATION)) {
     if ((Number(source.upgradesOwned?.[oldId]) || 0) > 0) levels[nodeId] = 1
   }
   return levels
+}
+
+/**
+ * Обрана поні зі збереження. Старі збереження тримали тут ім'я («Artem»),
+ * нові — постійний id («honey»); ponyIdOf розуміє і те, і те.
+ */
+function readCharacterId(source: Partial<ClickerState>): string {
+  const legacy = (source as { characterName?: unknown }).characterName
+  const saved = typeof source.characterId === 'string' && source.characterId.trim()
+    ? source.characterId
+    : typeof legacy === 'string' && legacy.trim() ? legacy : ''
+  return saved ? ponyIdOf(saved) : DEFAULT_PONY_ID
 }
 
 /** Матеріали зі збереження: лишаємо тільки відомі й тільки додатні. */

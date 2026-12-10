@@ -17,9 +17,6 @@ export const ASSUMED_CLICKS_PER_SECOND = 2
 /** Ключ у localStorage. */
 export const SAVE_KEY = 'ponyClickerSave_v2'
 
-/** Поні за замовчуванням: безкласова, тож класових і персональних навичок не має. */
-export const DEFAULT_CHARACTER = 'Поняшка'
-
 /* --- Навички --- */
 /** Скільки енергії ульти дає один клік (понад це додають навички). */
 export const BASE_ENERGY_PER_CLICK = 1

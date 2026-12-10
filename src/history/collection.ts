@@ -10,7 +10,7 @@ import type { CollectionEntry, HistoryStats, HistoryStore, PullRecord } from './
 /** Поні -> запис історії. */
 export const ponyRecord = (pony: Pony, at: number = Date.now()): PullRecord => ({
   at,
-  name: pony.name,
+  id: pony.id,
   rarity: pony.rarity,
   standart: pony.standart,
 })
@@ -22,7 +22,7 @@ export const ponyRecord = (pony: Pony, at: number = Date.now()): PullRecord => (
  */
 export const materialRecord = (material: Material, at: number = Date.now()): PullRecord => ({
   at,
-  name: material.name,
+  id: material.id,
   rarity: 3,
   standart: false,
 })
@@ -53,8 +53,8 @@ export function buildCollection(records: PullRecord[], characters: Pony[] = rost
   const counts = new Map<string, { count: number; lastAt: number }>()
   for (const record of records) {
     if (record.rarity === 3) continue // матеріали прокачки — не частина колекції поні
-    const seen = counts.get(record.name)
-    counts.set(record.name, {
+    const seen = counts.get(record.id)
+    counts.set(record.id, {
       count: (seen?.count ?? 0) + 1,
       lastAt: Math.max(seen?.lastAt ?? 0, record.at),
     })
@@ -62,8 +62,9 @@ export function buildCollection(records: PullRecord[], characters: Pony[] = rost
 
   return characters
     .map(char => {
-      const seen = counts.get(char.name)
+      const seen = counts.get(char.id)
       return {
+        id: char.id,
         name: char.name,
         rarity: char.rarity,
         standart: char.standart,
@@ -78,13 +79,13 @@ export function buildCollection(records: PullRecord[], characters: Pony[] = rost
 }
 
 export function historyStats(records: PullRecord[], characters: Pony[] = roster): HistoryStats {
-  // Матеріали в колекцію поні не йдуть, навіть якщо назви колись збіглися.
-  const ponyNames = new Set(records.filter(record => record.rarity !== 3).map(record => record.name))
+  // Матеріали в колекцію поні не йдуть, навіть якщо id колись збіглися.
+  const ponyIds = new Set(records.filter(record => record.rarity !== 3).map(record => record.id))
   return {
     total: records.length,
     five: records.filter(record => record.rarity === 5).length,
     four: records.filter(record => record.rarity === 4).length,
     three: records.filter(record => record.rarity === 3).length,
-    collected: characters.filter(char => ponyNames.has(char.name)).length,
+    collected: characters.filter(char => ponyIds.has(char.id)).length,
   }
 }

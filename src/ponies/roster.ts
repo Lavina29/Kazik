@@ -1,7 +1,12 @@
 /* Склад банера й водночас — контракт кожної поні.
-   Щоб додати персонажа, правимо тільки цей файл: клас (EarthPony / Pegasus /
-   Unicorn), рідкість, банерність і власні навички — ульту та пасивки.
+   Щоб додати персонажа, правимо тільки цей файл: id, ім'я, клас (EarthPony /
+   Pegasus / Unicorn), рідкість, банерність і власні навички — ульту та пасивки.
    Древо персонажа збереться з них само (див. trees.ts: personalBranch).
+
+   Перший аргумент — постійний id. Саме він їде у збереження, історію круток,
+   на поле локацій і у вузли древа («honey» -> «honey.ult»), тому міняти його
+   не можна ніколи. Ім'я — лише підпис: перейменування нічого не ламає.
+   Старі імена, які встигли потрапити в чиїсь дані, перекладає legacy.ts.
 
    Арт поні шукається за іменем: «Velvet Rose» -> public/img/ponies/velvet-rose.png
    (див. src/gacha-screen/reveal.ts). Немає файла — заставка покаже значок класу.
@@ -16,7 +21,7 @@ import { EarthPony, Pegasus, Unicorn } from './kinds.js'
 import type { Pony } from './pony.js'
 
 export const roster: Pony[] = [
-  new Unicorn('Fallenstar', 5, false, {
+  new Unicorn('fallenstar', 'Fallenstar', 5, false, {
     ultimate: {
       id: 'fallenstar.ult',
       name: 'Зоряний шторм',
@@ -32,7 +37,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new EarthPony('Honey Drizzle', 5, true, {
+  new EarthPony('honey', 'Honey Drizzle', 5, true, {
     ultimate: {
       id: 'honey.ult',
       name: 'Великий медозбір',
@@ -48,7 +53,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new Pegasus('Ribbon Star', 5, true, {
+  new Pegasus('ribbon', 'Ribbon Star', 5, true, {
     ultimate: {
       id: 'ribbon.ult',
       name: 'Зоряний ривок',
@@ -64,7 +69,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new Pegasus('Frosty Gleam', 4, false, {
+  new Pegasus('frosty', 'Frosty Gleam', 4, false, {
     ultimate: {
       id: 'frosty.ult',
       name: 'Вітер у гриві',
@@ -79,7 +84,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new Unicorn('Candy Cloud', 4, false, {
+  new Unicorn('candy', 'Candy Cloud', 4, false, {
     ultimate: {
       id: 'candy.ult',
       name: 'Іскрометний фокус',
@@ -94,7 +99,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new EarthPony('Feather Song', 4, true, {
+  new EarthPony('feather', 'Feather Song', 4, true, {
     ultimate: {
       id: 'feather.ult',
       name: 'Пісня за роботою',
@@ -109,7 +114,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new Pegasus('Berry Braid', 4, true, {
+  new Pegasus('berry', 'Berry Braid', 4, true, {
     ultimate: {
       id: 'berry.ult',
       name: 'Патруль хмар',
@@ -124,7 +129,7 @@ export const roster: Pony[] = [
     ],
   }),
 
-  new EarthPony('Velvet Rose', 4, true, {
+  new EarthPony('velvet', 'Velvet Rose', 4, true, {
     ultimate: {
       id: 'velvet.ult',
       name: 'Розквіт саду',
