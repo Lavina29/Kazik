@@ -100,9 +100,9 @@ async function startBaner(userId: string): Promise<void> {
 
   bindClearHistory(store, account, userId, refreshCollection)
 
-  // Подивитися заставку, не витрачаючи Іскор: gacha.html?preview=Fallenstar
-  const previewName = new URLSearchParams(location.search).get('preview')
-  if (previewName) void reveal.preview(previewName)
+  // Подивитися заставку, не витрачаючи Іскор: gacha.html?preview=fallenstar
+  const previewId = new URLSearchParams(location.search).get('preview')
+  if (previewId) void reveal.preview(previewId)
 
   // Ідемо зі сторінки — дописуємо те, що ще чекає в чергах.
   window.addEventListener('pagehide', () => {

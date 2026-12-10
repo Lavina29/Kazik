@@ -7,17 +7,19 @@
 
 import type { PullOutcome } from '../gacha/drop.js'
 import { stoneUrl } from '../materials/catalog.js'
+import { ponyNameOf } from '../ponies/pony.js'
 import { el } from '../shared/dom.js'
 
 /** Кольори рідкості — ті самі, що й у списку колекції. */
 const RARITY_COLOR: Record<number, string> = { 5: '#f5b82e', 4: '#c08bff' }
 const MATERIAL_COLOR = '#7fd8c0'
 
-/** Файл арта за іменем поні: «Velvet Rose» -> img/ponies/velvet-rose.png
-    Списку вести не треба: поклав малюнок під такою назвою — і він з'явився.
-    Файла немає — заставка мовчки покаже значок класу (див. обробник error). */
-const artUrl = (name: string): string =>
-  'img/ponies/' + name.toLowerCase().replace(/\s+/g, '-') + '.png'
+/** Файл арта за постійним id поні: 'velvet' -> img/ponies/velvet.png
+    Саме за id, а не за іменем: підпис поні вільно переписують, і арт від
+    цього губитись не повинен. Списку вести не треба — поклав малюнок під
+    таким іменем, і він зʼявився. Файла немає — заставка мовчки покаже
+    значок класу (див. обробник error). */
+const artUrl = (ponyId: string): string => 'img/ponies/' + ponyId + '.png'
 
 /** У скільки разів заставка прискорюється, коли її просять пропустити. */
 const SKIP_RATE = 14
@@ -30,8 +32,8 @@ const PRIZE_MS = 540
 export interface Reveal {
   /** Програти заставку. Проміс чекає, доки гравець її закриє. */
   play(outcome: PullOutcome): Promise<void>
-  /** Подивитися заставку на ім'я поні, не витрачаючи Іскор. */
-  preview(name: string): Promise<void>
+  /** Подивитися заставку за id поні, не витрачаючи Іскор. */
+  preview(ponyId: string): Promise<void>
 }
 
 /** Те, що заставка показує в кінці: колір, малюнок і підпис. */
@@ -57,7 +59,7 @@ function prizeOf(outcome: PullOutcome): Prize {
   const { pony } = outcome
   return {
     color: RARITY_COLOR[pony.rarity] ?? MATERIAL_COLOR,
-    art: artUrl(pony.name),
+    art: artUrl(pony.id),
     emoji: pony.icon,
     caption: `${'★'.repeat(pony.rarity)} ${pony.name}`,
   }
@@ -189,11 +191,11 @@ export function createReveal(): Reveal {
 
   return {
     play: outcome => show(prizeOf(outcome)),
-    preview: name => show({
+    preview: ponyId => show({
       color: RARITY_COLOR[5]!,
-      art: artUrl(name),
+      art: artUrl(ponyId),
       emoji: '🦄',
-      caption: '★★★★★ ' + name,
+      caption: '★★★★★ ' + ponyNameOf(ponyId),
     }),
   }
 }
