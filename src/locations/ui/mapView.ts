@@ -2,12 +2,12 @@
    локацій і розстановку, малює кнопки й повідомляє про клік.
 
    Координати беруться з даних (LocationDef.point) у відсотках, тому
-   печатка тримається свого місця на карті за будь-якого розміру екрана. */
+   табличка тримається свого місця на карті за будь-якого розміру екрана. */
 
 import { el } from '../../shared/dom.js'
 import type { BoardState, LocationDef } from '../types.js'
 
-/** Намалювати печатки поверх карти. */
+/** Намалювати таблички поверх карти. */
 export function renderMapPins(
   items: readonly LocationDef[],
   board: BoardState,
