@@ -40,7 +40,7 @@ export const locations: readonly LocationDef[] = [
     blurb: 'Столиця під білими шпилями — край магів і придворних.',
     accent: '#b266ff',
     image: 'img/locations/canterlot.jpg',
-    point: { x: 39.6, y: 43.0 },
+    point: { x: 40.4, y: 43.0 },
     layout: [
       '#*###',
       '####X',
@@ -126,7 +126,7 @@ export const locations: readonly LocationDef[] = [
     blurb: 'Північна імперія, що сяє сама собою.',
     accent: '#5be3d1',
     image: 'img/locations/crystal-empire.png',
-    point: { x: 39.8, y: 16.5 },
+    point: { x: 40.0, y: 18.4 },
     layout: [
       '##X##',
       '#*###',
