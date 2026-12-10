@@ -11,7 +11,7 @@ import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
-import { buildCollection } from '../history/collection.js'
+import { ownedCollection } from '../history/collection.js'
 import { createWebStore } from '../history/webStore.js'
 import { ponyNameOf } from '../ponies/pony.js'
 import { roster } from '../ponies/roster.js'
@@ -73,7 +73,7 @@ async function startLocations(userId: string): Promise<void> {
   })
 
   // ---------- Модель для показу ----------
-  const owned = (): Set<string> => new Set(buildCollection(store.load(), roster).filter(entry => entry.count > 0).map(entry => entry.id))
+  const owned = (): Set<string> => new Set(ownedCollection(store.load(), roster).map(entry => entry.id))
 
   function trayItems(): TrayItem[] {
     const have = owned()

@@ -20,6 +20,13 @@
 import { EarthPony, Pegasus, Unicorn } from './kinds.js'
 import type { Pony } from './pony.js'
 
+/**
+ * Подарунок новачкові: цією поні грають із самого початку, ще до першої
+ * крутки. Беремо 4★ — щоб було з ким почати, але щоб банер лишався цікавим.
+ * На знижку новачка це не впливає: вона тримається, поки нікого не вибито.
+ */
+export const STARTER_PONY_ID = 'berry'
+
 export const roster: Pony[] = [
   new Unicorn('fallenstar', 'Fallenstar', 5, false, {
     ultimate: {

@@ -4,8 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { materialCatalog } from '../src/materials/catalog.js'
 import type { PullOutcome } from '../src/gacha/drop.js'
-import { roster } from '../src/ponies/roster.js'
-import { buildCollection, historyStats, materialRecord, ponyRecord, recordPull, recordPulls } from '../src/history/collection.js'
+import { roster, STARTER_PONY_ID } from '../src/ponies/roster.js'
+import { buildCollection, historyStats, materialRecord, ownedCollection, ponyRecord, recordPull, recordPulls } from '../src/history/collection.js'
 import { createFileStore } from '../src/history/fileStore.js'
 import { parseRecords } from '../src/history/parse.js'
 
@@ -132,6 +132,29 @@ describe('history', () => {
             recordPulls(store, [pulled(fallenstar), pulled(honey)])
             store.clear()
             assert.deepStrictEqual(store.load(), [])
+        })
+    })
+
+    describe('ownedCollection', () => {
+        it('у новачка є рівно одна поні — подарована', () => {
+            const owned = ownedCollection([])
+            assert.deepStrictEqual(owned.map(entry => entry.id), [STARTER_PONY_ID])
+            assert.strictEqual(owned[0].count, 0, 'її не вибивали — її подарували')
+        })
+
+        it('вибиті поні додаються до подарованої', () => {
+            const owned = ownedCollection([toRecord(fallenstar, 1), toRecord(honey, 2)])
+            assert.deepStrictEqual(owned.map(entry => entry.id).sort(), ['berry', 'fallenstar', 'honey'])
+        })
+
+        it('невибитих у списку немає', () => {
+            const ids = new Set(ownedCollection([toRecord(fallenstar, 1)]).map(entry => entry.id))
+            assert.ok(!ids.has('velvet'), 'Velvet Rose не вибивали — її тут бути не має')
+            assert.ok(ids.size < roster.length)
+        })
+
+        it('матеріали нікого не відмикають', () => {
+            assert.deepStrictEqual(ownedCollection([materialRecord(feather, 1)]).map(entry => entry.id), [STARTER_PONY_ID])
         })
     })
 })

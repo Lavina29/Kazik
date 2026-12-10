@@ -9,9 +9,9 @@
    Те саме з вузлами древа: ульта й пасивки поні мали id виду `artem.ult`,
    а тепер — `honey.ult`. Міняється лише частина до крапки. */
 
-import { DEFAULT_PONY_ID, DEFAULT_PONY_NAME, Pony } from './pony.js'
+import { Pony } from './pony.js'
 import { materialCatalog } from '../materials/catalog.js'
-import './roster.js' // реєструє поні в Pony.all
+import { STARTER_PONY_ID } from './roster.js' // заразом реєструє поні в Pony.all
 
 /** Перші імена складу -> постійні id. */
 export const LEGACY_PONY_NAMES: Record<string, string> = {
@@ -43,7 +43,8 @@ const LEGACY_SKILL_PREFIXES: Record<string, string> = {
  * незрозумілий рядок, ніж тихо стерти його здобуток.
  */
 export function ponyIdOf(value: string): string {
-  if (value === DEFAULT_PONY_ID || value === DEFAULT_PONY_NAME) return DEFAULT_PONY_ID
+  // Безкласова «Поняшка» була до того, як новачкам стали видавати справжню поні.
+  if (value === 'Поняшка' || value === 'ponyashka') return STARTER_PONY_ID
   if (Pony.findById(value)) return value
   const byName = Pony.findByName(value)
   if (byName) return byName.id

@@ -2,21 +2,21 @@
    залежать класова гілка древа, персональні пасивки й ульта
    (див. PonyClicker.setCharacter та src/ponies/power.ts). */
 
-import { roster } from '../../ponies/roster.js'
-import { DEFAULT_PONY_ID, DEFAULT_PONY_NAME, Pony } from '../../ponies/pony.js'
+import { roster, STARTER_PONY_ID } from '../../ponies/roster.js'
+import { Pony } from '../../ponies/pony.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
-import { buildCollection } from '../../history/collection.js'
+import { ownedCollection } from '../../history/collection.js'
 import { findLocation } from '../../locations/data/locations.js'
 import { createWebStore } from '../../history/webStore.js'
 import { el } from '../../shared/dom.js'
 
 export interface CharacterOption {
-  /** постійний id поні (у Поняшки — DEFAULT_PONY_ID) */
+  /** постійний id поні */
   id: string
   name: string
-  /** скільки разів вибита на банері; 0 — ще не вибита */
+  /** скільки разів вибита на банері; 0 — стартова поні, її подарували */
   count: number
-  /** сама поні; null — безкласова Поняшка за замовчуванням */
+  /** сама поні; null — хіба що збереження з невідомим id */
   pony: Pony | null
   /** назва локації, де поні стоїть на полі; null — не стоїть. Такою грати не можна */
   placedAt?: string | null
@@ -26,18 +26,17 @@ export interface CharacterMenu {
   close(): void
 }
 
-/** Поняшка за замовчуванням + усі поні, яких знає програма. */
+/**
+ * Тільки свої поні: стартова плюс вибиті з банера. Чужих у меню немає —
+ * кого ще не вибито, того видно в колекції на банері, а не тут.
+ */
 export function characterOptions(): CharacterOption[] {
-  const collection = buildCollection(createWebStore().load(), roster)
-  return [
-    { id: DEFAULT_PONY_ID, name: DEFAULT_PONY_NAME, count: 0, pony: null },
-    ...collection.map(entry => ({
-      id: entry.id,
-      name: entry.name,
-      count: entry.count,
-      pony: Pony.findById(entry.id) ?? null,
-    })),
-  ]
+  return ownedCollection(createWebStore().load(), roster).map(entry => ({
+    id: entry.id,
+    name: entry.name,
+    count: entry.count,
+    pony: Pony.findById(entry.id) ?? null,
+  }))
 }
 
 export function createCharacterMenu(game: PonyClicker, afterChange: () => void): CharacterMenu {
@@ -82,7 +81,7 @@ export function createCharacterMenu(game: PonyClicker, afterChange: () => void):
 
 function renderOption(option: CharacterOption, current: string, onPick: (id: string) => void): HTMLLIElement {
   const item = document.createElement('li')
-  if (option.count === 0 && option.id !== DEFAULT_PONY_ID) item.className = 'is-missing'
+  // Сіра — лише та, що стоїть на полі: решта в меню і так своя.
   if (option.placedAt) item.className = 'is-missing'
 
   const button = document.createElement('button')
@@ -100,7 +99,8 @@ function renderOption(option: CharacterOption, current: string, onPick: (id: str
   count.className = 'char-count'
   count.textContent = option.placedAt
     ? 'на полі: ' + option.placedAt
-    : option.id === DEFAULT_PONY_ID ? '' : option.count > 0 ? option.count + '×' : 'не вибита'
+    : option.count > 0 ? option.count + '×'
+    : option.id === STARTER_PONY_ID ? 'подарунок' : ''
 
   button.append(name, count)
   button.addEventListener('click', () => onPick(option.id))

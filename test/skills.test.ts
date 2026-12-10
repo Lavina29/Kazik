@@ -8,7 +8,7 @@ import { skillNodes } from '../src/ponies/catalog.js'
 import { Pony } from '../src/ponies/pony.js'
 import { nodeCost, permanentBonuses } from '../src/ponies/power.js'
 import { classBranches, harmonyBranch, personalBranch } from '../src/ponies/trees.js'
-import '../src/ponies/roster.js'
+import { STARTER_PONY_ID } from '../src/ponies/roster.js'
 
 /** Гра з грошима, матеріалами й без випадковості: random() === 1 — ні критів, ні щасливих Іскор. */
 function richGame(character?: string): PonyClicker {
@@ -284,6 +284,27 @@ describe('древо навичок', () => {
       assert.strictEqual(game.canPull(), false)
       assert.strictEqual(game.payForPull(), false)
       assert.strictEqual(game.sparksOfFriendship, 0)
+    })
+  })
+
+  describe('стартова поні', () => {
+    it('нова гра починається з подарованої поні, а не «без класу»', () => {
+      const game = new PonyClicker()
+      assert.strictEqual(game.characterId, STARTER_PONY_ID)
+      assert.strictEqual(game.pony?.id, STARTER_PONY_ID)
+      assert.ok(game.ultimate, 'у стартової поні є ульта')
+    })
+
+    it('подарунок не з\'їдає знижку новачка', () => {
+      const game = new PonyClicker()
+      assert.strictEqual(game.hasNewbieDiscount, true, 'нікого ще не вибито — знижка на місці')
+      assert.strictEqual(game.pullCost, NEWBIE_PULL_COST_SPARKS)
+    })
+
+    it('порожнє збереження теж дає стартову поні', () => {
+      const game = new PonyClicker()
+      game.loadState({})
+      assert.strictEqual(game.characterId, STARTER_PONY_ID)
     })
   })
 

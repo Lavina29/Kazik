@@ -2,6 +2,7 @@
 
 import type { PullOutcome } from '../gacha/drop.js'
 import { formerNames } from '../ponies/legacy.js'
+import { STARTER_PONY_ID } from '../ponies/roster.js'
 import type { Rarity } from '../ponies/pony.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
@@ -107,6 +108,7 @@ function renderEntry(entry: CollectionEntry): HTMLLIElement {
   // Склад колись перейменували: підкажемо, ким ця поні була раніше.
   const former = formerNames(entry.id)
   item.title = (entry.standart ? 'стандартний' : 'банерний')
+    + (entry.id === STARTER_PONY_ID ? ' · подарунок новачкові' : '')
     + (former.length ? ' · раніше ' + former.join(', ') : '')
 
   const name = document.createElement('span')
