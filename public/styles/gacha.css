@@ -107,10 +107,8 @@ button.ghost { background: transparent; }
   inset: 0;
   z-index: 50;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
   background: radial-gradient(circle at 50% 46%, #2a1f47 0%, #120d20 72%);
   cursor: pointer;
   user-select: none;
@@ -209,9 +207,12 @@ button.ghost { background: transparent; }
   text-shadow: 0 0 18px var(--rarity);
 }
 
+/* Підказка живе в кутку, щоб не займати місце під поні. */
 .reveal-hint {
+  position: absolute;
+  top: 16px;
+  right: 20px;
   margin: 0;
-  min-height: 1.4em;
   font-size: 13px;
   color: #a996c9;
 }
