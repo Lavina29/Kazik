@@ -5,8 +5,9 @@ import { formerNames } from '../ponies/legacy.js'
 import type { Rarity } from '../ponies/pony.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
+import { stoneUrl } from '../materials/catalog.js'
 import type { CollectionEntry, HistoryStats } from '../history/types.js'
-import { el } from '../shared/dom.js'
+import { el, iconImage } from '../shared/dom.js'
 import { formatNumber } from '../shared/format.js'
 
 /** Клас за рідкістю — кольори лежать у styles/gacha.css */
@@ -54,7 +55,15 @@ export function createBanerView(): BanerView {
       output.className = outcome.kind === 'pony'
         ? 'result ' + RARITY_CLASS[outcome.pony.rarity]
         : 'result is-material'
-      output.textContent = formatPull(outcome)
+      // Матеріалу ставимо його камінець — той самий, що літав на орбіті.
+      if (outcome.kind === 'material') {
+        output.replaceChildren(
+          iconImage(stoneUrl(outcome.material), outcome.material.name),
+          ' ' + formatPull(outcome),
+        )
+      } else {
+        output.textContent = formatPull(outcome)
+      }
     },
 
     showPity(baner) {

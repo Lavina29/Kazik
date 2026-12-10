@@ -23,7 +23,7 @@
 }
 /* Матеріал обраної поні — той, яким вона качається. */
 .material.is-own { border-color: var(--accent2); background: #fff7fd; }
-.material-icon { font-size: 1.1rem; }
+.material-icon { flex: none; }
 .material-name { flex: 1; }
 .material b { font-variant-numeric: tabular-nums; }
 
@@ -147,3 +147,11 @@
   opacity: .75;
   margin-left: 4px;
 }
+
+/* Камінець матеріалу замість емодзі — у рядку з текстом і на плитці. */
+.icon-stone {
+  height: 1.15em;
+  width: auto;
+  vertical-align: -.22em;
+}
+.material .icon-stone { height: 1.5em; vertical-align: middle; }

@@ -6,6 +6,7 @@
    стилі — у styles/gacha.css. */
 
 import type { PullOutcome } from '../gacha/drop.js'
+import { stoneUrl } from '../materials/catalog.js'
 import { el } from '../shared/dom.js'
 
 /** Кольори рідкості — ті самі, що й у списку колекції. */
@@ -36,9 +37,9 @@ export interface Reveal {
 /** Те, що заставка показує в кінці: колір, малюнок і підпис. */
 interface Prize {
   color: string
-  /** малюнок поні; у матеріалу його немає ніколи */
+  /** малюнок: арт поні або камінець матеріалу */
   art?: string
-  /** запасний значок: у матеріалу — завжди, у поні — якщо малюнок не знайшовся */
+  /** запасний значок, якщо малюнок не знайшовся */
   emoji: string
   caption: string
 }
@@ -47,7 +48,9 @@ function prizeOf(outcome: PullOutcome): Prize {
   if (outcome.kind === 'material') {
     return {
       color: MATERIAL_COLOR,
-      emoji: outcome.material.icon,
+      // Той самий камінець, що й на орбіті, — тільки великий і по центру.
+      art: stoneUrl(outcome.material),
+      emoji: '✦',
       caption: `${outcome.material.name} ×${outcome.amount}`,
     }
   }

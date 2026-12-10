@@ -13,3 +13,12 @@ export function child<T extends HTMLElement = HTMLElement>(parent: HTMLElement, 
   if (!node) throw new Error('Не знайдено «' + selector + '» усередині елемента')
   return node
 }
+
+/** Маленька картинка замість значка — щоб стояла в рядку поруч із текстом. */
+export function iconImage(src: string, alt = ''): HTMLImageElement {
+  const image = document.createElement('img')
+  image.className = 'icon-stone'
+  image.src = src
+  image.alt = alt
+  return image
+}

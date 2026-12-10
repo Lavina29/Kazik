@@ -216,3 +216,10 @@ button.ghost { background: transparent; }
   font-size: 13px;
   color: #a996c9;
 }
+
+/* Камінець матеріалу в рядку результату. */
+.icon-stone {
+  height: 1.2em;
+  width: auto;
+  vertical-align: -.24em;
+}
