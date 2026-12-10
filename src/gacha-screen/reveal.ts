@@ -12,9 +12,11 @@ import { el } from '../shared/dom.js'
 const RARITY_COLOR: Record<number, string> = { 5: '#f5b82e', 4: '#c08bff' }
 const MATERIAL_COLOR = '#7fd8c0'
 
-/** Поні, яким уже намальовано арт: файл лежить у public/img/ponies/<ім'я>.png
-    Додаєш малюнок — додаєш сюди ім'я, і заставка покаже його замість значка класу. */
-const PONY_ART = new Set(['Fallenstar'])
+/** Файл арта за іменем поні: «Velvet Rose» -> img/ponies/velvet-rose.png
+    Списку вести не треба: поклав малюнок під такою назвою — і він з'явився.
+    Файла немає — заставка мовчки покаже значок класу (див. обробник error). */
+const artUrl = (name: string): string =>
+  'img/ponies/' + name.toLowerCase().replace(/\s+/g, '-') + '.png'
 
 /** У скільки разів заставка прискорюється, коли її просять пропустити. */
 const SKIP_RATE = 14
@@ -31,16 +33,15 @@ export interface Reveal {
   preview(name: string): Promise<void>
 }
 
-/** Те, що заставка показує в кінці: колір, малюнок (або значок) і підпис. */
+/** Те, що заставка показує в кінці: колір, малюнок і підпис. */
 interface Prize {
   color: string
+  /** малюнок поні; у матеріалу його немає ніколи */
   art?: string
-  emoji?: string
+  /** запасний значок: у матеріалу — завжди, у поні — якщо малюнок не знайшовся */
+  emoji: string
   caption: string
 }
-
-const artOf = (name: string): string | undefined =>
-  PONY_ART.has(name) ? 'img/ponies/' + name + '.png' : undefined
 
 function prizeOf(outcome: PullOutcome): Prize {
   if (outcome.kind === 'material') {
@@ -51,12 +52,10 @@ function prizeOf(outcome: PullOutcome): Prize {
     }
   }
   const { pony } = outcome
-  const art = artOf(pony.name)
   return {
     color: RARITY_COLOR[pony.rarity] ?? MATERIAL_COLOR,
-    art,
-    // Поки арта немає — великий значок класу замість нього.
-    emoji: art ? undefined : pony.icon,
+    art: artUrl(pony.name),
+    emoji: pony.icon,
     caption: `${'★'.repeat(pony.rarity)} ${pony.name}`,
   }
 }
@@ -116,6 +115,14 @@ export function createReveal(): Reveal {
     return anim.finished.then(() => { live = live.filter(other => other !== anim) })
   }
 
+  // Малюнка за таким іменем немає — показуємо значок класу замість зламаної
+  // картинки. Джерело ставиться до орбіти, тож помилка встигає спрацювати
+  // задовго до того, як приз з'явиться на очах.
+  art.addEventListener('error', () => {
+    art.hidden = true
+    emoji.hidden = false
+  })
+
   // Клік під час заставки не обриває її, а домотує — тому нічого не ламається.
   overlay.addEventListener('click', () => {
     for (const anim of live) anim.playbackRate = SKIP_RATE
@@ -140,8 +147,8 @@ export function createReveal(): Reveal {
       art.hidden = true
       art.removeAttribute('src')
     }
-    emoji.textContent = prizeInfo.emoji ?? ''
-    emoji.hidden = !prizeInfo.emoji
+    emoji.textContent = prizeInfo.emoji
+    emoji.hidden = Boolean(prizeInfo.art)
     caption.textContent = prizeInfo.caption
 
     overlay.hidden = false
@@ -166,8 +173,8 @@ export function createReveal(): Reveal {
     play: outcome => show(prizeOf(outcome)),
     preview: name => show({
       color: RARITY_COLOR[5]!,
-      art: artOf(name),
-      emoji: artOf(name) ? undefined : '🦄',
+      art: artUrl(name),
+      emoji: '🦄',
       caption: '★★★★★ ' + name,
     }),
   }

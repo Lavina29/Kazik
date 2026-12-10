@@ -2,7 +2,7 @@
 
 import type { PullOutcome } from "./drop.js"
 
-/** Один крут одним рядком: «5★ Mari (Єдиноріг) — банерна» або «3★ 🪶 Хмарне перо ×12». */
+/** Один крут одним рядком: «5★ Fallenstar (Єдиноріг) — банерна» або «3★ 🪶 Хмарне перо ×12». */
 export const formatPull = (outcome: PullOutcome): string => {
     if (outcome.kind === "material") {
         return `3★ ${outcome.material.icon} ${outcome.material.name} ×${outcome.amount}`

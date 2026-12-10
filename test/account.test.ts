@@ -64,17 +64,17 @@ describe('account', () => {
 
     describe('mergeHistories', () => {
         it('об’єднує без дублікатів і за часом', () => {
-            const local = [record(3, 'Mari'), record(1, 'Artem')]
-            const remote = [record(1, 'Artem'), record(2, 'Misha')]
+            const local = [record(3, 'Fallenstar'), record(1, 'Honey Drizzle')]
+            const remote = [record(1, 'Honey Drizzle'), record(2, 'Velvet Rose')]
             const merge = mergeHistories(local, remote)
 
             assert.deepStrictEqual(merge.merged.map(r => r.at), [1, 2, 3])
-            assert.deepStrictEqual(merge.missingLocally.map(r => r.name), ['Misha'])
-            assert.deepStrictEqual(merge.missingRemotely.map(r => r.name), ['Mari'])
+            assert.deepStrictEqual(merge.missingLocally.map(r => r.name), ['Velvet Rose'])
+            assert.deepStrictEqual(merge.missingRemotely.map(r => r.name), ['Fallenstar'])
         })
 
         it('однакові списки нічого не міняють', () => {
-            const same = [record(1, 'Mari')]
+            const same = [record(1, 'Fallenstar')]
             const merge = mergeHistories(same, [...same])
             assert.strictEqual(merge.missingLocally.length, 0)
             assert.strictEqual(merge.missingRemotely.length, 0)
@@ -114,19 +114,19 @@ describe('account', () => {
         }
 
         it('доливає хмарні записи локально й навпаки', async () => {
-            const store = memoryStore([record(3, 'Mari')])
-            const remote = fakeRemote([record(1, 'Artem')])
+            const store = memoryStore([record(3, 'Fallenstar')])
+            const remote = fakeRemote([record(1, 'Honey Drizzle')])
 
             const result = await syncHistory(store, remote.api, 'user-1')
 
             assert.deepStrictEqual(result, { downloaded: 1, uploaded: 1, total: 2 })
             assert.deepStrictEqual(store.load().map(r => r.at), [1, 3])
-            assert.deepStrictEqual(remote.peek().map(r => r.name).sort(), ['Artem', 'Mari'])
+            assert.deepStrictEqual(remote.peek().map(r => r.name).sort(), ['Fallenstar', 'Honey Drizzle'])
         })
 
         it('повторний запуск нічого не дублює', async () => {
-            const store = memoryStore([record(1, 'Artem')])
-            const remote = fakeRemote([record(1, 'Artem')])
+            const store = memoryStore([record(1, 'Honey Drizzle')])
+            const remote = fakeRemote([record(1, 'Honey Drizzle')])
 
             const result = await syncHistory(store, remote.api, 'user-1')
             assert.deepStrictEqual(result, { downloaded: 0, uploaded: 0, total: 1 })

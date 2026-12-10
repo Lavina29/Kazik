@@ -7,7 +7,7 @@ import { buildCollection, historyStats, recordPull, recordPulls, toRecord } from
 import { createFileStore } from '../src/history/fileStore.js'
 import { parseRecords } from '../src/history/parse.js'
 
-const mari = roster[0]      // 5★ банерна
+const fallenstar = roster[0]      // 5★ банерна
 const artem = roster[1]     // 5★ стандартний
 
 describe('history', () => {
@@ -23,18 +23,18 @@ describe('history', () => {
         })
 
         it('пропускає биті записи, лишає цілі', () => {
-            const text = JSON.stringify([toRecord(mari, 1), { name: 'X' }, null, toRecord(artem, 2)])
-            assert.deepStrictEqual(parseRecords(text).map(r => r.name), ['Mari', 'Artem'])
+            const text = JSON.stringify([toRecord(fallenstar, 1), { name: 'X' }, null, toRecord(artem, 2)])
+            assert.deepStrictEqual(parseRecords(text).map(r => r.name), ['Fallenstar', 'Honey Drizzle'])
         })
     })
 
     describe('buildCollection', () => {
         it('рахує, скільки разів випав кожен персонаж', () => {
-            const records = [toRecord(mari, 1), toRecord(mari, 5), toRecord(artem, 3)]
+            const records = [toRecord(fallenstar, 1), toRecord(fallenstar, 5), toRecord(artem, 3)]
             const byName = new Map(buildCollection(records).map(e => [e.name, e]))
-            assert.strictEqual(byName.get('Mari')?.count, 2)
-            assert.strictEqual(byName.get('Mari')?.lastAt, 5)
-            assert.strictEqual(byName.get('Artem')?.count, 1)
+            assert.strictEqual(byName.get('Fallenstar')?.count, 2)
+            assert.strictEqual(byName.get('Fallenstar')?.lastAt, 5)
+            assert.strictEqual(byName.get('Honey Drizzle')?.count, 1)
         })
 
         it('показує всіх персонажів програми, навіть не вибитих', () => {
@@ -52,7 +52,7 @@ describe('history', () => {
 
     describe('historyStats', () => {
         it('рахує підсумки за рідкістю та зібраних', () => {
-            const stats = historyStats([toRecord(mari, 1), toRecord(mari, 2), toRecord(roster[3], 3)])
+            const stats = historyStats([toRecord(fallenstar, 1), toRecord(fallenstar, 2), toRecord(roster[3], 3)])
             assert.deepStrictEqual(stats, { total: 3, five: 2, four: 1, collected: 2 })
         })
     })
@@ -73,9 +73,9 @@ describe('history', () => {
 
         it('записує й читає назад, створюючи теку', () => {
             const store = createFileStore(file)
-            recordPull(store, mari)
+            recordPull(store, fallenstar)
             recordPull(store, artem)
-            assert.deepStrictEqual(store.load().map(r => r.name), ['Mari', 'Artem'])
+            assert.deepStrictEqual(store.load().map(r => r.name), ['Fallenstar', 'Honey Drizzle'])
         })
 
         it('порожній крут не потрапляє в історію', () => {
@@ -86,14 +86,14 @@ describe('history', () => {
 
         it('серія крутів дописується пачкою', () => {
             const store = createFileStore(file)
-            recordPull(store, mari)
-            recordPulls(store, [artem, undefined, mari])
-            assert.deepStrictEqual(store.load().map(r => r.name), ['Mari', 'Artem', 'Mari'])
+            recordPull(store, fallenstar)
+            recordPulls(store, [artem, undefined, fallenstar])
+            assert.deepStrictEqual(store.load().map(r => r.name), ['Fallenstar', 'Honey Drizzle', 'Fallenstar'])
         })
 
         it('clear() лишає порожню історію', () => {
             const store = createFileStore(file)
-            recordPulls(store, [mari, artem])
+            recordPulls(store, [fallenstar, artem])
             store.clear()
             assert.deepStrictEqual(store.load(), [])
         })
