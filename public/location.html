@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="styles/cursor.css">
 <link rel="stylesheet" href="styles/fonts.css">
 <link rel="stylesheet" href="styles/account.css">
+<link rel="stylesheet" href="styles/help.css">
 <link rel="stylesheet" href="styles/locations.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
@@ -45,6 +46,7 @@
   <header class="parchment loc-bar" id="accountBar">
     <a class="nav-link" href="locations.html">← Карта</a>
     <h1 id="locTitle"></h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як працюють локації" title="Як працюють локації">?</button>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
   </header>
@@ -103,6 +105,9 @@
     <h4>Усі поля разом</h4>
     <p class="loc-sum" id="buffTotal"></p>
   </aside>
+
+  <!-- Вікно довідки наповнює ui/help.ts. -->
+  <dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
 </div>
 
 </body>
