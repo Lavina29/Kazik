@@ -62,7 +62,6 @@ async function startLocations(userId: string): Promise<void> {
   let hover: Cell | null = null
   let status = HINT
 
-  createHelp()
   const drawers = createDrawers([
     { tab: 'switchTab', panel: 'switchDrawer' },
     { tab: 'buffTab', panel: 'buffDrawer' },
@@ -217,5 +216,6 @@ async function startLocations(userId: string): Promise<void> {
   })
 
   refresh()
+  createHelp()
 }
 

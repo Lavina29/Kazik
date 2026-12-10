@@ -36,7 +36,12 @@ createServer(async (request, response) => {
 
   try {
     const body = await readFile(filePath)
-    response.writeHead(200, { 'Content-Type': MIME[extname(filePath)] ?? 'application/octet-stream' })
+    // no-store: інакше браузер підмішує стару сторінку до свіжого скрипта,
+    // і виходить сторінка-франкенштейн, яку не видно з першого погляду.
+    response.writeHead(200, {
+      'Content-Type': MIME[extname(filePath)] ?? 'application/octet-stream',
+      'Cache-Control': 'no-store',
+    })
     response.end(body)
   } catch {
     response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' })
