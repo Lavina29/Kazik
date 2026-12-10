@@ -119,7 +119,7 @@
   font: inherit;
   font-weight: bold;
   color: #fff;
-  cursor: var(--cursor-pointer);
+  cursor: var(--cursor);
   background: linear-gradient(90deg, var(--accent2), var(--gold));
   box-shadow: 0 4px 12px rgba(255, 110, 199, .35);
 }
