@@ -90,6 +90,21 @@ const PRIZE_IN: Keyframe[] = [
   { transform: 'translateY(0) scale(1)', opacity: 1 },
 ]
 
+/** Одна фаза заставки: що, коли й доки рухається. */
+interface Phase {
+  node: Element
+  frames: Keyframe[]
+  delayMs: number
+  durationMs: number
+  /**
+   * `both` — кадр «до початку» тримається з першої ж мілісекунди, тому приз
+   * не може блимнути, доки черга не дійшла до нього. Друга анімація того
+   * самого елемента бере `forwards`, інакше вона перебила б першу ще до свого
+   * початку (обидві створені в один тік, виграє пізніша).
+   */
+  fill: FillMode
+}
+
 export function createReveal(): Reveal {
   const overlay = el('reveal')
   const orbit = el('revealOrbit')
@@ -101,42 +116,40 @@ export function createReveal(): Reveal {
   const caption = el('revealName')
   const hint = el('revealHint')
 
+  /* Уся заставка — один розклад: фази не чекають одна одну через проміси,
+     а стоять на спільній шкалі часу. Тому пропуск прискорює їх усі разом
+     і приз не може випередити камінці. */
+  const phases: readonly Phase[] = [
+    { node: orbit, frames: SPIN, delayMs: 0, durationMs: SPIN_MS, fill: 'both' },
+    { node: flash, frames: FLASH, delayMs: SPIN_MS, durationMs: BURST_MS, fill: 'both' },
+    { node: core, frames: CORE_IN, delayMs: SPIN_MS, durationMs: BURST_MS, fill: 'both' },
+    { node: core, frames: CORE_OUT, delayMs: SPIN_MS + BURST_MS, durationMs: PRIZE_MS, fill: 'forwards' },
+    { node: prize, frames: PRIZE_IN, delayMs: SPIN_MS + BURST_MS, durationMs: PRIZE_MS, fill: 'both' },
+  ]
+
   // Поважаємо системне «менше руху»: тоді приз показується одразу.
   const calm = matchMedia('(prefers-reduced-motion: reduce)')
-  let live: Animation[] = []
-
-  const animate = (node: Element, frames: Keyframe[], durationMs: number): Promise<void> => {
-    const anim = node.animate(frames, {
-      duration: calm.matches ? 1 : durationMs,
-      fill: 'forwards',
-      easing: 'linear',
-    })
-    live.push(anim)
-    return anim.finished.then(() => { live = live.filter(other => other !== anim) })
-  }
+  let running: Animation[] = []
+  /** Номер показу: новіший скасовує старіший, і той тихо виходить. */
+  let latest = 0
 
   // Малюнка за таким іменем немає — показуємо значок класу замість зламаної
   // картинки. Джерело ставиться до орбіти, тож помилка встигає спрацювати
-  // задовго до того, як приз з'явиться на очах.
+  // задовго до того, як приз зʼявиться на очах.
   art.addEventListener('error', () => {
     art.hidden = true
     emoji.hidden = false
   })
 
-  // Клік під час заставки не обриває її, а домотує — тому нічого не ламається.
+  // Клік не обриває заставку, а домотує її цілком — разом з усіма фазами.
   overlay.addEventListener('click', () => {
-    for (const anim of live) anim.playbackRate = SKIP_RATE
+    for (const anim of running) anim.playbackRate = SKIP_RATE
   })
 
-  const reset = (): void => {
-    live = []
-    for (const node of [orbit, core, flash, prize]) {
-      for (const anim of node.getAnimations()) anim.cancel()
-    }
-  }
-
   async function show(prizeInfo: Prize): Promise<void> {
-    reset()
+    const mine = ++latest
+    for (const anim of running) anim.cancel()
+
     overlay.style.setProperty('--rarity', prizeInfo.color)
 
     // Джерело ставимо до анімації — за дві секунди орбіти малюнок встигає завантажитись.
@@ -154,18 +167,20 @@ export function createReveal(): Reveal {
     overlay.hidden = false
     hint.textContent = 'Клік — пропустити'
 
-    await animate(orbit, SPIN, SPIN_MS)
-    await Promise.all([
-      animate(flash, FLASH, BURST_MS),
-      animate(core, CORE_IN, BURST_MS),
-    ])
-    await Promise.all([
-      animate(core, CORE_OUT, PRIZE_MS),
-      animate(prize, PRIZE_IN, PRIZE_MS),
-    ])
+    running = phases.map(phase => phase.node.animate(phase.frames, {
+      delay: calm.matches ? 0 : phase.delayMs,
+      duration: calm.matches ? 1 : phase.durationMs,
+      fill: phase.fill,
+      easing: 'linear',
+    }))
+
+    // Скасування попереднього показу відхиляє його проміси — це не помилка.
+    await Promise.all(running.map(anim => anim.finished)).catch(() => {})
+    if (mine !== latest) return
 
     hint.textContent = 'Клік — далі'
     await new Promise<void>(resolve => overlay.addEventListener('click', () => resolve(), { once: true }))
+    if (mine !== latest) return
     overlay.hidden = true
   }
 
