@@ -173,13 +173,13 @@ h1, h2, h3, h4, .font-head {
   border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px;
   cursor: var(--cursor);
 }
-.parch-button:hover,
+.parch-button:hover:not(:disabled),
 .nav-link:hover,
 .button-link:hover,
 .account-bar button:hover,
 .drawer-close:hover,
 .help-close:hover,
-.page-bar button:hover { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
+.page-bar button:hover:not(:disabled) { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
 
 .parch-button:disabled, .page-bar button:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -447,3 +447,70 @@ body.legacy {
 .legacy h4 { margin: 14px 0 8px; font-size: .95rem; }
 
 .note { font-size: .8rem; color: #6b4a80; margin: 0 0 10px; }
+
+/* Вибір поні: кнопка з іменем і список під нею. Шар спільний для клікера
+   й древа навичок, тому живе тут, а не в styles/click-zone.css: древо його
+   більше не підключає. Піде разом з рештою «ТИМЧАСОВОГО».
+   У клікері кнопка висить над єдинорогом, у древі стоїть у рядку
+   заголовка — туди її переставляє .character--inline зі skills.css. */
+
+/* --- Меню персонажів (поки змінює лише ім'я) --- */
+.character {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+}
+
+.character-toggle {
+  border: 2px solid #eadcff;
+  background: #fff;
+  color: var(--text);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font: inherit;
+  font-weight: bold;
+  font-size: .9rem;
+  cursor: var(--cursor);
+}
+.character-toggle:hover { border-color: var(--accent); }
+
+.character-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  min-width: 190px;
+  max-height: 240px;
+  overflow-y: auto;
+  background: #fff;
+  border: 2px solid #eadcff;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(120, 60, 160, .2);
+}
+.character-menu[hidden] { display: none; }
+
+.character-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: .88rem;
+  text-align: left;
+  cursor: var(--cursor);
+}
+.character-menu button:hover { background: #f4ecff; }
+.character-menu button[aria-selected="true"] { background: #eadcff; font-weight: bold; }
+/* Ще не вибитий на банері. */
+.character-menu li.is-missing button { opacity: .5; }
+.character-menu .char-count { color: #8f7fb0; font-size: .8rem; }
