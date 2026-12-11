@@ -7,19 +7,13 @@
 
 import type { PullOutcome } from '../gacha/drop.js'
 import { stoneUrl } from '../materials/catalog.js'
+import { ponyArtUrl } from '../ponies/art.js'
 import { ponyNameOf } from '../ponies/pony.js'
 import { el } from '../shared/dom.js'
 
 /** Кольори рідкості — ті самі, що й у списку колекції. */
 const RARITY_COLOR: Record<number, string> = { 5: '#f5b82e', 4: '#c08bff' }
 const MATERIAL_COLOR = '#7fd8c0'
-
-/** Файл арта за постійним id поні: 'velvet' -> img/ponies/velvet.png
-    Саме за id, а не за іменем: підпис поні вільно переписують, і арт від
-    цього губитись не повинен. Списку вести не треба — поклав малюнок під
-    таким іменем, і він зʼявився. Файла немає — заставка мовчки покаже
-    значок класу (див. обробник error). */
-const artUrl = (ponyId: string): string => 'img/ponies/' + ponyId + '.png'
 
 /** У скільки разів заставка прискорюється, коли її просять пропустити. */
 const SKIP_RATE = 14
@@ -59,7 +53,7 @@ function prizeOf(outcome: PullOutcome): Prize {
   const { pony } = outcome
   return {
     color: RARITY_COLOR[pony.rarity] ?? MATERIAL_COLOR,
-    art: artUrl(pony.id),
+    art: ponyArtUrl(pony.id),
     fallback: '★'.repeat(pony.rarity),
     caption: `${'★'.repeat(pony.rarity)} ${pony.name}`,
   }
@@ -193,7 +187,7 @@ export function createReveal(): Reveal {
     play: outcome => show(prizeOf(outcome)),
     preview: ponyId => show({
       color: RARITY_COLOR[5]!,
-      art: artUrl(ponyId),
+      art: ponyArtUrl(ponyId),
       fallback: '★★★★★',
       caption: '★★★★★ ' + ponyNameOf(ponyId),
     }),

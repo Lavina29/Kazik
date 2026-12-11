@@ -12,16 +12,19 @@ export interface Drawers {
   closeAll(): void
 }
 
+/** Хто кого відкриває: id вкладки та id шухляди. */
+export interface DrawerPair {
+  tab: string
+  panel: string
+}
+
 interface Panel {
   tab: HTMLElement
   panel: HTMLElement
 }
 
-/**
- * Зв'язати вкладки, шухляди й затемнення під ними.
- * @param pairs id вкладки та id шухляди
- */
-export function createDrawers(pairs: readonly { tab: string; panel: string }[]): Drawers {
+/** Зв'язати вкладки, шухляди й затемнення під ними. */
+export function createDrawers(pairs: readonly DrawerPair[]): Drawers {
   const veil = el<HTMLButtonElement>('drawerVeil')
   const items: Panel[] = pairs.map(pair => ({ tab: el(pair.tab), panel: el(pair.panel) }))
 

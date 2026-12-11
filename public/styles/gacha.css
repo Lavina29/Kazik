@@ -1,109 +1,282 @@
-/* Вікно банера: темна тема, окрема від клікера. */
+/* Банер — сторінка молитви Древу.
 
-html, body { margin: 0; height: 100%; }
+   Малюнок Древа лежить на весь екран, а гра стоїть на ньому склом і
+   пергаментом із theme.css. Своє тут лише розкладка: картка банера,
+   склад із підвищеним шансом, смужка крутки й шухляда історії.
 
-body {
+   Колір розділу — бузковий кристал Древа; від нього світяться рамки. */
+
+:root { --accent: #8f7fd8; }
+
+/* Малюнок Древа темніший за карту, тому вуаль менша — інакше чорно. */
+body { --veil: .34; --glass: .52; }
+
+.gacha-page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px 20px;
   display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gacha-page[hidden] { display: none; }
+
+/* --- Верхня стрічка --- */
+
+.page-bar h1 { font-size: 1.9rem; }
+
+/* Гаманець: скільки Іскор зараз на руках. */
+.purse {
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  font-size: 1rem;
+  background: linear-gradient(180deg, #fffaea, var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+
+/* --- Картка банера --- */
+
+.gacha-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   justify-content: center;
-  background: #1b1430;
-  color: #f0e7ff;
-  font: 14px/1.6 system-ui, sans-serif;
+  gap: 14px;
 }
 
-.card {
-  width: min(560px, 86vw);
-  padding: 28px 32px;
-  text-align: center;
-  background: #211a33;
-  border: 1px solid #4a3a6e;
-  border-radius: 12px;
-}
-.card[hidden] { display: none; }
-
-h1 { margin: 0 0 4px; font-size: 20px; }
-
-.muted { color: #a996c9; }
-/* Числа в тексті банера: Cormorant Garamond Italic, як і на решті сторінок. */
-.muted b,
-.muted strong {
-  font-family: 'Cormorant Garamond', 'Trebuchet MS', system-ui, sans-serif;
-  font-style: italic;
-  font-variant-numeric: tabular-nums;
+.banner-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 18px;
+  align-items: center;
+  padding: 20px 22px;
 }
 
-.slot {
-  margin: 22px 0;
-  padding: 36px 16px;
-  border: 1px dashed #4a3a6e;
-  border-radius: 10px;
-  color: #8f7fb0;
+.banner-kicker {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 12px;
+  color: #2a1b3d;
+  font-size: .74rem;
+  background: linear-gradient(180deg, #e3d7ff, #b9a6ee);
+  border-radius: 999px;
 }
 
-/* Результат крута: колір підказує рідкість. */
-/* Підказка про знижку новачка — помітна, але не кричить. */
-.newbie-hint {
-  margin: 6px 0 0;
+.banner-title {
+  margin: 0 0 12px;
+  font-size: 2rem;
+  line-height: 1.15;
+  color: var(--parch-light);
+  text-shadow: 0 2px 14px rgba(0, 0, 0, .6);
+}
+.banner-title span { color: #cbb6ff; }
+
+/* Головне правило банера — помітною плашкою, як у референсі. */
+.banner-rule {
+  margin: 0 0 10px;
   padding: 8px 12px;
-  border-radius: 12px;
-  border: 1px solid #4e3a74;
-  background: #2b2042;
-  color: #ffd98a;
-  font-size: .85rem;
+  font-size: .86rem;
+  background: linear-gradient(180deg, rgba(143, 127, 216, .9), rgba(98, 82, 170, .9));
+  border-radius: 10px 8px 11px 9px / 9px 11px 8px 10px;
+}
+
+.banner-lead { margin: 0 0 10px; font-size: .84rem; color: #d8cdf0; }
+
+.banner-pity {
+  margin: 0;
+  font-size: .78rem;
+  color: #b7a9d8;
+}
+
+.newbie-hint {
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  font-size: .82rem;
+  color: #3a2b10;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border-radius: 10px 8px 11px 9px / 9px 11px 8px 10px;
 }
 .newbie-hint[hidden] { display: none; }
 
-.result { margin: 18px 0 0; min-height: 1.6em; }
-.result.is-five { color: #f5b82e; font-weight: bold; }
-.result.is-four { color: #c08bff; }
-/* 3★ — матеріал прокачки: не персонаж, але й не порожньо. */
-.result.is-material { color: #7fd8c0; }
+/* --- Склад банера --- */
+/* Одна подієва 5★ велика, дві 4★ поруч меншими — щоб було видно, хто
+   головний. Картки малює view.ts із ростера. */
 
-#status { display: block; margin-top: 14px; font-size: 12px; }
+.banner-cast {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 10px;
+  align-items: stretch;
+}
+.cast-side { display: grid; gap: 10px; }
 
-button {
+.cast {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 120px;
+  padding: 8px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(40, 30, 64, .5), rgba(20, 14, 34, .75));
+  border: 1px solid var(--parch-edge);
+  border-radius: 14px 10px 16px 12px / 12px 16px 10px 14px;
+  box-shadow: inset 0 0 26px rgba(0, 0, 0, .45);
+}
+.cast-main { min-height: 260px; }
+
+/* Сяйво за поні — кольором рідкості, щоб 5★ читалась одразу. */
+.cast::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 118%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, var(--glow) 0%, transparent 62%);
+  opacity: .5;
+}
+.cast.is-five { --glow: #f5b82e; }
+.cast.is-four { --glow: #c08bff; }
+
+.cast img {
+  position: relative;
+  width: auto;
+  max-width: 92%;
+  max-height: 180px;
+  margin-bottom: 4px;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .6));
+}
+.cast-side .cast img { max-height: 96px; }
+
+.cast-name {
+  position: relative;
+  padding: 2px 10px;
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-size: .86rem;
+  white-space: nowrap;
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 999px;
+}
+.cast-side .cast-name { font-size: .72rem; }
+
+.cast-stars {
+  position: relative;
+  margin-top: 3px;
+  font-size: .74rem;
+  letter-spacing: .08em;
+  color: #f5b82e;
+}
+.cast.is-four .cast-stars { color: #c08bff; }
+
+/* Позначка «UP!» на подієвій поні — як у референсі. */
+.cast-up {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 1px 9px;
+  color: #fff;
+  font-family: var(--font-head);
+  font-size: .72rem;
+  background: linear-gradient(180deg, #ff9a53, #e4562c);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .5);
+}
+
+/* --- Смужка крутки --- */
+
+/* Малюнок на фоні — позиційований (z-index: 0), тому перекриває будь-що
+   непозиційоване поруч. Пергамент і скло з теми піднімають себе самі,
+   а цю смужку треба підняти руками. */
+.pull-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.result {
+  flex: 0 1 auto;
+  max-width: 680px;
+  margin: 0;
   padding: 8px 18px;
-  background: #3a2d5c;
-  color: inherit;
-  border: 1px solid #4a3a6e;
-  border-radius: 6px;
+  font-size: .9rem;
+  text-align: center;
+}
+.result.is-five { color: #9a6b00; font-weight: 600; }
+.result.is-four { color: #6b3fa0; font-weight: 600; }
+.result.is-material { color: #2c6b5c; }
+
+.pull-button {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 11px 26px;
+  color: var(--ink);
   font: inherit;
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border: 1px solid #b08a2c;
+  border-radius: 12px 10px 13px 11px / 11px 13px 10px 12px;
+  box-shadow: 0 6px 18px rgba(40, 28, 10, .45);
   cursor: var(--cursor);
 }
-button:hover { background: #4a3a6e; }
+.pull-button:hover:not(:disabled) { background: linear-gradient(180deg, #fff6cf, #f0d479); }
+.pull-button:disabled { opacity: .5; cursor: not-allowed; }
+.pull-price { font-family: var(--font-num); font-size: .95rem; }
 
-/* --- Колекція --- */
-.collection { margin: 22px 0 18px; text-align: left; }
-.collection h2 { margin: 0 0 8px; font-size: 14px; font-weight: bold; }
+/* --- Шухляда історії --- */
 
-.collection-list {
+.history-stats { margin: 0 0 10px; font-size: .8rem; color: var(--ink-soft); }
+
+.history-list {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
   gap: 4px;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
 }
 
-.collection-list li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 5px 10px;
-  border: 1px solid #4a3a6e;
-  border-radius: 6px;
-  font-size: 13px;
+.history-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 9px;
+  font-size: .82rem;
+  background: rgba(255, 255, 255, .35);
+  border: 1px solid var(--parch-edge);
+  border-radius: 8px 6px 9px 7px / 7px 9px 6px 8px;
 }
-/* Ще не випав — приглушений. */
-.collection-list li.is-missing { opacity: .45; }
-.collection-list li.is-five .char-name { color: #f5b82e; font-weight: bold; }
-.collection-list li.is-four .char-name { color: #c08bff; }
-.collection-list .char-count { color: #a996c9; }
+.history-row.is-five { background: linear-gradient(180deg, #ffeab4, #f7d98a); font-weight: 600; }
+.history-row.is-four { background: linear-gradient(180deg, #ece0ff, #d9c6f7); }
+.history-row .row-when { font-size: .72rem; color: var(--ink-soft); white-space: nowrap; }
+.history-row .row-what { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-row .row-star { font-size: .72rem; color: var(--ink-soft); }
 
-#historyStats { margin: 10px 0 0; font-size: 12px; }
+/* --- Вузькі екрани --- */
 
-.actions { display: flex; gap: 10px; justify-content: center; }
-button.ghost { background: transparent; }
+@media (max-width: 860px) {
+  .banner-card { grid-template-columns: 1fr; }
+  .banner-title { font-size: 1.5rem; }
+  .cast-main { min-height: 200px; }
+  .cast img { max-height: 140px; }
+}
 
 /* --- Заставка крутки --- */
 /* Колір рідкості приходить із reveal.ts у змінну --rarity, і від нього

@@ -3,6 +3,8 @@
 
 import { createAccount } from '../account/index.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
+import { createDrawers } from '../shared/ui/drawers.js'
+import { createNavDrawer } from '../shared/ui/nav.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import { el } from '../shared/dom.js'
 import type { PonyClicker } from './game/PonyClicker.js'
@@ -20,6 +22,7 @@ const account = createAccount()
 const { game, cloud } = createGameSession(account)
 
 createAccountBar(account, { beforeSignOut: () => cloud.flush() })
+createDrawers([createNavDrawer(), { tab: 'boostTab', panel: 'boostDrawer' }])
 requireSignIn(account, user => startPonyClicker(user.id))
 
 async function startPonyClicker(userId: string): Promise<void> {

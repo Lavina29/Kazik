@@ -1,8 +1,11 @@
 <!doctype html>
-<!-- Лише розмітка. Стилі — у styles/gacha.css, логіка — у src/gacha-screen/ (зібране до js/). -->
+<!-- Банер. Лише розмітка: стилі — styles/gacha.css, логіка — src/gacha-screen/.
+     Склад банера (хто зараз із підвищеним шансом) не вписаний руками —
+     його збирає view.ts із ростера, щоб картка не розходилася з ґачею. -->
 <html lang="uk">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Банер</title>
 <link rel="stylesheet" href="styles/theme.css">
 <link rel="stylesheet" href="styles/gacha.css">
@@ -32,36 +35,66 @@
   </div>
 </div>
 
-  <div class="card" id="app" hidden>
-  <div class="account-bar account-bar--dark" id="accountBar">
-    <a class="nav-link" href="index.html">← До клікера</a>
-    <a class="nav-link" href="skills.html">Навички</a>
-    <a class="nav-link" href="locations.html">Локації</a>
+<div class="gacha-page" id="app" hidden>
+  <div class="page-backdrop">
+    <img class="page-shot" src="img/bg/tree-of-harmony.png" alt="Древо Гармонії">
+  </div>
+
+  <header class="parchment page-bar" id="accountBar">
+    <h1>Молитва Древу</h1>
+    <!-- Скільки є й скільки коштує — найперше, на що дивляться перед круткою. -->
+    <span class="purse" id="purse">
+      <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби">
+      <b class="num" id="sparksLabel">0</b>
+    </span>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
-  </div>
-    <h1>Банер</h1>
-    <p class="muted">Крутіть банер: шанси, гарант і 50/50 рахує ґача з src/gacha.</p>
-    <p class="muted">Іскри Дружби: <b id="sparksLabel">0</b> · крутка коштує <b id="pullCost">—</b> <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби"> · на 3★ падає матеріал прокачки</p>
-    <p class="newbie-hint" id="pullDiscount" hidden></p>
+  </header>
 
-    <div class="slot">
-      <button id="pull" type="button">Pull</button>
-      <p id="output" class="result">Тут з'явиться результат</p>
-    </div>
+  <main class="gacha-main">
+    <!-- Картка банера: ліворуч умови, праворуч ті, у кого підвищений шанс. -->
+    <section class="glass banner-card">
+      <div class="banner-copy">
+        <p class="banner-kicker">Молитва Древу Гармонії</p>
+        <h2 class="banner-title">Світло <span>кристальних гілок</span></h2>
 
-    <section class="collection">
-      <h2>Колекція <span id="collectionCount" class="muted"></span></h2>
-      <ul id="collectionList" class="collection-list"></ul>
-      <p id="historyStats" class="muted"></p>
+        <p class="banner-rule">Кожні 10 круток гарантовано дають 4★ або вище.</p>
+        <p class="banner-lead">Банерна 5★ ходить лише цим банером. Програли 50/50 — наступна 5★ точно буде банерна.</p>
+
+        <p class="newbie-hint" id="pullDiscount" hidden></p>
+        <p class="banner-pity num" id="status"></p>
+      </div>
+
+      <!-- Склад: одна подієва 5★ і дві 4★. Наповнює view.ts. -->
+      <div class="banner-cast" id="bannerCast"></div>
     </section>
 
-    <div class="actions">
-      <a class="button-link" href="index.html">← До клікера</a>
-      <button id="clearHistory" type="button" class="ghost">Очистити історію</button>
+    <!-- Нижня смужка: що випало востаннє і кнопка крутки. -->
+    <div class="pull-bar">
+      <p id="output" class="parchment result">Тут з'явиться результат</p>
+      <button class="pull-button" id="pull" type="button">
+        <span class="pull-word">Помолитися</span>
+        <span class="pull-price num" id="pullCost">—</span>
+      </button>
     </div>
-    <small id="status" class="muted"></small>
-  </div>
+  </main>
+
+  <!-- Праворуч: історія круток. Ліву шухляду з меню робить shared/ui/nav.ts. -->
+  <button class="drawer-tab drawer-tab--right" id="historyTab" type="button" aria-expanded="false" aria-controls="historyDrawer">Історія</button>
+  <aside class="parchment drawer drawer--right drawer--with-foot" id="historyDrawer" data-open="false" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Історія круток</h2>
+      <button type="button" class="drawer-close" data-close="history" aria-label="Закрити">✕</button>
+    </div>
+
+    <p class="history-stats" id="historyStats"></p>
+    <ol class="history-list" id="historyList"></ol>
+
+    <div class="drawer-foot">
+      <button id="clearHistory" type="button" class="parch-button">Очистити історію</button>
+    </div>
+  </aside>
+</div>
 
 <!-- Заставка крутки: камінці, спалах і приз. Логіка — src/gacha-screen/reveal.ts -->
 <div class="reveal" id="reveal" hidden>

@@ -6,6 +6,7 @@ import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
 import type { Boost } from '../types.js'
+import { ponyArtUrl, ponyHeadUrl } from '../../ponies/art.js'
 import { ponyNameOf } from '../../ponies/pony.js'
 import { el } from '../../shared/dom.js'
 import { formatNumber, formatPercent, formatTime } from '../../shared/format.js'
@@ -26,15 +27,49 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     activeBoosts: el('activeBoosts'),
     character: el('characterName'),
     characterKind: el('characterKind'),
+    face: el<HTMLImageElement>('clickFace'),
     ultBar: el('ultEnergyBar'),
     ultButton: el<HTMLButtonElement>('ultButton'),
     ultHint: el('ultHint'),
+  }
+
+  /**
+   * Портрет на кнопці-клікері. Спершу пробуємо аватарку (голова з
+   * public/img/ponies/head/), не вийшло — повний арт, не вийшло й це —
+   * лишається сам кружечок. Так новій поні досить одного файла, а
+   * гарну аватарку можна докласти пізніше.
+   */
+  labels.face.addEventListener('error', () => {
+    const stage = labels.face.dataset.stage
+    if (stage === 'head' && labels.face.dataset.full) {
+      labels.face.dataset.stage = 'full'
+      labels.face.src = labels.face.dataset.full
+      return
+    }
+    labels.face.dataset.stage = 'none'
+    labels.face.hidden = true
+  })
+
+  function renderFace(ponyId: string | null): void {
+    if (!ponyId) {
+      labels.face.hidden = true
+      return
+    }
+    if (labels.face.dataset.pony === ponyId) return
+
+    labels.face.dataset.pony = ponyId
+    labels.face.dataset.full = ponyArtUrl(ponyId)
+    labels.face.dataset.stage = 'head'
+    labels.face.hidden = false
+    labels.face.src = ponyHeadUrl(ponyId)
   }
 
   function renderCharacter(): void {
     const pony = game.pony
     labels.character.textContent = pony ? pony.name : ponyNameOf(game.characterId)
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
+    labels.face.alt = pony ? pony.name : ''
+    renderFace(pony ? pony.id : null)
   }
 
   function renderWallet(now: number): void {

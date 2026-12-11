@@ -20,9 +20,12 @@ const BONUS_TEXT: Record<keyof Bonuses, (value: number) => string> = {
   ultSeconds:       value => '+' + value + ' с. до тривалості ульти',
 }
 
+/** Кожен бонус окремим рядком — для списку в шухляді баффів. */
+export const bonusLines = (gift: BonusGift): string[] =>
+  bonusKeys.filter(key => gift[key]).map(key => BONUS_TEXT[key](gift[key]!))
+
 /** «+5 бітсів щосекунди, +2% до всіх бітсів» */
-export const describeBonuses = (gift: BonusGift): string =>
-  bonusKeys.filter(key => gift[key]).map(key => BONUS_TEXT[key](gift[key]!)).join(', ')
+export const describeBonuses = (gift: BonusGift): string => bonusLines(gift).join(', ')
 
 /** Повний опис вузла древа для картки. */
 export function describeNode(node: SkillNode): string {

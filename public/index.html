@@ -1,21 +1,19 @@
-<!DOCTYPE html>
-<!-- Лише розмітка. Стилі — у styles/, логіка — у src/clicker/ (зібране до js/). -->
+<!doctype html>
+<!-- Клікер. Лише розмітка: стилі — styles/clicker.css і styles/modal.css,
+     логіка — src/clicker/ (зібране до js/). -->
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Понівільський клікер</title>
 <link rel="stylesheet" href="styles/theme.css">
-<link rel="stylesheet" href="styles/wallet.css">
-<link rel="stylesheet" href="styles/click-zone.css">
-<link rel="stylesheet" href="styles/shop.css">
-<link rel="stylesheet" href="styles/skills.css">
+<link rel="stylesheet" href="styles/clicker.css">
 <link rel="stylesheet" href="styles/modal.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
 <script type="module" src="js/clicker/main.js"></script>
 </head>
-<body class="legacy">
+<body>
 <!-- Екран входу. Поки не увійшли, гри не видно. -->
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
@@ -37,74 +35,95 @@
   </div>
 </div>
 
-<div class="pony-game" id="app" hidden>
-  <div class="account-bar" id="accountBar">
-    <a class="nav-link" href="gacha.html">Банер</a>
-    <a class="nav-link" href="skills.html">Навички</a>
-    <a class="nav-link" href="locations.html">Локації</a>
-    <span id="accountStatus" class="account-status"></span>
-    <button id="accountAction" type="button">Вийти</button>
+<div class="clicker-page" id="app" hidden>
+  <div class="page-backdrop">
+    <img class="page-shot" src="img/bg/ponyville.jpg" alt="Понівіль">
   </div>
 
-  <h1>Понівільський клікер</h1>
+  <header class="parchment page-bar" id="accountBar">
+    <h1>Понівільський клікер</h1>
+    <!-- Гаманець спільний на всі сторінки, тому й стоїть там само, що й на банері. -->
+    <span class="purse" id="purse">
+      <img class="icon icon-coin" src="img/ui/coin.png" alt="Бітси">
+      <b class="num" id="bitsPurseLabel">0</b>
+      <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби">
+      <b class="num" id="sparksLabel">0</b>
+    </span>
+    <span id="accountStatus" class="account-status"></span>
+    <button id="accountAction" type="button">Вийти</button>
+  </header>
 
-  <section class="panel">
-    <div class="wallet">
-      <div>Бітси <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"><strong id="bitsPurseLabel">0</strong></div>
-      <div>Іскри Дружби <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби"><strong id="sparksLabel">0</strong></div>
-    </div>
-    <div class="spark-bar"><div id="sparkProgress"></div></div>
-    <div class="hint" id="sparkHint"></div>
-    <div class="stats">
-      За копитце: <b id="perHoofLabel">1</b> · За секунду: <b id="perSecondLabel">0</b><br>
-      Бонус Гармонії: <b id="harmonyLabel">+0%</b> · Буст: <b id="boostBonusLabel">+0%</b> · Крит: <b id="critLabel">+0%</b>
-    </div>
-    <div class="active-boosts" id="activeBoosts"></div>
-  </section>
+  <main class="clicker-main">
+    <!-- Поні, по якій клікаємо. Цифри, що злітають, теж лягають сюди. -->
+    <section class="glass click-zone" id="clickZone">
+      <div class="character">
+        <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
+          <span id="characterName">—</span>
+          <span id="characterKind" class="character-kind">без класу</span>
+          <span aria-hidden="true">▾</span>
+        </button>
+        <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
+      </div>
 
-  <section class="panel click-zone" id="clickZone">
-    <div class="character">
-      <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
-        <span id="characterName">Berry Braid</span>
-        <span id="characterKind" class="character-kind">без класу</span>
-        <span aria-hidden="true">▾</span>
+      <button id="clickTarget" type="button" aria-label="Клікнути">
+        <img id="clickFace" alt="" hidden>
       </button>
-      <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
+
+      <!-- Ульта: енергія копиться за кліки, кнопка вмикається на повній шкалі. -->
+      <div class="ult-box">
+        <div class="ult-bar"><div id="ultEnergyBar"></div></div>
+        <button type="button" id="ultButton" disabled>Ульта</button>
+        <span class="hint" id="ultHint"></span>
+      </div>
+    </section>
+
+    <!-- Збоку: скільки капає й що можна купити назавжди. -->
+    <div class="clicker-side">
+      <section class="parchment stats-card">
+        <p class="stats">За копитце: <b id="perHoofLabel">1</b> · За секунду: <b id="perSecondLabel">0</b></p>
+        <p class="stats">Бонус Гармонії: <b id="harmonyLabel">+0%</b> · Буст: <b id="boostBonusLabel">+0%</b> · Крит: <b id="critLabel">+0%</b></p>
+        <div class="spark-bar"><div id="sparkProgress"></div></div>
+        <p class="hint" id="sparkHint"></p>
+        <div class="active-boosts" id="activeBoosts"></div>
+      </section>
+
+      <section class="parchment shop">
+        <h2>Активні покращення <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"> <small>(бітси за клік)</small></h2>
+        <p class="note">Наступне покращення з'являється після першої покупки попереднього, а купити його можна, маючи 10 попереднього.</p>
+        <div class="shop-list" id="hoofShopList"></div>
+
+        <h2>Пасивні покращення <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"> <small>(бітси щосекунди)</small></h2>
+        <p class="note">Діють за тим самим правилом: поява після першої покупки попереднього, купівля після 10 попереднього.</p>
+        <div class="shop-list" id="bakeryShopList"></div>
+      </section>
+
+      <div class="tools"><button id="resetBtn" type="button" class="parch-button">Почати спочатку</button></div>
     </div>
-    <button id="clickTarget" aria-label="Клікнути">🦄</button>
+  </main>
 
-    <!-- Ульта: енергія копиться за кліки, кнопка вмикається на повній шкалі. -->
-    <div class="ult-box">
-      <div class="ult-bar"><div id="ultEnergyBar"></div></div>
-      <button type="button" id="ultButton" disabled>Ульта</button>
-      <span class="hint" id="ultHint"></span>
+  <!-- Спільне затемнення під відкритою шухлядою. -->
+  <button class="drawer-veil" id="drawerVeil" type="button" aria-label="Закрити бокове меню" hidden></button>
+
+  <!-- Праворуч: бусти. Вони тимчасові, тож на екрані весь час їм не місце.
+       Ліву шухляду з меню робить shared/ui/nav.ts. -->
+  <button class="drawer-tab drawer-tab--right" id="boostTab" type="button" aria-expanded="false" aria-controls="boostDrawer">Бусти</button>
+  <aside class="parchment drawer drawer--right" id="boostDrawer" data-open="false" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Бусти</h2>
+      <button type="button" class="drawer-close" data-close="boost" aria-label="Закрити">✕</button>
     </div>
-  </section>
 
-  <section class="panel shop">
-    <h2>Активні покращення <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"> <small>(бітси за клік)</small></h2>
-    <p class="note">Наступне покращення з'являється після першої покупки попереднього, а купити його можна, маючи 10 попереднього.</p>
-    <div class="shop-list" id="hoofShopList"></div>
-  </section>
+    <p class="note">Тимчасові, ціна залежить від вашого доходу. Одночасно діє лише один буст: новий скасовує попередній. Поки діє вибуховий пиріг, інші бусти купити не можна.</p>
 
-  <section class="panel shop">
-    <h2>Пасивні покращення <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"> <small>(бітси щосекунди)</small></h2>
-    <p class="note">Діють за тим самим правилом: поява після першої покупки попереднього, купівля після 10 попереднього.</p>
-    <div class="shop-list" id="bakeryShopList"></div>
-  </section>
-
-  <section class="panel shop">
-    <h2>Бусти <small>(тимчасові, ціна залежить від вашого доходу)</small></h2>
-    <p class="note">Одночасно діє лише один буст: новий скасовує попередній. Поки діє вибуховий пиріг, інші бусти купити не можна.</p>
     <h4>За бітси <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"></h4>
     <div class="shop-list" id="bitsBoostList"></div>
+
     <h4>За Іскри Дружби <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби"></h4>
     <div class="shop-list" id="sparksBoostList"></div>
+
     <h4>Вибухові пироги</h4>
     <div class="shop-list" id="blastBoostList"></div>
-  </section>
-
-  <div class="tools"><button id="resetBtn">Почати спочатку</button></div>
+  </aside>
 </div>
 
 <div class="modal-backdrop" id="modal" hidden>
