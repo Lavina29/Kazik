@@ -10,7 +10,8 @@ import { requireSignIn } from '../account/ui/authGate.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { locations } from './data/locations.js'
 import { saveActiveLocation } from './store.js'
-import { createHelp } from './ui/help.js'
+import { createHelp } from '../shared/ui/help.js'
+import { locationHelp } from './ui/helpText.js'
 import { renderMapPins } from './ui/mapView.js'
 
 const account = createAccount()
@@ -24,7 +25,7 @@ async function startMap(userId: string): Promise<void> {
   // карта не блимає порожніми підписами, поки їде хмара. Спершу вони,
   // і лише потім другорядна довідка.
   draw()
-  createHelp()
+  createHelp(locationHelp, 'Як працюють локації')
   await adoptCloudSave(game, account, userId)
   draw()
 }

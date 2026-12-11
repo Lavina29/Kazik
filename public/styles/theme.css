@@ -1,0 +1,417 @@
+/* ТЕМА САЙТУ — єдиний файл, що задає дизайн.
+
+   Тут живе все спільне: шрифти, палітра, курсор, поверхні (пергамент,
+   скло, фон сторінки), бокові шухляди, вікно довідки й екран входу.
+   Сторінкам лишаються тільки їхні власні розкладки — по файлу на сторінку.
+
+   Підключається ПЕРШИМ на кожній сторінці, щоб файл сторінки міг щось
+   підправити під себе, а не навпаки.
+
+   Внизу є розділ «ТИМЧАСОВЕ»: старий спільний шар сторінок, які ще не
+   переробили. Він має зникнути сам, коли дійде черга до кожної з них. */
+
+/* ──────────────── Шрифти ──────────────── */
+/* Лежать у public/fonts/, сконвертовані з ttf у woff — удвічі менша вага.
+   Ліцензії там же. У Celestia Redux немає Ґ, тому в запасі Playpen Sans. */
+
+@font-face {
+  font-family: 'Celestia Redux';
+  src: url('../fonts/celestia-redux.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playpen Sans';
+  src: url('../fonts/playpen-sans-regular.woff') format('woff');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Playpen Sans';
+  src: url('../fonts/playpen-sans-semibold.woff') format('woff');
+  font-weight: 600;
+  font-display: swap;
+}
+
+/* ──────────────── Змінні ──────────────── */
+
+:root {
+  --font-head: 'Celestia Redux', 'Playpen Sans', 'Trebuchet MS', sans-serif;
+  --font-body: 'Playpen Sans', 'Trebuchet MS', system-ui, sans-serif;
+  /* Числа рукописним шрифтом читаються гірше, тому великі лічильники
+     (гаманець, ціни) беруть цей. */
+  --font-num: 'Trebuchet MS', system-ui, sans-serif;
+
+  /* Пергамент: від світлої середини до підпалених країв. */
+  --parch: #f3e3bd;
+  --parch-light: #fbf1d8;
+  --parch-dark: #e0c793;
+  --parch-edge: #b59356;
+  --ink: #46331c;
+  --ink-soft: #7b6440;
+
+  /* Колір поточного розділу. Сторінка може перебити його своїм. */
+  --accent: #b59356;
+
+  /* Наскільки притінено малюнок на фоні: 0 — зовсім ні, 1 — чорний екран. */
+  --veil: .25;
+  /* Те саме для скляних ігрових зон. */
+  --glass: .45;
+
+  /* Кастомний курсор-зірочка. Вістря — в точці (0, 0) картинки. */
+  --cursor: url("../img/ui/cursor.png") 0 0, auto;
+}
+
+/* ──────────────── Основа ──────────────── */
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; min-height: 100%; cursor: var(--cursor); }
+
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font: 15px/1.55 var(--font-body);
+}
+
+/* Поля вводу лишаються з текстовою кареткою — у них інакше важко цілитись. */
+input, textarea, select { cursor: auto; }
+
+h1, h2, h3, h4, .font-head {
+  font-family: var(--font-head);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+/* Лічильники й ціни. */
+.num { font-family: var(--font-num); }
+
+/* ──────────────── Поверхні ──────────────── */
+
+/* Пергамент: тепла заливка з підпаленими краями й нерівними кутиками. */
+.parchment {
+  position: relative;
+  z-index: 1;
+  padding: 14px 16px;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 22% 18%, rgba(255, 255, 255, .55), transparent 55%),
+    radial-gradient(ellipse at 78% 82%, rgba(181, 147, 86, .35), transparent 60%),
+    linear-gradient(160deg, var(--parch-light), var(--parch) 45%, var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 16px 12px 18px 14px / 14px 18px 12px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .45), inset 0 0 24px rgba(150, 110, 50, .25);
+}
+/* Тонка смужка кольору розділу — щоб пергамент не був «нічий». */
+.parchment::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px dashed color-mix(in srgb, var(--accent) 55%, #b59356);
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: .5;
+}
+
+/* Скло: напівпрозора темна зона, крізь яку видно малюнок за нею. */
+.glass {
+  position: relative;
+  z-index: 1;
+  padding: 14px;
+  color: var(--parch-light);
+  background: rgba(10, 14, 20, var(--glass));
+  border: 1px solid rgba(243, 227, 189, .4);
+  border-radius: 16px 12px 18px 14px / 14px 18px 12px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .4), inset 0 0 30px rgba(0, 0, 0, .25);
+}
+
+/* Малюнок на весь екран. Саме <img>, а не фон: шлях резолвиться від
+   сторінки, а якщо картинки немає — видно в консолі, а не темний екран. */
+.page-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: #3b4654;
+}
+.page-shot { width: 100%; height: 100%; object-fit: cover; display: block; }
+.page-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(12, 16, 22, var(--veil));
+}
+
+/* Верхня стрічка сторінки. */
+.page-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+}
+.page-bar h1 { margin: 0; flex: 1 1 auto; font-size: 1.7rem; text-align: center; }
+
+/* ──────────────── Кнопки на пергаменті ──────────────── */
+
+.parch-button,
+.nav-link,
+.button-link,
+.account-bar button,
+.drawer-close,
+.help-close,
+.page-bar button {
+  display: inline-block;
+  padding: 5px 12px;
+  color: var(--ink);
+  font: inherit;
+  font-size: .82rem;
+  text-decoration: none;
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 9px 7px 10px 8px / 8px 10px 7px 9px;
+  cursor: var(--cursor);
+}
+.parch-button:hover,
+.nav-link:hover,
+.button-link:hover,
+.account-bar button:hover,
+.drawer-close:hover,
+.help-close:hover,
+.page-bar button:hover { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
+
+.parch-button:disabled, .page-bar button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ──────────────── Панель акаунта ──────────────── */
+
+.account-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: .82rem;
+}
+.account-status { color: var(--ink-soft); font-size: .78rem; }
+.account-bar button[hidden] { display: none; }
+/* Темні сторінки колись мали свій варіант смужки; тепер вона всюди одна. */
+.account-bar--dark { margin-bottom: 10px; }
+
+/* ──────────────── Екран входу ──────────────── */
+
+.auth-gate {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: linear-gradient(165deg, #fbf4e4, #ecdcbd 60%, #e2cfa9);
+  z-index: 30;
+}
+.auth-gate[hidden] { display: none; }
+
+.auth-card {
+  width: min(380px, 92vw);
+  padding: 26px;
+  text-align: center;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 22% 18%, rgba(255, 255, 255, .55), transparent 55%),
+    linear-gradient(160deg, var(--parch-light), var(--parch) 45%, var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 20px 16px 22px 18px / 18px 22px 16px 20px;
+  box-shadow: 0 14px 40px rgba(90, 66, 30, .35), inset 0 0 26px rgba(150, 110, 50, .22);
+}
+.auth-title { margin: 0 0 6px; font-size: 1.4rem; }
+.auth-message { margin: 0; font-size: .85rem; color: var(--ink-soft); }
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 16px;
+  text-align: left;
+}
+.auth-form[hidden] { display: none; }
+.auth-form h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.auth-form label { font-size: .8rem; color: var(--ink-soft); }
+.auth-form label[hidden] { display: none; }
+.auth-form label[hidden] + input { display: none; }
+
+.auth-form input {
+  padding: 7px 10px;
+  color: var(--ink);
+  font: inherit;
+  background: #fffaef;
+  border: 1px solid var(--parch-edge);
+  border-radius: 8px 6px 9px 7px / 7px 9px 6px 8px;
+}
+.auth-form input:focus { outline: 2px solid var(--parch-edge); outline-offset: 1px; }
+
+.auth-form #accountSubmit {
+  margin-top: 10px;
+  padding: 9px 16px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border: 1px solid #b08a2c;
+  border-radius: 10px 8px 11px 9px / 9px 11px 8px 10px;
+  cursor: var(--cursor);
+}
+.auth-form #accountSubmit:disabled { background: #ded2b4; cursor: not-allowed; }
+
+.account-error {
+  margin: 4px 0 0;
+  padding: 7px 10px;
+  background: #f6ddd8;
+  color: #8a2f22;
+  border: 1px solid #c58d7f;
+  border-radius: 8px;
+  font-size: .8rem;
+}
+.account-error[hidden] { display: none; }
+
+.account-switch {
+  margin-top: 10px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: .8rem;
+  text-decoration: underline;
+  cursor: var(--cursor);
+}
+
+/* ──────────────── Бокові шухляди ──────────────── */
+
+.drawer-tab {
+  position: fixed;
+  top: 50%;
+  z-index: 6;
+  padding: 10px 8px;
+  color: var(--ink);
+  font: inherit;
+  font-size: .82rem;
+  writing-mode: vertical-rl;
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, .45);
+  cursor: var(--cursor);
+}
+.drawer-tab--left { left: 0; transform: translateY(-50%); border-radius: 0 12px 12px 0; }
+.drawer-tab--right { right: 0; transform: translateY(-50%); border-radius: 12px 0 0 12px; }
+.drawer-tab:hover { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
+
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 7;
+  width: min(330px, 86vw);
+  padding: 16px 16px 24px;
+  overflow-y: auto;
+  border-radius: 0;
+  transition: transform .22s ease;
+}
+.drawer--left { left: 0; transform: translateX(-102%); border-right: 2px solid var(--parch-edge); }
+.drawer--right { right: 0; transform: translateX(102%); border-left: 2px solid var(--parch-edge); }
+.drawer[data-open="true"] { transform: none; }
+
+.drawer-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.drawer-head h2 { margin: 0; flex: 1; }
+.drawer-close { padding: 2px 10px; }
+
+/* Затемнення під шухлядою — клік по ньому закриває. */
+.drawer-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: rgba(10, 14, 20, .45);
+  border: 0;
+  padding: 0;
+  cursor: var(--cursor);
+}
+.drawer-veil[hidden] { display: none; }
+
+/* ──────────────── Довідка ──────────────── */
+
+.help-button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-head);
+  font-size: 1.15rem;
+  line-height: 1;
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(40, 28, 10, .35);
+  cursor: var(--cursor);
+}
+.help-button:hover { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
+
+.help-dialog {
+  width: min(560px, 92vw);
+  max-height: 86vh;
+  padding: 20px 22px;
+  overflow-y: auto;
+  color: var(--ink);
+  font: 15px/1.55 var(--font-body);
+  background:
+    radial-gradient(ellipse at 20% 12%, rgba(255, 255, 255, .5), transparent 55%),
+    linear-gradient(160deg, var(--parch-light), var(--parch) 45%, var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 18px 14px 20px 16px / 16px 20px 14px 18px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .5);
+}
+.help-dialog::backdrop { background: rgba(12, 16, 22, .55); }
+.help-dialog h2 { margin: 0 0 10px; font-size: 1.5rem; }
+.help-dialog h3 { margin: 16px 0 4px; font-size: 1.1rem; }
+.help-dialog ul { margin: 0; padding-left: 20px; }
+.help-dialog li { margin: 3px 0; font-size: .88rem; }
+.help-close { display: block; margin: 18px 0 0 auto; padding: 7px 18px; font-size: .88rem; font-weight: 600; }
+
+/* ──────────────── ТИМЧАСОВЕ ────────────────
+   Старий спільний шар клікера, навичок та івентів. Ці сторінки ще не
+   переробили, і поки що вони стоять на ньому. Кожен редизайн забирає
+   звідси свій шматок, аж поки розділ не зникне. */
+
+body.legacy {
+  padding: 16px;
+  color: #4a2a5e;
+  background: linear-gradient(160deg, #ffd6f0, #d6e6ff);
+}
+
+.pony-game {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr 1fr;
+}
+.pony-game[hidden] { display: none; }
+
+@media (max-width: 760px) {
+  .pony-game { grid-template-columns: 1fr; }
+}
+
+.panel {
+  background: rgba(255, 255, 255, .82);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 6px 18px rgba(120, 60, 160, .15);
+}
+
+.legacy h1 { grid-column: 1 / -1; text-align: center; margin: 0; font-size: 1.8rem; }
+.legacy h2 { margin: 0 0 4px; font-size: 1.15rem; }
+.legacy h4 { margin: 14px 0 8px; font-size: .95rem; }
+
+.note { font-size: .8rem; color: #6b4a80; margin: 0 0 10px; }

@@ -6,10 +6,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Локація</title>
-<link rel="stylesheet" href="styles/cursor.css">
-<link rel="stylesheet" href="styles/fonts.css">
-<link rel="stylesheet" href="styles/account.css">
-<link rel="stylesheet" href="styles/help.css">
+<link rel="stylesheet" href="styles/theme.css">
 <link rel="stylesheet" href="styles/locations.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
@@ -39,11 +36,11 @@
 
 <div class="locations-page" id="app" hidden>
   <!-- Малюнок локації на весь екран; src підставляє view.ts. -->
-  <div class="loc-backdrop" id="locBackdrop">
-    <img class="loc-shot" id="locShot" alt="">
+  <div class="page-backdrop">
+    <img class="page-shot" id="pageShot" alt="">
   </div>
 
-  <header class="parchment loc-bar" id="accountBar">
+  <header class="parchment page-bar" id="accountBar">
     <a class="nav-link" href="locations.html">← Карта</a>
     <h1 id="locTitle"></h1>
     <button class="help-button" id="helpButton" type="button" aria-label="Як працюють локації" title="Як працюють локації">?</button>
@@ -56,7 +53,7 @@
     <section class="loc-field">
       <p class="loc-blurb" id="locBlurb"></p>
 
-      <div class="loc-board-wrap">
+      <div class="glass loc-board-wrap">
         <div class="loc-board" id="board" aria-label="Поле локації"></div>
       </div>
 
