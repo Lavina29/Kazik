@@ -17,7 +17,7 @@ import type { AccountService } from '../account/service.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { drop } from '../gacha/drop.js'
 import { Pull } from '../gacha/core.js'
-import { buildCollection, historyStats, recordPull } from '../history/collection.js'
+import { historyStats, recordPull } from '../history/collection.js'
 import type { HistoryStore } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
@@ -36,7 +36,7 @@ createAccountBar(account, {
     await cloud.flush()
   },
 })
-createDrawers([createNavDrawer()])
+createDrawers([createNavDrawer(), { tab: 'historyTab', panel: 'historyDrawer' }])
 requireSignIn(account, user => startBaner(user.id))
 
 async function startBaner(userId: string): Promise<void> {
@@ -48,11 +48,11 @@ async function startBaner(userId: string): Promise<void> {
   // Гарант — це прогрес, тому піднімаємо його зі збереження, а не починаємо з нуля.
   let baner = Pull.restore(wallet.pity)
 
-  const refreshCollection = (): void => {
+  const refreshHistory = (): void => {
     const records = store.load()
     // Поні в історії — отже, знижка новачка давно скінчилася. Матеріали не рахуємо.
     if (records.some(record => record.rarity !== 3)) wallet.notePonyPulled()
-    view.showCollection(buildCollection(records), historyStats(records))
+    view.showHistory(records, historyStats(records))
   }
   const refreshWallet = (): void => {
     view.showWallet({
@@ -65,7 +65,7 @@ async function startBaner(userId: string): Promise<void> {
   }
 
   view.showPity(baner)
-  refreshCollection()
+  refreshHistory()
   refreshWallet()
 
   // Після входу зводимо з хмарою і гаманець, і історію круток.
@@ -73,7 +73,7 @@ async function startBaner(userId: string): Promise<void> {
   baner = Pull.restore(wallet.pity) // хмарне збереження могло виявитись свіжішим
   view.showPity(baner)
   refreshWallet()
-  await adoptCloudHistory(store, account, userId, refreshCollection)
+  await adoptCloudHistory(store, account, userId, refreshHistory)
 
   el<HTMLButtonElement>('pull').addEventListener('click', () => {
     // Спершу платимо: не вистачило Іскор — крутка не відбувається.
@@ -93,7 +93,7 @@ async function startBaner(userId: string): Promise<void> {
 
     view.showResult(outcome)
     view.showPity(baner)
-    refreshCollection()
+    refreshHistory()
     refreshWallet()
 
     // Записали — і лише тепер показуємо заставку: закрита на пів дорозі
@@ -101,7 +101,7 @@ async function startBaner(userId: string): Promise<void> {
     void reveal.play(outcome)
   })
 
-  bindClearHistory(store, account, userId, refreshCollection)
+  bindClearHistory(store, account, userId, refreshHistory)
 
   // Подивитися заставку, не витрачаючи Іскор: gacha.html?preview=fallenstar
   const previewId = new URLSearchParams(location.search).get('preview')
