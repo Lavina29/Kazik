@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="styles/skills.css">
 ...
 <div class="skills-page" id="app" hidden>
-  <div class="page-backdrop"><img class="page-shot" src="img/bg/tree-of-harmony.png" alt=""></div>
+  <div class="page-backdrop"><img class="page-shot" src="img/bg/tree-of-harmony.png" alt="Древо Гармонії"></div>
   <header class="parchment page-bar" id="accountBar"> … </header>
   <main class="skills-main"> … </main>
 </div>
