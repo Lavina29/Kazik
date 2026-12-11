@@ -1,0 +1,309 @@
+/* Клікер — сторінка index.html.
+
+   Понівіль лежить малюнком на весь екран, а гра стоїть на ньому склом
+   і пергаментом із theme.css. Своє тут лише розкладка: зона з поні,
+   шкала ульти, гаманець зі статистикою, картки магазину й цифри, що
+   злітають після кліку.
+
+   Зібрано з трьох колишніх файлів — wallet.css, click-zone.css і
+   shop.css. Вони були спільним шаром «старих» сторінок, а лишилася на
+   ньому одна: тепер у клікера свій файл, як у решти. */
+
+:root { --accent: #cc6ea6; }
+
+/* Понівіль світлий і строкатий, тому вуаль більша, ніж на темних фонах. */
+body { --veil: .42; --glass: .52; }
+
+/* Малюнок невеликий і розтягується на весь екран — м'яке розмиття
+   ховає це й заразом відсуває фон на задній план. */
+.clicker-page .page-shot { filter: blur(2px); }
+
+.clicker-page {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.clicker-page[hidden] { display: none; }
+
+.page-bar h1 { font-size: 1.9rem; }
+
+/* Гаманець: бітси й Іскри. */
+.purse {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  font-size: 1rem;
+  background: linear-gradient(180deg, #fffaea, var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6);
+}
+.purse .icon { margin-left: 6px; }
+
+.clicker-main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+  gap: 16px;
+  align-items: start;
+}
+
+/* ──────────────── Зона з поні ──────────────── */
+/* Липка: магазин збоку довгий, а поні має лишатися під курсором. */
+
+.click-zone {
+  position: sticky;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 440px;
+  padding: 58px 16px 96px;
+  user-select: none;
+}
+
+/* Аватарка поні: квадратний портрет голови, обрізаний у кружечок.
+   Файли — public/img/ponies/head/, шлях дає ponies/art.ts. Якщо
+   портрета немає, render.ts підставить повний арт, а як немає й
+   його — лишиться саме кружечок. */
+#clickTarget {
+  display: grid;
+  place-items: center;
+  width: 250px;
+  height: 250px;
+  padding: 0;
+  overflow: hidden;
+  border: 5px solid var(--parch);
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 26%, #fffdf4, #f2dcb0 48%, var(--parch-dark));
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .5);
+  cursor: var(--cursor);
+  transition: transform .08s, box-shadow .18s;
+}
+#clickTarget:hover { box-shadow: 0 12px 34px rgba(0, 0, 0, .5), 0 0 26px color-mix(in srgb, var(--accent) 55%, transparent); }
+#clickTarget:active { transform: scale(.94); }
+
+#clickTarget img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+#clickTarget img[hidden] { display: none; }
+
+/* ──────────────── Ульта ──────────────── */
+/* Шкала стоїть під поні, у самій зоні: енергія копиться за кліки. */
+
+.ult-box {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(330px, 92%);
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+
+.ult-bar {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  background: rgba(10, 14, 20, .5);
+  border: 1px solid var(--parch-edge);
+  border-radius: 999px;
+}
+#ultEnergyBar {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #e9c45f);
+  transition: width .2s;
+}
+
+#ultButton {
+  padding: 7px 18px;
+  color: #3a2b10;
+  font: inherit;
+  font-weight: 600;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border: 1px solid #b08a2c;
+  border-radius: 11px 9px 12px 10px / 10px 12px 9px 11px;
+  cursor: var(--cursor);
+}
+#ultButton:hover:not(:disabled) { background: linear-gradient(180deg, #fff4c8, #f0d479); }
+#ultButton:disabled {
+  color: #e2d9c6;
+  background: rgba(10, 14, 20, .45);
+  border-color: var(--parch-edge);
+  cursor: not-allowed;
+}
+
+.ult-box .hint { color: #e4dccb; }
+
+/* ──────────────── Цифри, що злітають ──────────────── */
+
+/* Цифра злітає просто над поні, а поні бувають і майже білі — тому
+   темний обрис навколо літер, а не самий лиш м'який тінь. */
+.float-text {
+  position: absolute;
+  pointer-events: none;
+  color: #ffe9a8;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-shadow:
+    1px 1px 0 #35240d, -1px 1px 0 #35240d, 1px -1px 0 #35240d, -1px -1px 0 #35240d,
+    0 3px 10px rgba(0, 0, 0, .7);
+  animation: floatUp .9s ease-out forwards;
+}
+
+@keyframes floatUp {
+  to { transform: translateY(-80px); opacity: 0; }
+}
+
+/* Пасивний дохід: дрібніше, спокійнішим кольором і летить повільніше —
+   щоб не сперечалося з цифрами за клік. */
+.float-text.is-passive {
+  color: #b9e8d4;
+  font-size: .85rem;
+  font-weight: normal;
+  animation: floatDrift 1.6s ease-out forwards;
+}
+
+@keyframes floatDrift {
+  0% { transform: translateY(0) scale(.9); opacity: 0; }
+  20% { opacity: .9; }
+  to { transform: translateY(-60px) scale(1); opacity: 0; }
+}
+
+/* Критичний клік — окремим кольором і більший. */
+.float-text.is-crit {
+  color: #ffb3dd;
+  font-size: 1.35rem;
+}
+
+/* ──────────────── Гаманець і статистика ──────────────── */
+
+.stats-card { display: grid; gap: 8px; }
+.stats { margin: 0; text-align: center; font-size: .9rem; }
+.stats b { font-family: var(--font-num); }
+
+.spark-bar {
+  height: 9px;
+  overflow: hidden;
+  background: rgba(70, 51, 28, .18);
+  border: 1px solid var(--parch-edge);
+  border-radius: 999px;
+}
+.spark-bar > div {
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), #e9c45f);
+  transition: width .25s;
+}
+
+.hint { margin: 0; font-size: .76rem; color: var(--ink-soft); text-align: center; }
+
+.active-boosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  min-height: 24px;
+}
+.boost-chip {
+  padding: 3px 10px;
+  color: #22311f;
+  font-size: .78rem;
+  font-weight: 600;
+  background: linear-gradient(180deg, #cdeedd, #8fcdb0);
+  border: 1px solid #5f9c7f;
+  border-radius: 999px;
+}
+.boost-chip.blast { color: #3a1a0e; background: linear-gradient(180deg, #ffd0ad, #e59a62); border-color: #b4652f; }
+.boost-chip.ult { color: #3a1033; background: linear-gradient(180deg, #ffd3ec, #e8a0cc); border-color: #b4538c; }
+
+/* ──────────────── Магазин ──────────────── */
+
+.clicker-side { display: grid; gap: 14px; }
+
+.shop h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  font-size: 1.15rem;
+}
+.shop h2 + .note { margin-bottom: 8px; }
+.shop h2 small { font-size: .74rem; color: var(--ink-soft); }
+.shop .shop-list + h2 { margin-top: 16px; }
+
+.shop-list {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+
+.upgrade {
+  padding: 9px 11px;
+  background: rgba(255, 255, 255, .45);
+  border: 1px solid var(--parch-edge);
+  border-radius: 12px 9px 13px 10px / 10px 13px 9px 12px;
+}
+.upgrade[hidden] { display: none; }
+/* Колір рамки каже, чим платять і що це за річ. */
+.upgrade.sparks { border-color: #b08a2c; background: linear-gradient(180deg, #fff6dd, rgba(255, 255, 255, .45)); }
+.upgrade.boost { border-color: #5f9c7f; }
+.upgrade.blast { border-color: #b4652f; }
+
+.upgrade h3 { margin: 0 0 3px; font-size: .95rem; }
+.upgrade p { margin: 0 0 8px; font-size: .78rem; color: var(--ink-soft); min-height: 2.6em; }
+
+.upgrade button {
+  width: 100%;
+  padding: 7px 10px;
+  color: #3a2b10;
+  font: inherit;
+  font-size: .82rem;
+  font-weight: 600;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border: 1px solid #b08a2c;
+  border-radius: 10px 8px 11px 9px / 9px 11px 8px 10px;
+  cursor: var(--cursor);
+}
+.upgrade button:hover:not(:disabled) { background: linear-gradient(180deg, #fff4c8, #f0d479); }
+.upgrade button:disabled { opacity: .55; cursor: not-allowed; }
+/* Не вистачає валюти — це не «вже куплено»: видно, що кнопка ще оживе. */
+.upgrade button:disabled.is-poor {
+  opacity: 1;
+  color: var(--ink-soft);
+  background: rgba(255, 255, 255, .3);
+  box-shadow: inset 0 0 0 1px var(--parch-edge);
+}
+
+.tools { text-align: center; }
+.tools .parch-button { font-size: .78rem; opacity: .85; }
+
+/* ──────────────── Вузька сторінка ──────────────── */
+
+@media (max-width: 920px) {
+  .clicker-main { grid-template-columns: 1fr; }
+  /* Липка зона в одну колонку тільки заважала б прокрутці. Але не
+     static: вибір поні та шкала ульти стоять у ній абсолютно, і без
+     позиції вони б поїхали до країв усієї сторінки. */
+  .click-zone { position: relative; top: auto; min-height: 400px; }
+}
+
+@media (max-width: 520px) {
+  #clickTarget { width: 200px; height: 200px; }
+  .shop-list { grid-template-columns: 1fr; }
+}

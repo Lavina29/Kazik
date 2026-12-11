@@ -446,15 +446,19 @@ body.legacy {
 .legacy h2 { margin: 0 0 4px; font-size: 1.15rem; }
 .legacy h4 { margin: 14px 0 8px; font-size: .95rem; }
 
-.note { font-size: .8rem; color: #6b4a80; margin: 0 0 10px; }
+/* Пояснення дрібним шрифтом. Колір — чорнило пергаменту; на сторінці
+   івентів, що ще стоїть на старому шарі, лишається бузковий. */
+.note { font-size: .8rem; color: var(--ink-soft); margin: 0 0 10px; }
+body.legacy .note { color: #6b4a80; }
 
-/* Вибір поні: кнопка з іменем і список під нею. Шар спільний для клікера
-   й древа навичок, тому живе тут, а не в styles/click-zone.css: древо його
-   більше не підключає. Піде разом з рештою «ТИМЧАСОВОГО».
-   У клікері кнопка висить над єдинорогом, у древі стоїть у рядку
-   заголовка — туди її переставляє .character--inline зі skills.css. */
+/* ──────────────── Вибір поні ──────────────── */
+/* Кнопка з іменем і список під нею. Шар спільний для клікера й древа
+   навичок — обидві сторінки показують той самий список, тому він живе
+   тут, а не у файлі сторінки.
 
-/* --- Меню персонажів (поки змінює лише ім'я) --- */
+   У клікері кнопка висить над поні, у древі стоїть у рядку заголовка —
+   туди її переставляє .character--inline зі skills.css. */
+
 .character {
   position: absolute;
   top: 10px;
@@ -464,33 +468,36 @@ body.legacy {
 }
 
 .character-toggle {
-  border: 2px solid #eadcff;
-  background: #fff;
-  color: var(--text);
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
   padding: 5px 14px;
+  color: var(--ink);
   font: inherit;
-  font-weight: bold;
-  font-size: .9rem;
+  font-size: .95rem;
+  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
+  border-radius: 999px;
   cursor: var(--cursor);
 }
-.character-toggle:hover { border-color: var(--accent); }
+.character-toggle:hover { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
 
 .character-menu {
   position: absolute;
   top: calc(100% + 6px);
   left: 50%;
   transform: translateX(-50%);
+  z-index: 4;
+  min-width: 220px;
+  max-height: 260px;
   margin: 0;
   padding: 6px;
-  list-style: none;
-  min-width: 190px;
-  max-height: 240px;
   overflow-y: auto;
-  background: #fff;
-  border: 2px solid #eadcff;
+  list-style: none;
+  background: linear-gradient(160deg, var(--parch-light), var(--parch-dark));
+  border: 1px solid var(--parch-edge);
   border-radius: 12px;
-  box-shadow: 0 8px 20px rgba(120, 60, 160, .2);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
 }
 .character-menu[hidden] { display: none; }
 
@@ -499,21 +506,21 @@ body.legacy {
   justify-content: space-between;
   gap: 12px;
   width: 100%;
-  border: 0;
-  background: transparent;
-  color: var(--text);
-  border-radius: 8px;
   padding: 6px 10px;
+  color: var(--ink);
   font: inherit;
-  font-size: .88rem;
+  font-size: .86rem;
   text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 8px;
   cursor: var(--cursor);
 }
-.character-menu button:hover { background: #f4ecff; }
-.character-menu button[aria-selected="true"] { background: #eadcff; font-weight: bold; }
-/* Ще не вибитий на банері. */
+.character-menu button:hover { background: rgba(255, 255, 255, .55); }
+.character-menu button[aria-selected="true"] { background: rgba(255, 255, 255, .75); font-weight: 600; }
+/* Стоїть на полі локації — такою зараз не пограєш. */
 .character-menu li.is-missing button { opacity: .5; }
-.character-menu .char-count { color: #8f7fb0; font-size: .8rem; }
+.character-menu .char-count { color: var(--ink-soft); font-size: .78rem; }
 
 /* Клас поні на кнопці вибору. */
 .character-kind {

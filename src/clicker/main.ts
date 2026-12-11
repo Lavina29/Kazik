@@ -22,7 +22,7 @@ const account = createAccount()
 const { game, cloud } = createGameSession(account)
 
 createAccountBar(account, { beforeSignOut: () => cloud.flush() })
-createDrawers([createNavDrawer()])
+createDrawers([createNavDrawer(), { tab: 'boostTab', panel: 'boostDrawer' }])
 requireSignIn(account, user => startPonyClicker(user.id))
 
 async function startPonyClicker(userId: string): Promise<void> {

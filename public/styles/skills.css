@@ -74,9 +74,9 @@ body { --veil: .36; --glass: .5; }
 .crown-own { margin: 0; font-size: .82rem; color: #bfe6d8; }
 .crown-own:empty { display: none; }
 
-/* Вибір поні. Саму кнопку й список малює theme.css — у клікері вони
-   висять над єдинорогом. Тут вони стоять у рядку заголовка й одягнені
-   в пергамент, щоб не світити білим на темному склі. */
+/* Вибір поні. Кнопку й список малює theme.css — у клікері вони висять
+   над поні. Тут меню стоїть у рядку заголовка, тому знімаємо з нього
+   абсолютну позицію й робимо кнопку більшою: це заголовок сторінки. */
 .skills-page .character {
   position: relative;
   top: auto;
@@ -87,60 +87,20 @@ body { --veil: .36; --glass: .5; }
 .character--inline { display: inline-block; }
 
 .skills-page .character-toggle {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 8px;
   padding: 6px 14px;
-  color: var(--ink);
-  font: inherit;
   font-family: var(--font-head);
   font-size: 1.5rem;
-  background: linear-gradient(180deg, var(--parch-light), var(--parch-dark));
-  border: 1px solid var(--parch-edge);
   border-radius: 12px 9px 13px 10px / 10px 13px 9px 12px;
-  cursor: var(--cursor);
 }
-.skills-page .character-toggle:hover { background: linear-gradient(180deg, #fff9e8, var(--parch)); }
 /* Клас поні — звичайним шрифтом: у заголовковому немає «Є». */
 .skills-page .character-kind { font-family: var(--font-body); }
 
 .skills-page .character-menu {
-  position: absolute;
-  top: calc(100% + 6px);
   left: 0;
   transform: none;
-  z-index: 4;
   width: max(100%, 240px);
   max-height: 290px;
-  margin: 0;
-  padding: 6px;
-  overflow-y: auto;
-  list-style: none;
-  background: linear-gradient(160deg, var(--parch-light), var(--parch-dark));
-  border: 1px solid var(--parch-edge);
-  border-radius: 12px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, .45);
 }
-.skills-page .character-menu[hidden] { display: none; }
-.skills-page .character-menu button {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  padding: 6px 10px;
-  color: var(--ink);
-  font: inherit;
-  font-size: .86rem;
-  text-align: left;
-  background: none;
-  border: 0;
-  border-radius: 8px;
-  cursor: var(--cursor);
-}
-.skills-page .character-menu button:hover { background: rgba(255, 255, 255, .55); }
-.skills-page .character-menu button[aria-selected="true"] { background: rgba(255, 255, 255, .75); font-weight: 600; }
-.skills-page .character-menu li.is-missing button { opacity: .5; }
-.skills-page .character-menu .char-count { color: var(--ink-soft); font-size: .78rem; }
 
 /* ──────────────── Картка обраного вузла ──────────────── */
 /* Саме вона купує. На древі лишаються кружечки — як у ХСР. */
@@ -318,8 +278,6 @@ body { --veil: .36; --glass: .5; }
 .node.is-ult .node-icon { height: 32px; }
 
 /* ──────────────── Шухляда баффів ──────────────── */
-
-.drawer .note { color: var(--ink-soft); }
 
 .buff-list {
   margin: 0 0 4px;
