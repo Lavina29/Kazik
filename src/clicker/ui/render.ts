@@ -48,6 +48,10 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     }
     labels.face.dataset.stage = 'none'
     labels.face.hidden = true
+    // Порожній кружечок сам про себе не розкаже, тому кажемо в консоль.
+    console.warn('Не знайшлося ні аватарки, ні арта поні «' + labels.face.dataset.pony + '»: ' +
+      ponyHeadUrl(labels.face.dataset.pony ?? '') + ' і ' + (labels.face.dataset.full ?? '—') + '. ' +
+      'Якщо файли на місці, сторінка стара: перезберіть (npm run web) і оновіть з Ctrl+F5.')
   })
 
   function renderFace(ponyId: string | null): void {
