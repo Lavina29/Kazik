@@ -15,7 +15,6 @@ export const locations: readonly LocationDef[] = [
   {
     id: 'ponyville',
     name: 'Понівіль',
-    icon: '🏡',
     blurb: 'Тихе містечко, з якого все почалося.',
     accent: '#ff6ec7',
     image: 'img/locations/ponyville.jpg',
@@ -36,7 +35,6 @@ export const locations: readonly LocationDef[] = [
   {
     id: 'canterlot',
     name: 'Кантерлот',
-    icon: '🏰',
     blurb: 'Столиця під білими шпилями — край магів і придворних.',
     accent: '#b266ff',
     image: 'img/locations/canterlot.jpg',
@@ -58,7 +56,6 @@ export const locations: readonly LocationDef[] = [
   {
     id: 'cloudsdale',
     name: 'Клаудсдейл',
-    icon: '☁️',
     blurb: 'Місто на хмарах — тільки для пегасів.',
     accent: '#4fc3ff',
     image: 'img/locations/cloudsdale.jpg',
@@ -79,7 +76,6 @@ export const locations: readonly LocationDef[] = [
   {
     id: 'sweet-apple-acres',
     name: 'Світ Епл Акрс',
-    icon: '🍎',
     blurb: 'Яблучна ферма: врожай, комора, лавка під яблунею.',
     accent: '#ff9a3c',
     image: 'img/locations/sweet-apple-acres.png',
@@ -99,7 +95,6 @@ export const locations: readonly LocationDef[] = [
   {
     id: 'everfree-forest',
     name: 'Вічнодикий ліс',
-    icon: '🌲',
     blurb: 'Хащі, де магія росте сама — і не завжди слухняна.',
     accent: '#3fb8a0',
     image: 'img/locations/everfree-forest.png',
@@ -122,7 +117,6 @@ export const locations: readonly LocationDef[] = [
     // Розмітка — із референса: п'ять стовпчиків, вісім рядків.
     id: 'crystal-empire',
     name: 'Кришталева Імперія',
-    icon: '💎',
     blurb: 'Північна імперія, що сяє сама собою.',
     accent: '#5be3d1',
     image: 'img/locations/crystal-empire.png',

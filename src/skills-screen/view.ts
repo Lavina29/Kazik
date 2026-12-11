@@ -9,6 +9,7 @@ import { activeBranches } from '../ponies/power.js'
 import { classBranches, type SkillNode } from '../ponies/trees.js'
 import { el, iconImage } from '../shared/dom.js'
 import { formatNumber } from '../shared/format.js'
+import { currencyIcon, currencyWord } from '../shared/ui/currency.js'
 import type { SkillCards } from './tree.js'
 
 export function createSkillsView(game: PonyClicker, skills: SkillCards): () => void {
@@ -39,7 +40,7 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
   }
 
   function renderHeader(pony: Pony | null, own: Material | null): void {
-    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : ponyNameOf(game.characterId)
+    labels.character.textContent = pony ? pony.name : ponyNameOf(game.characterId)
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
     labels.skillHint.textContent = pony
       ? 'Зараз працюють: «Гармонія», гілка «' + classBranches[pony.kind].title + '» і власні навички поні ' + pony.name + '.'
@@ -93,7 +94,7 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
     button.title = ''
 
     if (game.isSkillMaxed(node)) {
-      button.textContent = node.maxLevel > 1 ? 'Максимум ✓' : 'Відкрито ✓'
+      button.textContent = node.maxLevel > 1 ? 'Максимум' : 'Відкрито'
       return
     }
     if (!game.isSkillUnlocked(node)) {
@@ -122,19 +123,20 @@ export function createSkillsView(game: PonyClicker, skills: SkillCards): () => v
 const materialOf = (node: SkillNode): Material | undefined =>
   node.cost.materialId ? findMaterial(node.cost.materialId) : undefined
 
-/** Значок валюти вузла: монетки, Іскри або камінець «свого» матеріалу поні. */
+/** Значок валюти вузла: монетка, Іскра або камінець «свого» матеріалу поні. */
 function iconOf(node: SkillNode): string | HTMLImageElement {
   if (node.cost.currency === 'material') {
     const material = materialOf(node)
+    // Камінця без малюнка не буває, але якщо він не знайшовся — хоч щось.
     return material ? iconImage(stoneUrl(material), material.name) : '✦'
   }
-  return node.cost.currency === 'sparks' ? '✨' : '🪙'
+  return currencyIcon(node.cost.currency)
 }
 
 /** Та сама валюта словами — у підказці картинки не буває. */
 function nameOf(node: SkillNode): string {
   if (node.cost.currency === 'material') return materialOf(node)?.name ?? 'матеріалу'
-  return node.cost.currency === 'sparks' ? 'Іскор' : 'монеток'
+  return currencyWord(node.cost.currency)
 }
 
 interface MaterialChip {

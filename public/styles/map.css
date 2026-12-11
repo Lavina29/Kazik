@@ -3,13 +3,9 @@
    (координати — у data/locations.ts, point). Тому кнопки тримаються
    своїх місць на карті за будь-якої ширини екрана. */
 
-html, body { margin: 0; min-height: 100%; }
-
 body {
   padding: 16px;
   background: linear-gradient(165deg, #fbf4e4, #ecdcbd 60%, #e2cfa9) fixed;
-  color: var(--ink);
-  font: 15px/1.55 var(--font-body);
 }
 
 .map-page {

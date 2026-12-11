@@ -148,10 +148,5 @@
   margin-left: 4px;
 }
 
-/* Камінець матеріалу замість емодзі — у рядку з текстом і на плитці. */
-.icon-stone {
-  height: 1.15em;
-  width: auto;
-  vertical-align: -.22em;
-}
+/* На плитці матеріалу камінець більший, ніж у рядку з текстом. */
 .material .icon-stone { height: 1.5em; vertical-align: middle; }

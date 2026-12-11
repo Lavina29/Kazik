@@ -11,6 +11,7 @@
 import { ponyNameOf, type Pony } from '../../ponies/pony.js'
 import { describeBonuses } from '../../skills-screen/text.js'
 import { el } from '../../shared/dom.js'
+import { paintBackdrop } from '../../shared/ui/backdrop.js'
 import { gridOf, placementCells, usableCells } from '../board.js'
 import { boardBonuses, chargeOf, locationBonuses } from '../buffs.js'
 import { locations } from '../data/locations.js'
@@ -126,11 +127,7 @@ export function createLocationsView(handlers: ViewHandlers): LocationsView {
 
 /** Малюнок локації — під сторінку, її колір — усім пергаментам. */
 function paintScene(location: LocationDef): void {
-  const shot = el<HTMLImageElement>('locShot')
-  if (!shot.src.endsWith(location.image)) {
-    shot.onerror = () => console.warn('Не завантажився малюнок локації:', location.image)
-    shot.src = location.image
-  }
+  paintBackdrop(location.image)
   document.body.style.setProperty('--accent', location.accent)
   document.title = location.name + ' — Локації'
 }

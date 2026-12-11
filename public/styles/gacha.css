@@ -195,10 +195,10 @@ button.ghost { background: transparent; }
   filter: drop-shadow(0 8px 26px rgba(0, 0, 0, .6));
 }
 .reveal-prize img[hidden],
-.reveal-emoji[hidden] { display: none; }
+.reveal-fallback[hidden] { display: none; }
 
 /* Поні без арта — великий значок класу замість малюнка. */
-.reveal-emoji { font-size: 72px; line-height: 1; }
+.reveal-fallback { font-size: 72px; line-height: 1; }
 
 .reveal-prize figcaption {
   font-size: 20px;
@@ -217,9 +217,3 @@ button.ghost { background: transparent; }
   color: #a996c9;
 }
 
-/* Камінець матеріалу в рядку результату. */
-.icon-stone {
-  height: 1.2em;
-  width: auto;
-  vertical-align: -.24em;
-}

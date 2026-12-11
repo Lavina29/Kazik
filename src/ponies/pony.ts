@@ -17,8 +17,6 @@ export abstract class Pony {
   abstract readonly kind: PonyKind
   /** Назва класу для інтерфейсу. */
   abstract readonly kindName: string
-  /** Значок класу для інтерфейсу. */
-  abstract readonly icon: string
 
   constructor(
     /**

@@ -10,6 +10,7 @@ import { stoneUrl } from '../materials/catalog.js'
 import type { CollectionEntry, HistoryStats } from '../history/types.js'
 import { el, iconImage } from '../shared/dom.js'
 import { formatNumber } from '../shared/format.js'
+import { currencyIcon } from '../shared/ui/currency.js'
 
 /** Клас за рідкістю — кольори лежать у styles/gacha.css */
 const RARITY_CLASS: Record<Rarity, string> = {
@@ -82,10 +83,16 @@ export function createBanerView(): BanerView {
       costLabel.textContent = formatNumber(cost)
 
       discountHint.hidden = !discounted
-      discountHint.textContent = discounted
-        ? '🎁 Знижка новачка: крутки по ' + formatNumber(cost) + ' ✨ замість ' + formatNumber(fullCost) +
-          ' — доки не випаде перша поні. Гарант 4★ не дасть шукати її надто довго.'
-        : ''
+      if (discounted) {
+        discountHint.replaceChildren(
+          'Знижка новачка: крутки по ' + formatNumber(cost) + ' ',
+          currencyIcon('sparks'),
+          ' замість ' + formatNumber(fullCost) +
+            ' — доки не випаде перша поні. Гарант 4★ не дасть шукати її надто довго.',
+        )
+      } else {
+        discountHint.replaceChildren()
+      }
 
       pullButton.disabled = !canPull
       pullButton.title = canPull ? '' : 'Потрібно ' + formatNumber(cost) + ' Іскор Дружби'

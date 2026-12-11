@@ -5,23 +5,21 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Понівільський клікер</title>
-<link rel="stylesheet" href="styles/cursor.css">
-<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/theme.css">
 <link rel="stylesheet" href="styles/wallet.css">
 <link rel="stylesheet" href="styles/click-zone.css">
 <link rel="stylesheet" href="styles/shop.css">
 <link rel="stylesheet" href="styles/skills.css">
 <link rel="stylesheet" href="styles/modal.css">
-<link rel="stylesheet" href="styles/account.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
 <script type="module" src="js/clicker/main.js"></script>
 </head>
-<body>
+<body class="legacy">
 <!-- Екран входу. Поки не увійшли, гри не видно. -->
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
-    <h1 class="auth-title">🌈 Понівільський клікер</h1>
+    <h1 class="auth-title">Понівільський клікер</h1>
     <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
 
     <form class="auth-form" id="accountForm" novalidate hidden>
@@ -41,20 +39,20 @@
 
 <div class="pony-game" id="app" hidden>
   <div class="account-bar" id="accountBar">
-    <a class="nav-link" href="gacha.html">🎲 Банер</a>
-    <a class="nav-link" href="skills.html">🌳 Навички</a>
-    <a class="nav-link" href="events.html">🎪 Івенти</a>
-    <a class="nav-link" href="locations.html">🗺️ Локації</a>
+    <a class="nav-link" href="gacha.html">Банер</a>
+    <a class="nav-link" href="skills.html">Навички</a>
+    <a class="nav-link" href="events.html">Івенти</a>
+    <a class="nav-link" href="locations.html">Локації</a>
     <span id="accountStatus" class="account-status"></span>
     <button id="accountAction" type="button">Вийти</button>
   </div>
 
-  <h1>🌈 Понівільський клікер 🌈</h1>
+  <h1>Понівільський клікер</h1>
 
   <section class="panel">
     <div class="wallet">
-      <div>Бітси<strong id="bitsPurseLabel">0</strong></div>
-      <div>Іскри Дружби<strong id="sparksLabel">0</strong></div>
+      <div>Бітси <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"><strong id="bitsPurseLabel">0</strong></div>
+      <div>Іскри Дружби <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби"><strong id="sparksLabel">0</strong></div>
     </div>
     <div class="spark-bar"><div id="sparkProgress"></div></div>
     <div class="hint" id="sparkHint"></div>
@@ -85,25 +83,25 @@
   </section>
 
   <section class="panel shop">
-    <h2>Активні покращення 🪙 <small>(бітси за клік)</small></h2>
+    <h2>Активні покращення <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"> <small>(бітси за клік)</small></h2>
     <p class="note">Наступне покращення з'являється після першої покупки попереднього, а купити його можна, маючи 10 попереднього.</p>
     <div class="shop-list" id="hoofShopList"></div>
   </section>
 
   <section class="panel shop">
-    <h2>Пасивні покращення 🌾 <small>(бітси щосекунди)</small></h2>
+    <h2>Пасивні покращення <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"> <small>(бітси щосекунди)</small></h2>
     <p class="note">Діють за тим самим правилом: поява після першої покупки попереднього, купівля після 10 попереднього.</p>
     <div class="shop-list" id="bakeryShopList"></div>
   </section>
 
   <section class="panel shop">
-    <h2>Бусти 🎉 <small>(тимчасові, ціна залежить від вашого доходу)</small></h2>
+    <h2>Бусти <small>(тимчасові, ціна залежить від вашого доходу)</small></h2>
     <p class="note">Одночасно діє лише один буст: новий скасовує попередній. Поки діє вибуховий пиріг, інші бусти купити не можна.</p>
-    <h4>За бітси</h4>
+    <h4>За бітси <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"></h4>
     <div class="shop-list" id="bitsBoostList"></div>
-    <h4>За Іскри Дружби</h4>
+    <h4>За Іскри Дружби <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби"></h4>
     <div class="shop-list" id="sparksBoostList"></div>
-    <h4>Вибухові пироги 🥧</h4>
+    <h4>Вибухові пироги</h4>
     <div class="shop-list" id="blastBoostList"></div>
   </section>
 

@@ -21,8 +21,9 @@ import { figureOf } from './data/figures.js'
 import { findLocation, locations } from './data/locations.js'
 import { loadActiveLocation, saveActiveLocation } from './store.js'
 import type { Cell, Placement, Rotation } from './types.js'
-import { createDrawers } from './ui/drawers.js'
-import { createHelp } from './ui/help.js'
+import { createDrawers } from '../shared/ui/drawers.js'
+import { createHelp } from '../shared/ui/help.js'
+import { locationHelp } from './ui/helpText.js'
 import { createLocationsView, type PreviewModel, type TrayItem, type TrayState } from './ui/view.js'
 
 const account = createAccount()
@@ -216,6 +217,6 @@ async function startLocations(userId: string): Promise<void> {
   })
 
   refresh()
-  createHelp()
+  createHelp(locationHelp, 'Як працюють локації')
 }
 
