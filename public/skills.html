@@ -1,20 +1,22 @@
-<!DOCTYPE html>
-<!-- Лише розмітка. Стилі — у styles/skills.css, логіка — у src/skills-screen/ (зібране до js/). -->
+<!doctype html>
+<!-- Древо навичок. Лише розмітка: стилі — styles/skills.css,
+     логіка — src/skills-screen/.
+
+     Самих вузлів тут немає: колонки гілок будує tree.ts із даних древа,
+     бо від обраної поні залежить, які гілки взагалі показувати. -->
 <html lang="uk">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Навички</title>
 <link rel="stylesheet" href="styles/theme.css">
-<link rel="stylesheet" href="styles/wallet.css">
-<link rel="stylesheet" href="styles/shop.css">
 <link rel="stylesheet" href="styles/skills.css">
 <script src="appwrite-config.js"></script>
 <script src="vendor/appwrite.js"></script>
 <script type="module" src="js/skills-screen/main.js"></script>
 </head>
-<body class="legacy">
-<!-- Екран входу. Поки не увійшли, сторінки не видно. -->
+<body>
+<!-- Екран входу. Поки не увійшли, древа не видно. -->
 <div class="auth-gate" id="authGate">
   <div class="auth-card">
     <h1 class="auth-title">Навички</h1>
@@ -35,70 +37,80 @@
   </div>
 </div>
 
-<div class="pony-game" id="app" hidden>
-  <div class="account-bar" id="accountBar">
-    <span id="accountStatus" class="account-status"></span>
-    <button id="accountAction" type="button">Вийти</button>
+<div class="skills-page" id="app" hidden>
+  <div class="page-backdrop">
+    <img class="page-shot" src="img/bg/tree-of-harmony.png" alt="Древо Гармонії">
   </div>
 
-  <h1>Древо навичок</h1>
+  <header class="parchment page-bar" id="accountBar">
+    <h1>Древо навичок</h1>
+    <!-- Чим платять за вузли — одразу у верхній стрічці, як Іскри на банері. -->
+    <span class="purse" id="purse">
+      <img class="icon icon-coin" src="img/ui/coin.png" alt="Бітси">
+      <b class="num" id="bitsPurseLabel">0</b>
+      <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби">
+      <b class="num" id="sparksLabel">0</b>
+    </span>
+    <span id="accountStatus" class="account-status"></span>
+    <button id="accountAction" type="button">Вийти</button>
+  </header>
 
-  <section class="panel">
-    <div class="wallet">
-      <div>Бітси <img class="icon icon-coin" src="img/ui/coin.png" alt="бітси"><strong id="bitsPurseLabel">0</strong></div>
-      <div>Іскри Дружби <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби"><strong id="sparksLabel">0</strong></div>
+  <main class="skills-main">
+    <!-- Крона: поні, яку качаємо, і вузол, що зараз обраний. -->
+    <section class="glass crown">
+      <figure class="crown-art">
+        <img id="ponyArt" alt="" hidden>
+      </figure>
+
+      <div class="crown-copy">
+        <!-- Вибір поні: від нього залежить, які гілки працюють і які видно. -->
+        <div class="character character--inline">
+          <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
+            <span id="characterName">—</span>
+            <span id="characterKind" class="character-kind">без класу</span>
+            <span aria-hidden="true">▾</span>
+          </button>
+          <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
+        </div>
+
+        <p class="crown-hint" id="skillPonyHint"></p>
+        <p class="crown-own" id="ownMaterial"></p>
+      </div>
+
+      <!-- Обраний вузол: що дає, скільки коштує й кнопка. -->
+      <div class="node-card">
+        <p class="node-branch" id="nodeBranch"></p>
+        <h2 class="node-name" id="nodeName">—</h2>
+        <p class="node-desc" id="nodeDesc"></p>
+        <button type="button" class="buy-button" id="nodeBuy" disabled>—</button>
+      </div>
+    </section>
+
+    <!-- Коріння: самі вузли. Колонки гілок наповнює tree.ts. -->
+    <section class="roots" id="roots" aria-label="Гілки древа"></section>
+  </main>
+
+  <!-- Спільне затемнення під відкритою шухлядою. -->
+  <button class="drawer-veil" id="drawerVeil" type="button" aria-label="Закрити бокове меню" hidden></button>
+
+  <!-- Праворуч: що прокачка вже дає. Ліву шухляду з меню робить shared/ui/nav.ts. -->
+  <button class="drawer-tab drawer-tab--right" id="buffTab" type="button" aria-expanded="false" aria-controls="buffDrawer">Баффи</button>
+  <aside class="parchment drawer drawer--right" id="buffDrawer" data-open="false" aria-hidden="true">
+    <div class="drawer-head">
+      <h2>Баффи</h2>
+      <button type="button" class="drawer-close" data-close="buff" aria-label="Закрити">✕</button>
     </div>
+
+    <h4>Прокачка зараз дає</h4>
+    <ul class="buff-list" id="buffList"></ul>
+
+    <h4>Ульта</h4>
+    <p class="buff-ult" id="buffUlt"></p>
+
     <h4>Матеріали прокачки</h4>
     <p class="note">Падають з банера на 3★. Ульту й пасивки поні качають лише «своїм» матеріалом — її класу та її рідкості.</p>
     <ul class="materials" id="materialsList"></ul>
-  </section>
-
-  <section class="panel shop skills">
-    <div class="skill-head">
-      <!-- Вибір поні: від нього залежить, які гілки працюють. -->
-      <div class="character character--inline">
-        <button id="characterToggle" type="button" class="character-toggle" aria-haspopup="listbox" aria-expanded="false">
-          <span id="characterName">Berry Braid</span>
-          <span id="characterKind" class="character-kind">без класу</span>
-          <span aria-hidden="true">▾</span>
-        </button>
-        <ul id="characterMenu" class="character-menu" role="listbox" hidden></ul>
-      </div>
-      <p class="note" id="skillPonyHint"></p>
-    </div>
-
-    <div class="skill-branches">
-      <div class="skill-branch">
-        <h4>Гармонія</h4>
-        <p class="note">Стовбур древа: діє завжди, хоч ким граєш.</p>
-        <div class="shop-list" id="harmonyBranchList"></div>
-      </div>
-
-      <div class="skill-branch is-personal">
-        <h4 id="personalBranchTitle">Навички поні</h4>
-        <p class="note" id="personalBranchHint"></p>
-        <div class="shop-list" id="personalBranchList"></div>
-      </div>
-
-      <div class="skill-branch">
-        <h4>Земні поні</h4>
-        <p class="note">Урожай і витривалість. Діє, поки обрана земна поні.</p>
-        <div class="shop-list" id="earthBranchList"></div>
-      </div>
-
-      <div class="skill-branch">
-        <h4>Пегаси</h4>
-        <p class="note">Швидкість і крити. Діє, поки обраний пегас.</p>
-        <div class="shop-list" id="pegasusBranchList"></div>
-      </div>
-
-      <div class="skill-branch">
-        <h4>Єдинороги</h4>
-        <p class="note">Магія, Іскри та сила ульти. Діє, поки обраний єдиноріг.</p>
-        <div class="shop-list" id="unicornBranchList"></div>
-      </div>
-    </div>
-  </section>
+  </aside>
 </div>
 
 </body>

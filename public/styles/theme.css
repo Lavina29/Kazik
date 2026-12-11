@@ -514,3 +514,10 @@ body.legacy {
 /* Ще не вибитий на банері. */
 .character-menu li.is-missing button { opacity: .5; }
 .character-menu .char-count { color: #8f7fb0; font-size: .8rem; }
+
+/* Клас поні на кнопці вибору. */
+.character-kind {
+  font-size: .72rem;
+  font-weight: normal;
+  opacity: .75;
+}
