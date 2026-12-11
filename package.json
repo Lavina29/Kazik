@@ -1,8 +1,15 @@
 {
   "name": "kazik",
   "version": "1.0.0",
-  "description": "Невелика браузерна гра на три сторінки, написана на чистому TypeScript без\r фреймворків і без бандлера. Усе, що є в проєкті, — це компільовані `tsc`\r ES-модулі, трохи CSS і хмара Appwrite для акаунтів.",
-  "keywords": [],
+  "description": "Понівільський клікер із банером, древом навичок і локаціями: п'ять сторінок на чистому TypeScript без фреймворків і без бандлера.",
+  "keywords": [
+    "typescript",
+    "clicker",
+    "gacha",
+    "browser-game",
+    "no-bundler",
+    "appwrite"
+  ],
   "homepage": "https://github.com/Lavina29/Kazik#readme",
   "bugs": {
     "url": "https://github.com/Lavina29/Kazik/issues"
@@ -14,7 +21,6 @@
   "license": "ISC",
   "author": "AtKorvo",
   "type": "module",
-  "main": "index.js",
   "directories": {
     "doc": "docs",
     "test": "test"

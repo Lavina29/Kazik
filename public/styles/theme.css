@@ -5,10 +5,7 @@
    Сторінкам лишаються тільки їхні власні розкладки — по файлу на сторінку.
 
    Підключається ПЕРШИМ на кожній сторінці, щоб файл сторінки міг щось
-   підправити під себе, а не навпаки.
-
-   Внизу є розділ «ТИМЧАСОВЕ»: старий спільний шар сторінок, які ще не
-   переробили. Він має зникнути сам, коли дійде черга до кожної з них. */
+   підправити під себе, а не навпаки. */
 
 /* ──────────────── Шрифти ──────────────── */
 /* Лежать у public/fonts/, сконвертовані з ttf у woff — удвічі менша вага.
@@ -37,7 +34,7 @@
 
 @font-face {
   font-family: 'Cormorant Garamond';
-  src: url('../fonts/CormorantGaramond-Italic-VariableFont_wght.ttf') format('truetype');
+  src: url('../fonts/cormorant-garamond-italic.woff') format('woff');
   font-weight: 100 900;
   font-style: italic;
   font-display: swap;
@@ -425,45 +422,10 @@ h1, h2, h3, h4, .font-head {
 .icon-spark { height: 1.35em; vertical-align: -.33em; }
 .icon-coin { height: 1.05em; vertical-align: -.18em; }
 
-/* ──────────────── ТИМЧАСОВЕ ────────────────
-   Старий спільний шар клікера, навичок та івентів. Ці сторінки ще не
-   переробили, і поки що вони стоять на ньому. Кожен редизайн забирає
-   звідси свій шматок, аж поки розділ не зникне. */
+/* ──────────────── Дрібниці ──────────────── */
 
-body.legacy {
-  padding: 16px;
-  color: #4a2a5e;
-  background: linear-gradient(160deg, #ffd6f0, #d6e6ff);
-}
-
-.pony-game {
-  max-width: 1000px;
-  margin: 0 auto;
-  display: grid;
-  gap: 16px;
-  grid-template-columns: 1fr 1fr;
-}
-.pony-game[hidden] { display: none; }
-
-@media (max-width: 760px) {
-  .pony-game { grid-template-columns: 1fr; }
-}
-
-.panel {
-  background: rgba(255, 255, 255, .82);
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: 0 6px 18px rgba(120, 60, 160, .15);
-}
-
-.legacy h1 { grid-column: 1 / -1; text-align: center; margin: 0; font-size: 1.8rem; }
-.legacy h2 { margin: 0 0 4px; font-size: 1.15rem; }
-.legacy h4 { margin: 14px 0 8px; font-size: .95rem; }
-
-/* Пояснення дрібним шрифтом. Колір — чорнило пергаменту; на сторінці
-   івентів, що ще стоїть на старому шарі, лишається бузковий. */
+/* Пояснення дрібним шрифтом під заголовком списку. */
 .note { font-size: .8rem; color: var(--ink-soft); margin: 0 0 10px; }
-body.legacy .note { color: #6b4a80; }
 
 /* ──────────────── Вибір поні ──────────────── */
 /* Кнопка з іменем і список під нею. Шар спільний для клікера й древа
