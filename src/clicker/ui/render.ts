@@ -5,13 +5,12 @@ import { UNLOCK_PREVIOUS_COUNT } from '../config.js'
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
-import type { Boost, Currency } from '../types.js'
+import type { Boost } from '../types.js'
 import { ponyNameOf } from '../../ponies/pony.js'
 import { el } from '../../shared/dom.js'
 import { formatNumber, formatPercent, formatTime } from '../../shared/format.js'
+import { currencyWord, setPriceLabel } from '../../shared/ui/currency.js'
 import type { ShopCards } from './shop.js'
-
-const currencyIcon = (currency: Currency): string => (currency === 'sparks' ? '✨' : '🪙')
 
 export function createRenderer(game: PonyClicker, cards: ShopCards): () => void {
   const labels = {
@@ -34,7 +33,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
 
   function renderCharacter(): void {
     const pony = game.pony
-    labels.character.textContent = pony ? pony.icon + ' ' + pony.name : ponyNameOf(game.characterId)
+    labels.character.textContent = pony ? pony.name : ponyNameOf(game.characterId)
     labels.characterKind.textContent = pony ? pony.kindName : 'без класу'
   }
 
@@ -50,7 +49,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     const sparkInfo = game.sparkInfo
     labels.sparkProgress.style.width = (sparkInfo.remaining / sparkInfo.costEach * 100) + '%'
     labels.sparkHint.textContent =
-      'До наступної Іскри ✨: ще ' + formatNumber(sparkInfo.costEach - sparkInfo.remaining) +
+      'До наступної Іскри: ще ' + formatNumber(sparkInfo.costEach - sparkInfo.remaining) +
       ' бітсів (кожна Іскра зараз коштує ' + formatNumber(sparkInfo.costEach) + ')'
   }
 
@@ -69,7 +68,7 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
       const poor = !game.isMaxed(upgrade) && game.isUpgradeUnlocked(upgrade) && short > 0
 
       if (game.isMaxed(upgrade)) {
-        card.button.textContent = 'Куплено ✓'
+        card.button.textContent = 'Куплено'
       } else if (!game.isUpgradeUnlocked(upgrade)) {
         const previous = game.findUpgrade(upgrade.previousId)
         card.button.textContent = previous
@@ -78,12 +77,12 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
           : 'Поки недоступно'
       } else if (poor) {
         // Сіра кнопка має казати, чого саме бракує, а не просто мовчати.
-        card.button.textContent = 'Бракує ' + formatNumber(short) + ' ' + currencyIcon(upgrade.currency)
+        setPriceLabel(card.button, 'Бракує ' + formatNumber(short), upgrade.currency)
       } else {
-        card.button.textContent = 'Купити: ' + formatNumber(cost) + ' ' + currencyIcon(upgrade.currency)
+        setPriceLabel(card.button, 'Купити: ' + formatNumber(cost), upgrade.currency)
       }
       card.button.title = poor
-        ? 'Ціна: ' + formatNumber(cost) + ' ' + currencyIcon(upgrade.currency) +
+        ? 'Ціна: ' + formatNumber(cost) + ' ' + currencyWord(upgrade.currency) +
           ', у вас ' + formatNumber(game.walletBalance(upgrade.currency))
         : ''
       card.button.classList.toggle('is-poor', poor)
@@ -103,11 +102,11 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
 
       if (reason === 'active') card.button.textContent = 'Діє ще ' + formatTime(game.boostSecondsLeft(now))
       else if (reason === 'blast') card.button.textContent = 'Діє вибуховий пиріг'
-      else if (poor) card.button.textContent = 'Бракує ' + formatNumber(short) + ' ' + currencyIcon(boost.currency)
-      else card.button.textContent = 'Купити: ' + formatNumber(price) + ' ' + currencyIcon(boost.currency)
+      else if (poor) setPriceLabel(card.button, 'Бракує ' + formatNumber(short), boost.currency)
+      else setPriceLabel(card.button, 'Купити: ' + formatNumber(price), boost.currency)
 
       card.button.title = poor
-        ? 'Ціна: ' + formatNumber(price) + ' ' + currencyIcon(boost.currency) +
+        ? 'Ціна: ' + formatNumber(price) + ' ' + currencyWord(boost.currency) +
           ', у вас ' + formatNumber(game.walletBalance(boost.currency))
         : ''
       card.button.classList.toggle('is-poor', poor)

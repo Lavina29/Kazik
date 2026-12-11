@@ -50,7 +50,6 @@ export interface LocationPerk {
 export interface LocationDef {
   id: string
   name: string
-  icon: string
   /** короткий опис для списку локацій */
   blurb: string
   /** колір підсвічування поля й кнопки локації */

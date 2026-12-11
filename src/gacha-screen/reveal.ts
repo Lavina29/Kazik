@@ -41,8 +41,8 @@ interface Prize {
   color: string
   /** малюнок: арт поні або камінець матеріалу */
   art?: string
-  /** запасний значок, якщо малюнок не знайшовся */
-  emoji: string
+  /** запасний знак, якщо малюнок не знайшовся */
+  fallback: string
   caption: string
 }
 
@@ -52,7 +52,7 @@ function prizeOf(outcome: PullOutcome): Prize {
       color: MATERIAL_COLOR,
       // Той самий камінець, що й на орбіті, — тільки великий і по центру.
       art: stoneUrl(outcome.material),
-      emoji: '✦',
+      fallback: '✦',
       caption: `${outcome.material.name} ×${outcome.amount}`,
     }
   }
@@ -60,7 +60,7 @@ function prizeOf(outcome: PullOutcome): Prize {
   return {
     color: RARITY_COLOR[pony.rarity] ?? MATERIAL_COLOR,
     art: artUrl(pony.id),
-    emoji: pony.icon,
+    fallback: '★'.repeat(pony.rarity),
     caption: `${'★'.repeat(pony.rarity)} ${pony.name}`,
   }
 }
@@ -117,7 +117,7 @@ export function createReveal(): Reveal {
   const flash = el('revealFlash')
   const prize = el('revealPrize')
   const art = el<HTMLImageElement>('revealArt')
-  const emoji = el('revealEmoji')
+  const fallback = el('revealFallback')
   const caption = el('revealName')
   const hint = el('revealHint')
 
@@ -138,12 +138,12 @@ export function createReveal(): Reveal {
   /** Номер показу: новіший скасовує старіший, і той тихо виходить. */
   let latest = 0
 
-  // Малюнка за таким іменем немає — показуємо значок класу замість зламаної
+  // Малюнка за таким іменем немає — показуємо зірочки рідкості замість зламаної
   // картинки. Джерело ставиться до орбіти, тож помилка встигає спрацювати
   // задовго до того, як приз зʼявиться на очах.
   art.addEventListener('error', () => {
     art.hidden = true
-    emoji.hidden = false
+    fallback.hidden = false
   })
 
   // Клік не обриває заставку, а домотує її цілком — разом з усіма фазами.
@@ -165,8 +165,8 @@ export function createReveal(): Reveal {
       art.hidden = true
       art.removeAttribute('src')
     }
-    emoji.textContent = prizeInfo.emoji
-    emoji.hidden = Boolean(prizeInfo.art)
+    fallback.textContent = prizeInfo.fallback
+    fallback.hidden = Boolean(prizeInfo.art)
     caption.textContent = prizeInfo.caption
 
     overlay.hidden = false
@@ -194,7 +194,7 @@ export function createReveal(): Reveal {
     preview: ponyId => show({
       color: RARITY_COLOR[5]!,
       art: artUrl(ponyId),
-      emoji: '🦄',
+      fallback: '★★★★★',
       caption: '★★★★★ ' + ponyNameOf(ponyId),
     }),
   }

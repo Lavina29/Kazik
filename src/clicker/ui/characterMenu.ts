@@ -93,7 +93,7 @@ function renderOption(option: CharacterOption, current: string, onPick: (id: str
   if (option.pony) button.title = option.pony.kindName + ' · ульта «' + option.pony.skills.ultimate.name + '»'
 
   const name = document.createElement('span')
-  name.textContent = option.pony ? option.pony.icon + ' ' + option.name : option.name
+  name.textContent = option.name
 
   const count = document.createElement('span')
   count.className = 'char-count'

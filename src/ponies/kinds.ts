@@ -8,19 +8,16 @@ import { Pony } from './pony.js'
 export class EarthPony extends Pony {
   readonly kind = 'earth' as const
   readonly kindName = 'Земна поні'
-  readonly icon = '🌾'
 }
 
 /** Пегаси: швидкість — бітси за клік і критичні кліки. */
 export class Pegasus extends Pony {
   readonly kind = 'pegasus' as const
   readonly kindName = 'Пегас'
-  readonly icon = '☁️'
 }
 
 /** Єдинороги: магія — відсотки до всього, Іскри та сильніша ульта. */
 export class Unicorn extends Pony {
   readonly kind = 'unicorn' as const
   readonly kindName = 'Єдиноріг'
-  readonly icon = '🦄'
 }
