@@ -24,6 +24,13 @@ body {
 h1 { margin: 0 0 4px; font-size: 20px; }
 
 .muted { color: #a996c9; }
+/* Числа в тексті банера: Cormorant Garamond Italic, як і на решті сторінок. */
+.muted b,
+.muted strong {
+  font-family: 'Cormorant Garamond', 'Trebuchet MS', system-ui, sans-serif;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
 
 .slot {
   margin: 22px 0;
