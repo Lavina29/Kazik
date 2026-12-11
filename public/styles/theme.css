@@ -335,6 +335,12 @@ h1, h2, h3, h4, .font-head {
   text-align: center;
 }
 
+/* Підвал шухляди: кнопка виходу притиснута донизу, подалі від меню. */
+.drawer--with-foot { display: flex; flex-direction: column; }
+.drawer-foot { margin-top: auto; padding-top: 18px; }
+.drawer-foot .parch-button { width: 100%; padding: 9px 12px; font-size: .9rem; }
+.drawer-foot .parch-button[hidden] { display: none; }
+
 /* Затемнення під шухлядою — клік по ньому закриває. */
 .drawer-veil {
   position: fixed;

@@ -93,8 +93,34 @@ export function createNavDrawer(): DrawerPair {
   head.append(title, close)
   drawer.append(head, navLinks())
   document.body.append(tab, drawer)
+  moveAccountAction(drawer)
 
   return { tab: 'navTab', panel: 'navDrawer' }
+}
+
+/**
+ * Кнопка виходу переїжджає вниз шухляди, під меню: вона потрібна раз на
+ * сесію, тож нема чого їй стояти над грою.
+ *
+ * Слухачі їдуть разом із самим вузлом, тому кликати треба після
+ * createAccountBar — інакше кнопка приїде мовчазною.
+ */
+export function moveAccountAction(drawer: HTMLElement): void {
+  const action = document.getElementById('accountAction')
+  if (!action) {
+    console.warn('Кнопки виходу на сторінці немає — лишаємо меню без неї. Спробуйте оновити сторінку з Ctrl+F5.')
+    return
+  }
+
+  // Поза смужкою акаунта вигляд кнопці дає вже свій клас, а не сусіди.
+  action.classList.add('parch-button')
+
+  const foot = document.createElement('div')
+  foot.className = 'drawer-foot'
+  foot.appendChild(action)
+
+  drawer.classList.add('drawer--with-foot')
+  drawer.appendChild(foot)
 }
 
 /** Затемнення під шухлядою спільне на всю сторінку: на полі воно вже є. */

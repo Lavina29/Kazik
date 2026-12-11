@@ -23,7 +23,7 @@ import { findLocation, locations } from './data/locations.js'
 import { loadActiveLocation, saveActiveLocation } from './store.js'
 import type { Cell, Placement, Rotation } from './types.js'
 import { createDrawers } from '../shared/ui/drawers.js'
-import { navLinks } from '../shared/ui/nav.js'
+import { moveAccountAction, navLinks } from '../shared/ui/nav.js'
 import { createHelp } from '../shared/ui/help.js'
 import { locationHelp } from './ui/helpText.js'
 import { createLocationsView, type PreviewModel, type TrayItem, type TrayState } from './ui/view.js'
@@ -71,7 +71,9 @@ async function startLocations(userId: string): Promise<void> {
   ])
   // Ліва шухляда тут уже є — меню сайту стає під список локацій, щоб
   // на краю екрана не з'явилась друга вкладка поверх першої.
-  el('switchDrawer').appendChild(navLinks('Решта гри'))
+  const menu = el('switchDrawer')
+  menu.appendChild(navLinks('Решта гри'))
+  moveAccountAction(menu)
 
   const view = createLocationsView({
     onLocation: id => {
