@@ -193,8 +193,8 @@ body { --veil: .42; --glass: .52; }
 /* ──────────────── Гаманець і статистика ──────────────── */
 
 .stats-card { display: grid; gap: 8px; }
+/* Числа в рядку статистики беруть числовий шрифт — див. .stats b у theme.css. */
 .stats { margin: 0; text-align: center; font-size: .9rem; }
-.stats b { font-family: var(--font-num); }
 
 .spark-bar {
   height: 9px;

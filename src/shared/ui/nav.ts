@@ -19,7 +19,6 @@ const PAGES: readonly Page[] = [
   { href: 'index.html', label: 'Клікер' },
   { href: 'gacha.html', label: 'Банер' },
   { href: 'skills.html', label: 'Навички' },
-  { href: 'events.html', label: 'Івенти' },
   { href: 'locations.html', label: 'Локації' },
 ]
 

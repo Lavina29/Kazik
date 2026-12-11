@@ -93,17 +93,16 @@ h1, h2, h3, h4, .font-head {
   letter-spacing: .02em;
 }
 
-/* Лічильники й ціни — Cormorant Garamond Italic.
-   Застосовується до .num і до <b>/<strong> всередині числових контейнерів:
-   .wallet (гаманець), .stats (клікер), .muted (банер). */
+/* Лічильники й ціни — Cormorant Garamond Italic. Окрім самого .num,
+   сюди ж попадають <b> у рядках статистики клікера. */
 .num,
-.wallet strong,
-.stats b,
-.muted b {
+.stats b {
   font-family: var(--font-num);
   font-style: italic;
   font-variant-numeric: tabular-nums;
 }
+
+/* ──────────────── Поверхні ──────────────── */
 
 /* Пергамент: тепла заливка з підпаленими краями й нерівними кутиками. */
 .parchment {
