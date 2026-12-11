@@ -10,6 +10,8 @@ import { createAccount } from '../account/index.js'
 import { createHistoryUploader, type HistoryUploader } from '../account/historyQueue.js'
 import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
+import { createDrawers } from '../shared/ui/drawers.js'
+import { createNavDrawer } from '../shared/ui/nav.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
@@ -34,6 +36,7 @@ createAccountBar(account, {
     await cloud.flush()
   },
 })
+createDrawers([createNavDrawer()])
 requireSignIn(account, user => startBaner(user.id))
 
 async function startBaner(userId: string): Promise<void> {

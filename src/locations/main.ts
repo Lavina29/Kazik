@@ -14,6 +14,7 @@ import { requireSignIn } from '../account/ui/authGate.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { ownedCollection } from '../history/collection.js'
 import { createWebStore } from '../history/webStore.js'
+import { el } from '../shared/dom.js'
 import { ponyNameOf } from '../ponies/pony.js'
 import { roster } from '../ponies/roster.js'
 import { cellsError, gridOf, orient, placeErrorText, placementAt, placementCells } from './board.js'
@@ -22,6 +23,7 @@ import { findLocation, locations } from './data/locations.js'
 import { loadActiveLocation, saveActiveLocation } from './store.js'
 import type { Cell, Placement, Rotation } from './types.js'
 import { createDrawers } from '../shared/ui/drawers.js'
+import { navLinks } from '../shared/ui/nav.js'
 import { createHelp } from '../shared/ui/help.js'
 import { locationHelp } from './ui/helpText.js'
 import { createLocationsView, type PreviewModel, type TrayItem, type TrayState } from './ui/view.js'
@@ -67,6 +69,9 @@ async function startLocations(userId: string): Promise<void> {
     { tab: 'switchTab', panel: 'switchDrawer' },
     { tab: 'buffTab', panel: 'buffDrawer' },
   ])
+  // Ліва шухляда тут уже є — меню сайту стає під список локацій, щоб
+  // на краю екрана не з'явилась друга вкладка поверх першої.
+  el('switchDrawer').appendChild(navLinks('Решта гри'))
 
   const view = createLocationsView({
     onLocation: id => {

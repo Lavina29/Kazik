@@ -6,6 +6,8 @@
 
 import { createAccount } from '../account/index.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
+import { createDrawers } from '../shared/ui/drawers.js'
+import { createNavDrawer } from '../shared/ui/nav.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
 import { createCharacterMenu } from '../clicker/ui/characterMenu.js'
@@ -16,6 +18,7 @@ const account = createAccount()
 const { game, cloud } = createGameSession(account)
 
 createAccountBar(account, { beforeSignOut: () => cloud.flush() })
+createDrawers([createNavDrawer()])
 requireSignIn(account, user => startSkills(user.id))
 
 async function startSkills(userId: string): Promise<void> {

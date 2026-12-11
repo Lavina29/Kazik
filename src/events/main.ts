@@ -7,10 +7,13 @@
 import { createAccount } from '../account/index.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { requireSignIn } from '../account/ui/authGate.js'
+import { createDrawers } from '../shared/ui/drawers.js'
+import { createNavDrawer } from '../shared/ui/nav.js'
 
 const account = createAccount()
 
 createAccountBar(account)
+createDrawers([createNavDrawer()])
 requireSignIn(account, () => {
   // Сюди стане меню івентів.
 })
