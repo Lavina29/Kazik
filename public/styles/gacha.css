@@ -51,12 +51,42 @@ body { --veil: .34; --glass: .52; }
   gap: 14px;
 }
 
+<<<<<<< HEAD
 .banner-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 18px;
   align-items: center;
   padding: 20px 22px;
+=======
+.card {
+  width: min(560px, 86vw);
+  padding: 28px 32px;
+  text-align: center;
+  background: #211a33;
+  border: 1px solid #4a3a6e;
+  border-radius: 12px;
+}
+.card[hidden] { display: none; }
+
+h1 { margin: 0 0 4px; font-size: 20px; }
+
+.muted { color: #a996c9; }
+/* Числа в тексті банера: Cormorant Garamond Italic, як і на решті сторінок. */
+.muted b,
+.muted strong {
+  font-family: 'Cormorant Garamond', 'Trebuchet MS', system-ui, sans-serif;
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
+
+.slot {
+  margin: 22px 0;
+  padding: 36px 16px;
+  border: 1px dashed #4a3a6e;
+  border-radius: 10px;
+  color: #8f7fb0;
+>>>>>>> origin/main
 }
 
 .banner-kicker {

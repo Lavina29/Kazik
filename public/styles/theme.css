@@ -35,6 +35,14 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Cormorant Garamond';
+  src: url('../fonts/CormorantGaramond-Italic-VariableFont_wght.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
 /* ──────────────── Змінні ──────────────── */
 
 :root {
@@ -42,7 +50,7 @@
   --font-body: 'Playpen Sans', 'Trebuchet MS', system-ui, sans-serif;
   /* Числа рукописним шрифтом читаються гірше, тому великі лічильники
      (гаманець, ціни) беруть цей. */
-  --font-num: 'Trebuchet MS', system-ui, sans-serif;
+  --font-num: 'Cormorant Garamond', 'Trebuchet MS', system-ui, sans-serif;
 
   /* Пергамент: від світлої середини до підпалених країв. */
   --parch: #f3e3bd;
@@ -85,10 +93,17 @@ h1, h2, h3, h4, .font-head {
   letter-spacing: .02em;
 }
 
-/* Лічильники й ціни. */
-.num { font-family: var(--font-num); }
-
-/* ──────────────── Поверхні ──────────────── */
+/* Лічильники й ціни — Cormorant Garamond Italic.
+   Застосовується до .num і до <b>/<strong> всередині числових контейнерів:
+   .wallet (гаманець), .stats (клікер), .muted (банер). */
+.num,
+.wallet strong,
+.stats b,
+.muted b {
+  font-family: var(--font-num);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+}
 
 /* Пергамент: тепла заливка з підпаленими краями й нерівними кутиками. */
 .parchment {
