@@ -19,7 +19,7 @@ import { buildShop } from './ui/shop.js'
 
 const account = createAccount()
 // Гаманець спільний для всіх сторінок — заводиться в save.ts.
-const { game, cloud } = createGameSession(account)
+const { game, cloud, onForeignSave } = createGameSession(account)
 
 createAccountBar(account, { beforeSignOut: () => cloud.flush() })
 createDrawers([createNavDrawer(), { tab: 'boostTab', panel: 'boostDrawer' }])
@@ -31,6 +31,9 @@ async function startPonyClicker(userId: string): Promise<void> {
   // Картки створюються раніше за renderer, тому кличемо його через обгортку.
   let render: () => void = () => {}
   const refresh = (): void => render()
+
+  // Сусідня вкладка або повернення «Назад» могли принести свіжіший стан.
+  onForeignSave(refresh)
 
   const dialog = createConfirmDialog(refresh)
   const cards = buildShop(game, dialog, refresh)

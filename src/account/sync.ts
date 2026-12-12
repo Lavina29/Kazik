@@ -4,6 +4,7 @@
    списків без дублікатів; стан клікера — той, де більше здобуто бітсів
    (бо прогрес у клікері лише зростає). */
 
+import type { ClickerState } from '../clicker/types.js'
 import type { HistoryStore, PullRecord } from '../history/types.js'
 import type { RemoteApi } from './types.js'
 
@@ -35,25 +36,64 @@ export interface SavePick {
 }
 
 /** Скільки всього здобуто бітсів у серіалізованому стані (0, якщо не розібрати). */
-function minedBits(json: string | null): number {
-  if (!json) return -1
+/** Розібране збереження; null — порожньо або сміття. */
+function parseSave(json: string | null): Partial<ClickerState> | null {
+  if (!json) return null
   try {
     const parsed: unknown = JSON.parse(json)
-    const mined = (parsed as { totalBitsMined?: unknown } | null)?.totalBitsMined
-    return typeof mined === 'number' && Number.isFinite(mined) ? mined : 0
+    return parsed && typeof parsed === 'object' ? parsed as Partial<ClickerState> : null
   } catch {
-    return -1
+    return null
   }
 }
 
-/** Який стан клікера лишаємо. За рівного прогресу перемагає локальний. */
+const numberOf = (value: unknown): number =>
+  typeof value === 'number' && Number.isFinite(value) ? value : 0
+
+/**
+ * Яке збереження свіжіше. Дивимось на час запису: сторінок у грі чотири,
+ * і те, що зроблено на банері, у намайнаних бітсах ніяк не видно — саме
+ * тому гарант колись і згорав. Збереження старого формату часу не мають,
+ * тому для них лишається попереднє правило: більше намайнано — свіжіше.
+ */
+function isNewer(candidate: Partial<ClickerState>, than: Partial<ClickerState>): boolean {
+  const left = numberOf(candidate.updatedAt)
+  const right = numberOf(than.updatedAt)
+  if (left !== right) return left > right
+  return numberOf(candidate.totalBitsMined) > numberOf(than.totalBitsMined)
+}
+
+/** Який стан клікера лишаємо. За однакової свіжості перемагає локальний. */
 export function pickSave(localJson: string | null, remoteJson: string | null): SavePick {
-  const local = minedBits(localJson)
-  const remote = minedBits(remoteJson)
-  if (local < 0 && remote < 0) return { json: null, source: 'none' }
-  if (remote > local) return { json: remoteJson, source: 'remote' }
+  const local = parseSave(localJson)
+  const remote = parseSave(remoteJson)
+  if (!local && !remote) return { json: null, source: 'none' }
+  if (!local) return { json: remoteJson, source: 'remote' }
+  if (remote && isNewer(remote, local)) return { json: remoteJson, source: 'remote' }
   return { json: localJson, source: 'local' }
 }
+
+/**
+ * Звести два збереження в одне. За основу йде свіжіше, але лічильники,
+ * які вміють лише рости, беремо найбільші з двох — щоб жодна сторінка,
+ * що відстала (вкладка з кешу браузера, другий пристрій), не відкотила
+ * намайнане назад.
+ */
+export function mergeSaves(localJson: string | null, remoteJson: string | null): SavePick {
+  const pick = pickSave(localJson, remoteJson)
+  const base = parseSave(pick.json)
+  const other = parseSave(pick.source === 'remote' ? localJson : remoteJson)
+  if (!base || !other) return pick
+
+  const merged: Partial<ClickerState> = { ...base }
+  for (const field of GROWING_FIELDS) {
+    merged[field] = Math.max(numberOf(base[field]), numberOf(other[field]))
+  }
+  return { json: JSON.stringify(merged), source: pick.source }
+}
+
+/** Лічильники, які за правилами гри лише зростають. */
+const GROWING_FIELDS = ['totalBitsMined', 'sparksEverGranted'] as const
 
 export interface HistorySyncResult {
   /** скільки записів прийшло з хмари */

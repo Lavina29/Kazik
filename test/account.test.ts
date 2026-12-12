@@ -2,7 +2,7 @@ import assert from 'node:assert'
 import { readConfig } from '../src/account/config.js'
 import { describeError } from '../src/account/errors.js'
 import { createAccountService } from '../src/account/service.js'
-import { mergeHistories, pickSave, syncHistory } from '../src/account/sync.js'
+import { mergeHistories, mergeSaves, pickSave, syncHistory } from '../src/account/sync.js'
 import type { AccountApi, AccountUser, AuthApi, RemoteApi } from '../src/account/types.js'
 import type { HistoryStore, PullRecord } from '../src/history/types.js'
 
@@ -83,13 +83,21 @@ describe('account', () => {
 
     describe('pickSave', () => {
         const save = (mined: number) => JSON.stringify({ totalBitsMined: mined })
+        const at = (updatedAt: number, extra: Record<string, unknown> = {}) =>
+            JSON.stringify({ totalBitsMined: 0, updatedAt, ...extra })
 
-        it('перемагає більший прогрес', () => {
-            assert.deepStrictEqual(pickSave(save(10), save(99)), { json: save(99), source: 'remote' })
-            assert.deepStrictEqual(pickSave(save(99), save(10)), { json: save(99), source: 'local' })
+        it('перемагає свіжіше збереження', () => {
+            assert.strictEqual(pickSave(at(10), at(99)).source, 'remote')
+            assert.strictEqual(pickSave(at(99), at(10)).source, 'local')
         })
 
-        it('за рівного прогресу лишається локальний', () => {
+        it('за однакової свіжості лишається локальний', () => {
+            assert.strictEqual(pickSave(at(5), at(5)).source, 'local')
+        })
+
+        it('старий формат без часу — як і раніше, за намайнаними бітсами', () => {
+            assert.deepStrictEqual(pickSave(save(10), save(99)), { json: save(99), source: 'remote' })
+            assert.deepStrictEqual(pickSave(save(99), save(10)), { json: save(99), source: 'local' })
             assert.strictEqual(pickSave(save(5), save(5)).source, 'local')
         })
 
@@ -97,6 +105,39 @@ describe('account', () => {
             assert.deepStrictEqual(pickSave(null, null), { json: null, source: 'none' })
             assert.strictEqual(pickSave(null, save(1)).source, 'remote')
             assert.strictEqual(pickSave('{биті дані', save(1)).source, 'remote')
+        })
+    })
+
+    describe('mergeSaves', () => {
+        const pity = { pulls: 42, pulls_4: 3, chance: 0.6, garant: false, garant_4: false }
+        const local = JSON.stringify({ totalBitsMined: 1000, sparksEverGranted: 7, updatedAt: 200, pity })
+        const remote = JSON.stringify({ totalBitsMined: 9000, sparksEverGranted: 2, updatedAt: 100, pity: null })
+        const merged = () => JSON.parse(mergeSaves(local, remote).json ?? 'null') as Record<string, unknown>
+
+        it('гарант із банера не згорає, навіть якщо в хмарі більше бітсів', () => {
+            // Саме так він і згорав: крутки не додають намайнаного, тому
+            // «відсталий» клікер виглядав прогресивнішим і забирав стан собі.
+            assert.strictEqual(mergeSaves(local, remote).source, 'local')
+            assert.deepStrictEqual(merged().pity, pity)
+        })
+
+        it('лічильники, що лише ростуть, беруться найбільші', () => {
+            assert.strictEqual(merged().totalBitsMined, 9000, 'намайнане не відкочується')
+            assert.strictEqual(merged().sparksEverGranted, 7)
+        })
+
+        it('коли свіжіше хмарне — беремо його, але знову з найбільшими лічильниками', () => {
+            const newerRemote = JSON.stringify({ totalBitsMined: 10, updatedAt: 500, pity: null })
+            const result = mergeSaves(local, newerRemote)
+            assert.strictEqual(result.source, 'remote')
+            const state = JSON.parse(result.json ?? 'null') as Record<string, unknown>
+            assert.strictEqual(state.pity, null)
+            assert.strictEqual(state.totalBitsMined, 1000)
+        })
+
+        it('нема з чим зводити — повертає те, що є', () => {
+            assert.strictEqual(mergeSaves(local, null).json, local)
+            assert.deepStrictEqual(mergeSaves(null, null), { json: null, source: 'none' })
         })
     })
 
