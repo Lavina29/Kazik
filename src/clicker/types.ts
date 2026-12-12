@@ -87,6 +87,13 @@ export interface ClickerState {
   board: BoardState
   /** лічильники гаранта на банері; null — ще жодної крутки */
   pity: PityState | null
+  /**
+   * Коли цей стан записали, Date.now(). Сторінок у грі чотири, і кожна
+   * тримає свою копію стану, тому треба вміти сказати, чия свіжіша:
+   * інакше сторінка, що повернулась із кешу браузера, затирає зроблене
+   * на іншій (див. src/clicker/save.ts).
+   */
+  updatedAt: number
 }
 
 export interface SparkProgress {

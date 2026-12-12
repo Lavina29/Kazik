@@ -90,6 +90,8 @@ export class PonyClicker {
    * (src/gacha/core.ts); збереження лише возить їх між сторінками й у хмару.
    */
   pity: PityState | null = null
+  /** коли цей стан востаннє записали; 0 — ще жодного разу */
+  updatedAt = 0
 
   constructor(options: PonyClickerOptions = {}) {
     this.onStateChange = options.onStateChange ?? (() => {})
@@ -253,7 +255,7 @@ export class PonyClicker {
     if (!ult || !this.canCastUlt(at)) return false
     this.activeUlt = { pony: this.characterId, until: at + this.ultDurationSec(ult) * 1000 }
     this.ultEnergy = 0
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
@@ -297,7 +299,7 @@ export class PonyClicker {
     }
     this.skillLevels[id] = this.skillLevel(id) + 1
     this.forgetBonuses()
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
@@ -352,7 +354,7 @@ export class PonyClicker {
   addMaterial(id: string, amount: number): void {
     if (amount <= 0) return
     this.materials[id] = this.materialBalance(id) + amount
-    this.onStateChange(this.serialize())
+    this.announce()
   }
 
   // ---------- Банер ----------
@@ -376,7 +378,7 @@ export class PonyClicker {
   payForPull(): boolean {
     if (!this.canPull()) return false
     this.sparksOfFriendship -= this.pullCost
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
   /**
@@ -387,7 +389,7 @@ export class PonyClicker {
   notePonyPulled(): boolean {
     if (this.hasPulledPony) return false
     this.hasPulledPony = true
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
@@ -428,7 +430,7 @@ export class PonyClicker {
     const gained = this.toWholeBits(this.bitsPerHoofRaw(at) * multiplier)
     this.earnBits(gained)
     this.ultEnergy = Math.min(this.ultEnergyMax, this.ultEnergy + BASE_ENERGY_PER_CLICK + this.bonuses.energyPerClick)
-    this.onStateChange(this.serialize())
+    this.announce()
     return { gained, crit }
   }
 
@@ -444,7 +446,7 @@ export class PonyClicker {
     if (!upgrade || !this.canAffordUpgrade(upgrade)) return false
     this.spend(upgrade.currency, this.upgradeCost(upgrade))
     this.upgradesOwned[id] += 1
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
@@ -454,7 +456,7 @@ export class PonyClicker {
     if (!boost || !this.canBuyBoost(boost)) return false
     this.spend(boost.currency, this.boostPrice(boost))
     this.activeBoost = { id, until: Date.now() + this.boostDurationSec(boost) * 1000 }
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
@@ -473,7 +475,7 @@ export class PonyClicker {
     if (result.ok) {
       this.board = result.board
       this.forgetBonuses()
-      this.onStateChange(this.serialize())
+      this.announce()
     }
     return result
   }
@@ -483,7 +485,7 @@ export class PonyClicker {
     if (this.placedLocation(pony) === null) return false
     this.board = withoutPony(this.board, pony)
     this.forgetBonuses()
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
@@ -498,18 +500,27 @@ export class PonyClicker {
     this.characterId = chosen
     this.forgetBonuses()
     this.ultEnergy = Math.min(this.ultEnergy, this.ultEnergyMax)
-    this.onStateChange(this.serialize())
+    this.announce()
     return true
   }
 
   /** Запам'ятати лічильники гаранта після крутки. */
   setPity(state: PityState): void {
     this.pity = { ...state }
-    this.onStateChange(this.serialize())
+    this.announce()
   }
 
   /** Повідомити підписників, що стан варто зберегти. */
   notifyStateChange(): void {
+    this.announce()
+  }
+
+  /**
+   * Стан змінився: позначаємо час і повідомляємо підписників. Час потрібен,
+   * щоб сторінки вміли розрізняти, чия копія стану свіжіша (див. save.ts).
+   */
+  private announce(): void {
+    this.updatedAt = Date.now()
     this.onStateChange(this.serialize())
   }
 
@@ -531,6 +542,7 @@ export class PonyClicker {
       ultEnergy: this.ultEnergy,
       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
       board: Object.fromEntries(Object.entries(this.board).map(([id, list]) => [id, list.map(item => ({ ...item }))])),
+      updatedAt: this.updatedAt,
     }
   }
 
@@ -552,6 +564,7 @@ export class PonyClicker {
     this.hasPulledPony = source.hasPulledPony === true
     // Перевіряє лічильники сам Pull.restore — тут лише возимо їх далі.
     this.pity = source.pity && typeof source.pity === 'object' ? { ...source.pity } : null
+    this.updatedAt = Math.floor(Number(source.updatedAt)) || 0
     // Розстановку чистимо від усього невалідного; поні в ульті з поля знімається.
     this.board = sanitizeBoard(source.board, this.characterId)
     this.forgetBonuses()

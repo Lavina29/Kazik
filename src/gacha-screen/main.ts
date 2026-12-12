@@ -21,12 +21,13 @@ import { historyStats, recordPull } from '../history/collection.js'
 import type { HistoryStore } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
+import { onPageLeave } from '../shared/leaving.js'
 import { createReveal } from './reveal.js'
 import { createBanerView } from './view.js'
 
 const account = createAccount()
 // Гаманець спільний із клікером: звідси беруться Іскри й сюди лягають матеріали.
-const { game: wallet, cloud } = createGameSession(account)
+const { game: wallet, cloud, onForeignSave } = createGameSession(account)
 
 // Вихід чистить локальні дані, тому спершу дописуємо все в хмару.
 let uploader: HistoryUploader | null = null
@@ -68,6 +69,14 @@ async function startBaner(userId: string): Promise<void> {
   refreshHistory()
   refreshWallet()
 
+  // Свіжіший стан з іншої сторінки чи вкладки: лічильники гаранта лежать
+  // саме там, тому банер піднімає їх наново, а не крутить далі по своїх.
+  onForeignSave(() => {
+    baner = Pull.restore(wallet.pity)
+    view.showPity(baner)
+    refreshWallet()
+  })
+
   // Після входу зводимо з хмарою і гаманець, і історію круток.
   await adoptCloudSave(wallet, account, userId)
   baner = Pull.restore(wallet.pity) // хмарне збереження могло виявитись свіжішим
@@ -108,7 +117,7 @@ async function startBaner(userId: string): Promise<void> {
   if (previewId) void reveal.preview(previewId)
 
   // Ідемо зі сторінки — дописуємо те, що ще чекає в чергах.
-  window.addEventListener('pagehide', () => {
+  onPageLeave(() => {
     void uploader?.flush()
     void cloud.flush()
   })
