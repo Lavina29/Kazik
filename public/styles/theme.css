@@ -252,6 +252,32 @@ h1, h2, h3, h4, .font-head {
   opacity: .8;
 }
 
+/* Проміжне вікно між входом і грою. Стоїть на тому самому екрані, що
+   й картка входу, тільки замість форми — одна велика кнопка. */
+.start-card {
+  width: min(380px, 92vw);
+  padding: 26px;
+  text-align: center;
+  color: var(--ink);
+}
+.start-hi { margin: 0 0 16px; font-family: var(--font-head); font-size: 1.5rem; }
+.start-note { margin: 14px 0 0; font-size: .78rem; color: var(--ink-soft); }
+
+.start-button {
+  width: 100%;
+  padding: 13px 26px;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border: 1px solid #b08a2c;
+  border-radius: 12px 10px 13px 11px / 11px 13px 10px 12px;
+  box-shadow: 0 6px 18px rgba(40, 28, 10, .35);
+  cursor: var(--cursor);
+}
+.start-button:hover { background: linear-gradient(180deg, #fff6cf, #f0d479); }
+
 .auth-card {
   width: min(380px, 92vw);
   padding: 26px;

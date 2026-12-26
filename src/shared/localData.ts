@@ -14,3 +14,13 @@ export function clearLocalGameData(): void {
     }
   }
 }
+
+/** Чи лежить у браузері збереження цієї гри — тобто чи є що продовжувати. */
+export function hasLocalSave(): boolean {
+  try {
+    return localStorage.getItem(SAVE_KEY) !== null
+  } catch {
+    // приватний режим — вважаємо, що гра починається з нуля
+    return false
+  }
+}
