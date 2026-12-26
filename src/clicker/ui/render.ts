@@ -1,7 +1,7 @@
 /* Перемальовування екрана: єдине місце, де стан гри перетворюється на тексти.
    Нічого не вирішує — тільки показує те, що каже PonyClicker. */
 
-import { UNLOCK_PREVIOUS_COUNT } from '../config.js'
+import { ULT_COOLDOWN_SEC, UNLOCK_PREVIOUS_COUNT } from '../config.js'
 import { ponyBoostCatalog } from '../data/boosts.js'
 import { ponyUpgradeCatalog } from '../data/upgrades.js'
 import type { PonyClicker } from '../game/PonyClicker.js'
@@ -178,8 +178,17 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
     const ult = game.ultimate
     const active = game.getActiveUlt(now)
     const energyMax = game.ultEnergyMax
+    const cooldown = game.ultCooldownLeft(now)
 
-    labels.ultBar.style.width = Math.min(100, game.ultEnergy / energyMax * 100) + '%'
+    // Шкала показує те, чого саме зараз чекаємо: дії ульти, перепочинку чи енергії.
+    const share = active
+      ? game.ultSecondsLeft(now) / Math.max(1, game.ultDurationSec(active))
+      : cooldown > 0
+        ? 1 - cooldown / ULT_COOLDOWN_SEC
+        : game.ultEnergy / energyMax
+    labels.ultBar.style.width = Math.max(0, Math.min(100, share * 100)) + '%'
+    labels.ultBar.classList.toggle('is-active', !!active)
+    labels.ultBar.classList.toggle('is-cooldown', !active && cooldown > 0)
     labels.ultButton.disabled = !game.canCastUlt(now)
 
     if (!ult) {
@@ -193,6 +202,8 @@ export function createRenderer(game: PonyClicker, cards: ShopCards): () => void 
       labels.ultHint.textContent = 'Діє ще ' + formatTime(game.ultSecondsLeft(now))
     } else if (!game.isUltimateUnlocked) {
       labels.ultHint.textContent = 'Відкрий «' + ult.name + '» у древі навичок'
+    } else if (cooldown > 0) {
+      labels.ultHint.textContent = 'Перепочинок: ще ' + formatTime(cooldown)
     } else {
       labels.ultHint.textContent = 'Енергія: ' + Math.floor(game.ultEnergy) + '/' + energyMax +
         (game.ultEnergy >= energyMax ? ' — готово!' : ' (копиться за кліки)')

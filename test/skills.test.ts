@@ -1,7 +1,12 @@
 import assert from 'node:assert'
 import { PonyClicker } from '../src/clicker/game/PonyClicker.js'
 import { Pull } from '../src/gacha/core.js'
-import { NEWBIE_PULL_COST_SPARKS, PULL_COST_SPARKS } from '../src/clicker/config.js'
+import {
+  NEWBIE_PULL_COST_SPARKS,
+  PULL_COST_SPARKS,
+  ULT_COOLDOWN_SEC,
+  ULT_POWER_MULTIPLIER,
+} from '../src/clicker/config.js'
 import { materialCatalog, materialFor } from '../src/materials/catalog.js'
 import { COMMON_MATERIAL_AMOUNT, RARE_MATERIAL_AMOUNT, rollMaterial } from '../src/materials/drop.js'
 import { skillNodes } from '../src/ponies/catalog.js'
@@ -177,11 +182,42 @@ describe('древо навичок', () => {
       assert.ok(game.castUlt(at))
       assert.strictEqual(game.ultEnergy, 0)
       assert.strictEqual(game.getActiveUlt(at)?.name, 'Зоряний шторм')
-      assert.strictEqual(game.bitsPerHoofRaw(at), 2.5) // 1 * (1 + 150%)
+      assert.strictEqual(game.bitsPerHoofRaw(at), 4) // 1 * (1 + 150% * ×2)
 
       const after = at + 21_000 // ульта триває 20 с.
       assert.strictEqual(game.getActiveUlt(after), null)
       assert.strictEqual(game.bitsPerHoofRaw(after), 1)
+    })
+
+    it('після ульти йде перепочинок — повна шкала не допомагає', () => {
+      const game = richGame('fallenstar')
+      game.buySkill('fallenstar.ult')
+      game.ultEnergy = game.ultEnergyMax
+
+      const at = 1_000_000
+      assert.ok(game.castUlt(at))
+      const ended = at + 20_000 // ульта триває 20 с
+      game.ultEnergy = game.ultEnergyMax
+
+      assert.strictEqual(game.getActiveUlt(ended), null)
+      assert.strictEqual(game.canCastUlt(ended), false)
+      assert.strictEqual(game.ultCooldownLeft(ended), ULT_COOLDOWN_SEC)
+      assert.strictEqual(game.castUlt(ended), false)
+
+      const ready = ended + ULT_COOLDOWN_SEC * 1000
+      assert.strictEqual(game.ultCooldownLeft(ready), 0)
+      assert.strictEqual(game.canCastUlt(ready), true)
+    })
+
+    it('поки ульта працює, перепочинку ще немає', () => {
+      const game = richGame('fallenstar')
+      game.buySkill('fallenstar.ult')
+      game.ultEnergy = game.ultEnergyMax
+
+      const at = 1_000_000
+      game.castUlt(at)
+      assert.strictEqual(game.ultCooldownLeft(at + 5_000), 0)
+      assert.strictEqual(game.ultSecondsLeft(at + 5_000), 15)
     })
 
     it('навички єдинорога подовжують і підсилюють ульту', () => {
@@ -195,8 +231,8 @@ describe('древо навичок', () => {
 
       const at = 2_000_000
       game.castUlt(at)
-      // ульта дає +80%, посилена на чверть -> +100%
-      const expected = game.baseBitsPerHoof * (1 + game.harmonyBonus + 0.8 * 1.25)
+      // ульта дає +80%, множник ×2 і ще чверть зверху -> +200%
+      const expected = game.baseBitsPerHoof * (1 + game.harmonyBonus + 0.8 * ULT_POWER_MULTIPLIER * 1.25)
       assert.ok(Math.abs(game.bitsPerHoofRaw(at) - expected) < 1e-9,
         'очікували ' + expected + ', отримали ' + game.bitsPerHoofRaw(at))
     })
@@ -368,6 +404,32 @@ describe('древо навичок', () => {
       assert.strictEqual(copy.skillLevel('fallenstar.ult'), 1)
       assert.strictEqual(copy.ultEnergy, 10)
       assert.strictEqual(copy.characterId, 'fallenstar')
+    })
+
+    it('перепочинок ульти не збивається перезавантаженням', () => {
+      const game = richGame('fallenstar')
+      game.buySkill('fallenstar.ult')
+      game.ultEnergy = game.ultEnergyMax
+      const at = 1_000_000
+      game.castUlt(at)
+
+      const copy = new PonyClicker()
+      copy.loadState(game.serialize())
+      assert.strictEqual(copy.ultReadyAt, game.ultReadyAt)
+      assert.strictEqual(copy.canCastUlt(copy.ultReadyAt - 1), false)
+    })
+
+    it('у старому збереженні перепочинку немає — ульта готова', () => {
+      const game = richGame('fallenstar')
+      game.buySkill('fallenstar.ult')
+      const old = game.serialize()
+      delete (old as Partial<typeof old>).ultReadyAt
+
+      const copy = new PonyClicker()
+      copy.loadState(old)
+      copy.ultEnergy = copy.ultEnergyMax
+      assert.strictEqual(copy.ultReadyAt, 0)
+      assert.strictEqual(copy.canCastUlt(), true)
     })
 
     it('лічильники гаранта переживають перезавантаження', () => {
