@@ -16,8 +16,9 @@
 <body>
 <!-- Екран входу. Поки не увійшли, гри не видно. -->
 <div class="auth-gate" id="authGate">
+  <h1 class="auth-logo">Понівільський клікер<small>Клікер</small></h1>
+
   <div class="auth-card">
-    <h1 class="auth-title">Понівільський клікер</h1>
     <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
 
     <form class="auth-form" id="accountForm" novalidate hidden>
@@ -42,6 +43,7 @@
 
   <header class="parchment page-bar" id="accountBar">
     <h1>Понівільський клікер</h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як грати" title="Як грати">?</button>
     <!-- Гаманець спільний на всі сторінки, тому й стоїть там само, що й на банері. -->
     <span class="purse" id="purse">
       <img class="icon icon-coin" src="img/ui/coin.png" alt="Бітси">
@@ -135,6 +137,9 @@
     </div>
   </div>
 </div>
+
+<!-- Довідка: текст — у src/clicker/ui/helpText.ts, показ — shared/ui/help.ts -->
+<dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
 
 </body>
 </html>

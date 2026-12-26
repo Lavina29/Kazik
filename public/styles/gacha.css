@@ -240,6 +240,23 @@ body { --veil: .34; --glass: .52; }
 .pull-button:disabled { opacity: .5; cursor: not-allowed; }
 .pull-price { font-family: var(--font-num); font-size: .95rem; }
 
+/* Дві кнопки крутки поруч: одна й десять. Ціна на кнопці — повна вартість
+   саме цієї дії, щоб «10 Іскр» більше не читалося як «десять круток». */
+.pull-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+.pull-button { flex-direction: column; align-items: center; gap: 2px; }
+.pull-count { font-family: var(--font-body); font-size: .72rem; opacity: .75; }
+.pull-button--many { background: linear-gradient(180deg, #ffd9f4, #e9a7d6); border-color: #a8558c; }
+.pull-button--many:hover:not(:disabled) { background: linear-gradient(180deg, #fff0fb, #f2bde2); }
+
+.pull-afford {
+  flex: 1 0 100%;
+  margin: 0;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--parch-light);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+}
+
 /* --- Шухляда історії --- */
 
 .history-stats { margin: 0 0 10px; font-size: .8rem; color: var(--ink-soft); }
@@ -388,6 +405,33 @@ body { --veil: .34; --glass: .52; }
 }
 
 /* Підказка живе в кутку, щоб не займати місце під поні. */
+/* Сітка серії: заставка грає за найкращий приз, решта стоїть під нею. */
+.reveal-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(56px, 1fr));
+  gap: 8px;
+  width: min(520px, 90vw);
+  margin: 18px auto 0;
+  padding: 0;
+  list-style: none;
+}
+.reveal-grid[hidden] { display: none; }
+
+.reveal-cell {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 6px 4px;
+  background: rgba(12, 16, 22, .55);
+  border: 1px solid var(--rarity, #7fd8c0);
+  border-radius: 9px;
+  color: #f6ead0;
+  font-size: .62rem;
+  text-align: center;
+}
+.reveal-cell img { width: 100%; max-width: 44px; height: auto; }
+.reveal-cell-sign { font-size: 1.1rem; color: var(--rarity, #7fd8c0); }
+
 .reveal-hint {
   position: absolute;
   top: 16px;

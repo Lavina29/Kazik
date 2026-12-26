@@ -15,6 +15,16 @@ import { el, iconImage } from '../shared/dom.js'
 import { formatNumber } from '../shared/format.js'
 import { currencyIcon } from '../shared/ui/currency.js'
 
+/** «1 крутка», «2 крутки», «5 круток» — щоб рядок читався живою мовою. */
+function pullWord(count: number): string {
+  const tens = count % 100
+  const ones = count % 10
+  if (tens >= 11 && tens <= 14) return 'круток'
+  if (ones === 1) return 'крутка'
+  if (ones >= 2 && ones <= 4) return 'крутки'
+  return 'круток'
+}
+
 /** Клас за рідкістю — кольори лежать у styles/gacha.css */
 const RARITY_CLASS: Record<Rarity, string> = {
   5: 'is-five',
@@ -27,6 +37,11 @@ const HISTORY_SHOWN = 60
 export interface BanerView {
   /** Показати, що випало за останній крут. */
   showResult(outcome: PullOutcome): void
+  /**
+   * Те саме для серії: підсумок замість одного рядка.
+   * @param asked скільки круток просили — менше означає, що Іскри скінчились
+   */
+  showSeries(outcomes: readonly PullOutcome[], asked: number): void
   /** Показати лічильники гаранта. */
   showPity(baner: Pull): void
   /** Показати останні крутки в боковій шухляді. */
@@ -45,6 +60,11 @@ export interface WalletInfo {
   /** поки не вибито першу поні, крутки дешевші */
   discounted: boolean
   canPull: boolean
+  /** скільки круток робить кнопка серії */
+  seriesSize: number
+  /** ціна всієї серії за теперішньою ціною крутки */
+  seriesCost: number
+  canPullSeries: boolean
 }
 
 export function createBanerView(): BanerView {
@@ -52,8 +72,11 @@ export function createBanerView(): BanerView {
   const status = el('status')
   const sparksLabel = el('sparksLabel')
   const costLabel = el('pullCost')
+  const seriesCostLabel = el('pull10Cost')
+  const affordLine = el('pullAfford')
   const discountHint = el('pullDiscount')
   const pullButton = el<HTMLButtonElement>('pull')
+  const seriesButton = el<HTMLButtonElement>('pull10')
   const historyList = el('historyList')
   const historyStats = el('historyStats')
 
@@ -75,6 +98,23 @@ export function createBanerView(): BanerView {
       }
     },
 
+    showSeries(outcomes, asked) {
+      if (outcomes.length === 1) {
+        this.showResult(outcomes[0]!)
+        return
+      }
+
+      const ponies = outcomes.filter(item => item.kind === 'pony').length
+      const best = outcomes.reduce(
+        (top, item) => Math.max(top, item.kind === 'pony' ? item.pony.rarity : 3), 3)
+
+      output.className = 'parchment result ' + (RARITY_CLASS[best as Rarity] ?? 'is-material')
+      // Серія могла обірватися: знижка новачка згасає на першій поні, і далі дорожче.
+      const short = outcomes.length < asked ? ' · Іскор вистачило лише на стільки' : ''
+      output.textContent = outcomes.length + ' круток: ' +
+        (ponies ? ponies + ' поні, ' : '') + 'найкраще — ' + best + '★' + short
+    },
+
     showPity(baner) {
       const parts = [
         `Круток без 5★: ${baner.pulls}/${baner.hard_pity_5}`,
@@ -85,7 +125,7 @@ export function createBanerView(): BanerView {
       status.textContent = parts.join(' · ')
     },
 
-    showWallet({ sparks, cost, fullCost, discounted, canPull }) {
+    showWallet({ sparks, cost, fullCost, discounted, canPull, seriesSize, seriesCost, canPullSeries }) {
       sparksLabel.textContent = formatNumber(sparks)
       costLabel.replaceChildren(formatNumber(cost) + ' ', currencyIcon('sparks'))
 
@@ -101,8 +141,23 @@ export function createBanerView(): BanerView {
         discountHint.replaceChildren()
       }
 
+      seriesCostLabel.replaceChildren(formatNumber(seriesCost) + ' ', currencyIcon('sparks'))
+
+      // Головне непорозуміння гравців: «10 Іскр» прочиталося як «десять круток».
+      // Тому кажемо прямо, скільки круток лежить у гаманці.
+      const affordable = Math.floor(sparks / cost)
+      affordLine.textContent = affordable > 0
+        ? 'Одна крутка — ' + formatNumber(cost) + ' Іскор. У вас ' + formatNumber(sparks) +
+          ' — це ' + formatNumber(affordable) + ' ' + pullWord(affordable) + '.'
+        : 'Одна крутка — ' + formatNumber(cost) + ' Іскор. У вас ' + formatNumber(sparks) +
+          ' — не вистачає ще ' + formatNumber(cost - sparks) + '.'
+
       pullButton.disabled = !canPull
       pullButton.title = canPull ? '' : 'Потрібно ' + formatNumber(cost) + ' Іскор Дружби'
+      seriesButton.disabled = !canPullSeries
+      seriesButton.title = canPullSeries
+        ? seriesSize + ' круток підряд за ' + formatNumber(seriesCost) + ' Іскор'
+        : 'Потрібно ' + formatNumber(seriesCost) + ' Іскор Дружби'
     },
 
     showHistory(records, stats) {

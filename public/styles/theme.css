@@ -212,17 +212,71 @@ h1, h2, h3, h4, .font-head {
 
 /* ──────────────── Екран входу ──────────────── */
 
+/* Перший екран гри — на фоні Древа Гармонії. Знизу лежить пергаментний
+   градієнт: якщо малюнка немає, екран лишається світлим, а не чорним. */
 .auth-gate {
   position: fixed;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 18px;
   padding: 16px;
-  background: linear-gradient(165deg, #fbf4e4, #ecdcbd 60%, #e2cfa9);
+  background:
+    linear-gradient(180deg, rgba(26, 16, 40, .45), rgba(26, 16, 40, .72)),
+    url('../img/bg/tree-of-harmony.png') center / cover no-repeat,
+    linear-gradient(165deg, #fbf4e4, #ecdcbd 60%, #e2cfa9);
   z-index: 30;
 }
 .auth-gate[hidden] { display: none; }
+
+/* Назва гри над карткою — більша за все інше на екрані. */
+.auth-logo {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: clamp(1.8rem, 6vw, 3.1rem);
+  font-weight: 400;
+  line-height: 1.1;
+  text-align: center;
+  color: var(--parch-light);
+  text-shadow: 0 2px 18px rgba(0, 0, 0, .75), 0 0 42px rgba(255, 214, 140, .35);
+}
+.auth-logo small {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-body);
+  font-size: .9rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  opacity: .8;
+}
+
+/* Проміжне вікно між входом і грою. Стоїть на тому самому екрані, що
+   й картка входу, тільки замість форми — одна велика кнопка. */
+.start-card {
+  width: min(380px, 92vw);
+  padding: 26px;
+  text-align: center;
+  color: var(--ink);
+}
+.start-hi { margin: 0 0 16px; font-family: var(--font-head); font-size: 1.5rem; }
+.start-note { margin: 14px 0 0; font-size: .78rem; color: var(--ink-soft); }
+
+.start-button {
+  width: 100%;
+  padding: 13px 26px;
+  color: var(--ink);
+  font: inherit;
+  font-family: var(--font-head);
+  font-size: 1.3rem;
+  background: linear-gradient(180deg, #ffe9a8, #e9c45f);
+  border: 1px solid #b08a2c;
+  border-radius: 12px 10px 13px 11px / 11px 13px 10px 12px;
+  box-shadow: 0 6px 18px rgba(40, 28, 10, .35);
+  cursor: var(--cursor);
+}
+.start-button:hover { background: linear-gradient(180deg, #fff6cf, #f0d479); }
 
 .auth-card {
   width: min(380px, 92vw);
@@ -351,6 +405,10 @@ h1, h2, h3, h4, .font-head {
 .drawer-foot { margin-top: auto; padding-top: 18px; }
 .drawer-foot .parch-button { width: 100%; padding: 9px 12px; font-size: .9rem; }
 .drawer-foot .parch-button[hidden] { display: none; }
+
+/* Перемикач звуку під списком сторінок. */
+.nav-sound { margin: 0 0 8px; }
+.nav-sound .parch-button { width: 100%; padding: 8px 12px; font-size: .82rem; }
 
 /* Затемнення під шухлядою — клік по ньому закриває. */
 .drawer-veil {

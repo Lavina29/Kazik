@@ -8,6 +8,7 @@
    віддав стару сторінку з новим js. */
 
 import type { DrawerPair } from './drawers.js'
+import { sound } from './sound.js'
 
 interface Page {
   href: string
@@ -92,19 +93,20 @@ export function createNavDrawer(): DrawerPair {
   head.append(title, close)
   drawer.append(head, navLinks())
   document.body.append(tab, drawer)
-  moveAccountAction(drawer)
+  fillDrawerFoot(drawer)
 
   return { tab: 'navTab', panel: 'navDrawer' }
 }
 
 /**
- * Кнопка виходу переїжджає вниз шухляди, під меню: вона потрібна раз на
- * сесію, тож нема чого їй стояти над грою.
+ * Підвал шухляди: перемикач звуку й кнопка виходу. Обидва потрібні на
+ * кожній сторінці й жодного разу — посеред гри, тому живуть тут, унизу.
  *
- * Слухачі їдуть разом із самим вузлом, тому кликати треба після
- * createAccountBar — інакше кнопка приїде мовчазною.
+ * Кнопка виходу не створюється наново, а переїжджає з розмітки разом зі
+ * своїм слухачем, тому кликати треба після createAccountBar — інакше
+ * вона приїде мовчазною.
  */
-export function moveAccountAction(drawer: HTMLElement): void {
+export function fillDrawerFoot(drawer: HTMLElement): void {
   const action = document.getElementById('accountAction')
   if (!action) {
     console.warn('Кнопки виходу на сторінці немає — лишаємо меню без неї. Спробуйте оновити сторінку з Ctrl+F5.')
@@ -116,10 +118,29 @@ export function moveAccountAction(drawer: HTMLElement): void {
 
   const foot = document.createElement('div')
   foot.className = 'drawer-foot'
-  foot.appendChild(action)
+  foot.append(soundToggle(), action)
 
   drawer.classList.add('drawer--with-foot')
   drawer.appendChild(foot)
+}
+
+/** Перемикач звуку. Стоїть у меню, бо потрібен на кожній сторінці. */
+function soundToggle(): HTMLElement {
+  const box = document.createElement('p')
+  box.className = 'nav-sound'
+
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'parch-button'
+  const show = (on: boolean): void => {
+    button.textContent = on ? 'Звук: увімкнено' : 'Звук: вимкнено'
+    button.setAttribute('aria-pressed', String(on))
+  }
+  show(sound().isOn())
+  button.addEventListener('click', () => show(sound().toggle()))
+
+  box.appendChild(button)
+  return box
 }
 
 /** Затемнення під шухлядою спільне на всю сторінку: на полі воно вже є. */

@@ -18,8 +18,9 @@
 <body>
 <!-- Екран входу. Поки не увійшли, древа не видно. -->
 <div class="auth-gate" id="authGate">
+  <h1 class="auth-logo">Понівільський клікер<small>Древо навичок</small></h1>
+
   <div class="auth-card">
-    <h1 class="auth-title">Навички</h1>
     <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
 
     <form class="auth-form" id="accountForm" novalidate hidden>
@@ -44,6 +45,7 @@
 
   <header class="parchment page-bar" id="accountBar">
     <h1>Древо навичок</h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як працює древо" title="Як працює древо">?</button>
     <!-- Чим платять за вузли — одразу у верхній стрічці, як Іскри на банері. -->
     <span class="purse" id="purse">
       <img class="icon icon-coin" src="img/ui/coin.png" alt="Бітси">
@@ -86,6 +88,9 @@
       </div>
     </section>
 
+    <!-- Скільки вузлів уже відкрито: гравці питали, де видно межу прокачки. -->
+    <p class="skill-progress num" id="skillProgress"></p>
+
     <!-- Коріння: самі вузли. Колонки гілок наповнює tree.ts. -->
     <section class="roots" id="roots" aria-label="Гілки древа"></section>
   </main>
@@ -112,6 +117,9 @@
     <ul class="materials" id="materialsList"></ul>
   </aside>
 </div>
+
+<!-- Довідка: текст — у src/skills-screen/helpText.ts, показ — shared/ui/help.ts -->
+<dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
 
 </body>
 </html>

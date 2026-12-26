@@ -5,6 +5,7 @@
 import { el } from '../../shared/dom.js'
 import type { AccountService } from '../service.js'
 import type { AccountUser } from '../types.js'
+import { needsStartScreen, showStartScreen } from './startScreen.js'
 
 type Mode = 'login' | 'register'
 
@@ -59,12 +60,12 @@ export function requireSignIn(service: AccountService, onReady: (user: AccountUs
 
   service.subscribe(state => {
     if (state.status === 'user') {
-      gate.hidden = true
-      app.hidden = false
-      if (!started) {
-        started = true
-        void onReady(state.user)
-      }
+      if (started) return
+      started = true
+      // Гра готується за ширмою: поки гравець читає привітання, сторінка
+      // встигає підняти збереження й намалювати себе.
+      void onReady(state.user)
+      void enter(state.user)
       return
     }
 
@@ -74,6 +75,13 @@ export function requireSignIn(service: AccountService, onReady: (user: AccountUs
     form.hidden = state.status !== 'guest'
     if (state.status === 'guest') applyMode()
   })
+
+  /** Від входу до гри: спершу «Почати гру», і лише потім сама сторінка. */
+  async function enter(user: AccountUser): Promise<void> {
+    if (needsStartScreen()) await showStartScreen(user, gate)
+    gate.hidden = true
+    app.hidden = false
+  }
 
   switchButton.addEventListener('click', () => {
     mode = mode === 'login' ? 'register' : 'login'

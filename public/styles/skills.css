@@ -142,6 +142,15 @@ body { --veil: .36; --glass: .5; }
 /* Гілок на екрані рівно стільки, скільки працює за обрану поні:
    «Гармонія», гілка її класу та її власні навички. Чужих просто немає. */
 
+/* Межа прокачки: гравці не бачили, де древо закінчується. */
+.skill-progress {
+  margin: 0 0 10px;
+  text-align: center;
+  font-size: .78rem;
+  color: var(--parch-light);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .8);
+}
+
 .roots {
   display: flex;
   flex-wrap: wrap;

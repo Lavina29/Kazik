@@ -2,6 +2,7 @@
    Форма входу живе окремо, у воротах (authGate.ts). */
 
 import { clearLocalGameData } from '../../shared/localData.js'
+import { forgetStartScreen } from './startScreen.js'
 import { el } from '../../shared/dom.js'
 import type { AccountService } from '../service.js'
 
@@ -29,8 +30,10 @@ export function createAccountBar(service: AccountService, handlers: AccountBarHa
       console.warn('Вихід із помилкою:', error)
     }
     // Локальні дані належать браузеру, а не акаунту: прибираємо, щоб
-    // прогрес не перейшов до наступного, хто увійде тут же.
+    // прогрес не перейшов до наступного, хто увійде тут же. Привітання
+    // теж забуваємо — наступного зустрінемо його власним іменем.
     clearLocalGameData()
+    forgetStartScreen()
     location.reload()
   }
 }
