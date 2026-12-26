@@ -11,18 +11,22 @@ import { createHistoryUploader, type HistoryUploader } from '../account/historyQ
 import { syncHistory } from '../account/sync.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { createDrawers } from '../shared/ui/drawers.js'
+import { createHelp } from '../shared/ui/help.js'
 import { createNavDrawer } from '../shared/ui/nav.js'
+import { sound } from '../shared/ui/sound.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
+import { PULLS_PER_SERIES } from '../clicker/config.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
-import { drop } from '../gacha/drop.js'
+import { drop, type PullOutcome } from '../gacha/drop.js'
 import { Pull } from '../gacha/core.js'
-import { historyStats, recordPull } from '../history/collection.js'
+import { historyStats, recordPulls } from '../history/collection.js'
 import type { HistoryStore } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
 import { onPageLeave } from '../shared/leaving.js'
 import { createReveal } from './reveal.js'
+import { banerHelp } from './helpText.js'
 import { createBanerView } from './view.js'
 
 const account = createAccount()
@@ -37,6 +41,7 @@ createAccountBar(account, {
     await cloud.flush()
   },
 })
+createHelp(banerHelp, 'Як працює банер')
 createDrawers([createNavDrawer(), { tab: 'historyTab', panel: 'historyDrawer' }])
 requireSignIn(account, user => startBaner(user.id))
 
@@ -62,6 +67,9 @@ async function startBaner(userId: string): Promise<void> {
       fullCost: wallet.fullPullCost,
       discounted: wallet.hasNewbieDiscount,
       canPull: wallet.canPull(),
+      seriesSize: PULLS_PER_SERIES,
+      seriesCost: wallet.pullCost * PULLS_PER_SERIES,
+      canPullSeries: wallet.canPullMany(PULLS_PER_SERIES),
     })
   }
 
@@ -84,31 +92,49 @@ async function startBaner(userId: string): Promise<void> {
   refreshWallet()
   await adoptCloudHistory(store, account, userId, refreshHistory)
 
-  el<HTMLButtonElement>('pull').addEventListener('click', () => {
-    // Спершу платимо: не вистачило Іскор — крутка не відбувається.
-    if (!wallet.payForPull()) {
+  /**
+   * Серія круток. Платимо покруточно, бо знижка новачка згасає на першій
+   * поні й решта серії дорожчає — тому серія може чесно обірватися на
+   * півдорозі, а не списати більше, ніж є.
+   */
+  function pullTimes(count: number): PullOutcome[] {
+    const outcomes: PullOutcome[] = []
+    for (let i = 0; i < count; i++) {
+      if (!wallet.payForPull()) break
+      const outcome = drop(baner)
+      if (outcome.kind === 'material') wallet.addMaterial(outcome.material.id, outcome.amount)
+      else wallet.notePonyPulled() // перша поні закриває знижку новачка
+      outcomes.push(outcome)
+    }
+    // Лічильники гаранта змінились — одразу в збереження.
+    if (outcomes.length) wallet.setPity(baner.serialize())
+    return outcomes
+  }
+
+  function pullAndShow(count: number): void {
+    const outcomes = pullTimes(count)
+    if (!outcomes.length) {
       refreshWallet()
       return
     }
-    const outcome = drop(baner)
-    if (outcome.kind === 'material') wallet.addMaterial(outcome.material.id, outcome.amount)
-    else wallet.notePonyPulled() // перша поні закриває знижку новачка
-
-    // Лічильники гаранта змінились цією круткою — одразу в збереження.
-    wallet.setPity(baner.serialize())
 
     // В історію йде кожна крутка, матеріали теж (їхня рідкість — 3★).
-    uploader?.add(recordPull(store, outcome))
+    for (const record of recordPulls(store, outcomes)) uploader?.add(record)
 
-    view.showResult(outcome)
+    view.showSeries(outcomes, count)
     view.showPity(baner)
     refreshHistory()
     refreshWallet()
 
+    sound().pull()
+
     // Записали — і лише тепер показуємо заставку: закрита на пів дорозі
     // вкладка вже не з'їсть крутку.
-    void reveal.play(outcome)
-  })
+    void reveal.playMany(outcomes)
+  }
+
+  el<HTMLButtonElement>('pull').addEventListener('click', () => pullAndShow(1))
+  el<HTMLButtonElement>('pull10').addEventListener('click', () => pullAndShow(PULLS_PER_SERIES))
 
   bindClearHistory(store, account, userId, refreshHistory)
 

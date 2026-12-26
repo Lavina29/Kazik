@@ -38,6 +38,7 @@ export function createSkillsView(game: PonyClicker): SkillsView {
     nodeBuy: el<HTMLButtonElement>('nodeBuy'),
     buffList: el('buffList'),
     buffUlt: el('buffUlt'),
+    progress: el('skillProgress'),
   }
 
   // Вузол вибирають кліком по древу, а купують кнопкою в картці нагорі.
@@ -193,6 +194,19 @@ export function createSkillsView(game: PonyClicker): SkillsView {
     }
   }
 
+  /**
+   * Скільки вузлів уже відкрито з тих, що взагалі є в цієї поні.
+   * Гравці скаржилися, що прокачка здається нескінченною: тут видно межу.
+   */
+  function renderProgress(nodes: readonly SkillNode[]): void {
+    const opened = nodes.filter(node => game.skillLevel(node.id) > 0).length
+    const levels = nodes.reduce((sum, node) => sum + game.skillLevel(node.id), 0)
+    const maxLevels = nodes.reduce((sum, node) => sum + node.maxLevel, 0)
+    labels.progress.textContent =
+      'Відкрито ' + opened + ' з ' + nodes.length + ' вузлів · ' +
+      'рівнів ' + levels + ' з ' + maxLevels + ' — більше древо не дає.'
+  }
+
   function render(): void {
     const pony = game.pony
     const own = pony ? materialFor(pony.kind, pony.rarity) : null
@@ -205,6 +219,7 @@ export function createSkillsView(game: PonyClicker): SkillsView {
     const visible = columns.flatMap(column => column.branch.nodes)
     if (!visible.some(node => node.id === selected)) selected = firstPick(visible, game)
 
+    renderProgress(visible)
     renderWallet(own)
     renderCrown(pony, own)
     renderNodes()

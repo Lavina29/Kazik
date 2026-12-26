@@ -4,7 +4,10 @@
 import { createAccount } from '../account/index.js'
 import { createAccountBar } from '../account/ui/accountBar.js'
 import { createDrawers } from '../shared/ui/drawers.js'
+import { createHelp } from '../shared/ui/help.js'
 import { createNavDrawer } from '../shared/ui/nav.js'
+import { sound } from '../shared/ui/sound.js'
+import { clickerHelp } from './ui/helpText.js'
 import { requireSignIn } from '../account/ui/authGate.js'
 import { el } from '../shared/dom.js'
 import type { PonyClicker } from './game/PonyClicker.js'
@@ -22,6 +25,7 @@ const account = createAccount()
 const { game, cloud, onForeignSave } = createGameSession(account)
 
 createAccountBar(account, { beforeSignOut: () => cloud.flush() })
+createHelp(clickerHelp, 'Як грати')
 createDrawers([createNavDrawer(), { tab: 'boostTab', panel: 'boostDrawer' }])
 requireSignIn(account, user => startPonyClicker(user.id))
 
@@ -54,6 +58,7 @@ async function startPonyClicker(userId: string): Promise<void> {
 function bindClickTarget(game: PonyClicker, clickZone: HTMLElement, refresh: () => void): void {
   el<HTMLButtonElement>('clickTarget').addEventListener('click', event => {
     const { gained, crit } = game.clickHoof()
+    sound().click(crit)
     showFloatText(clickZone, event, '+' + formatNumber(gained) + (crit ? ' крит!' : ''), crit ? 'is-crit' : '')
     refresh()
   })

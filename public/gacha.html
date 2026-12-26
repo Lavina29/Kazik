@@ -16,8 +16,9 @@
 <body>
 <!-- Екран входу. Поки не увійшли, гри не видно. -->
 <div class="auth-gate" id="authGate">
+  <h1 class="auth-logo">Понівільський клікер<small>Молитва Древу</small></h1>
+
   <div class="auth-card">
-    <h1 class="auth-title">Банер</h1>
     <p class="auth-message" id="authGateMessage">Перевіряємо сесію…</p>
 
     <form class="auth-form" id="accountForm" novalidate hidden>
@@ -42,6 +43,7 @@
 
   <header class="parchment page-bar" id="accountBar">
     <h1>Молитва Древу</h1>
+    <button class="help-button" id="helpButton" type="button" aria-label="Як працює банер" title="Як працює банер">?</button>
     <!-- Скільки є й скільки коштує — найперше, на що дивляться перед круткою. -->
     <span class="purse" id="purse">
       <img class="icon icon-spark" src="img/ui/spark.png" alt="Іскри Дружби">
@@ -58,7 +60,7 @@
         <p class="banner-kicker">Молитва Древу Гармонії</p>
         <h2 class="banner-title">Світло <span>кристальних гілок</span></h2>
 
-        <p class="banner-rule">Кожні 10 круток гарантовано дають 4★ або вище.</p>
+        <p class="banner-rule">Гарант 4★ спрацьовує щонайпізніше на 11-й крутці підряд без неї.</p>
         <p class="banner-lead">Банерна 5★ ходить лише цим банером. Програли 50/50 — наступна 5★ точно буде банерна.</p>
 
         <p class="newbie-hint" id="pullDiscount" hidden></p>
@@ -69,13 +71,26 @@
       <div class="banner-cast" id="bannerCast"></div>
     </section>
 
-    <!-- Нижня смужка: що випало востаннє і кнопка крутки. -->
+    <!-- Нижня смужка: що випало востаннє і кнопки крутки. -->
     <div class="pull-bar">
       <p id="output" class="parchment result">Тут з'явиться результат</p>
-      <button class="pull-button" id="pull" type="button">
-        <span class="pull-word">Помолитися</span>
-        <span class="pull-price num" id="pullCost">—</span>
-      </button>
+
+      <div class="pull-buttons">
+        <!-- Ціна кожної кнопки — повна вартість саме цієї дії, не ціна однієї крутки:
+             десятку колись прочитали як «десять круток за 10 Іскор». -->
+        <button class="pull-button" id="pull" type="button">
+          <span class="pull-word">Помолитися</span>
+          <span class="pull-count">1 крутка</span>
+          <span class="pull-price num" id="pullCost">—</span>
+        </button>
+        <button class="pull-button pull-button--many" id="pull10" type="button">
+          <span class="pull-word">Помолитися</span>
+          <span class="pull-count">10 круток</span>
+          <span class="pull-price num" id="pull10Cost">—</span>
+        </button>
+      </div>
+
+      <p class="pull-afford num" id="pullAfford"></p>
     </div>
   </main>
 
@@ -122,8 +137,14 @@
     </figure>
   </div>
 
+  <!-- Решта серії: заставка грає раз, а всі десять призів видно тут. -->
+  <ul class="reveal-grid" id="revealGrid" hidden></ul>
+
   <p class="reveal-hint" id="revealHint"></p>
 </div>
+
+<!-- Довідка: текст — у src/gacha-screen/helpText.ts, показ — shared/ui/help.ts -->
+<dialog class="help-dialog" id="helpDialog" aria-labelledby="helpTitle"></dialog>
 
 </body>
 </html>

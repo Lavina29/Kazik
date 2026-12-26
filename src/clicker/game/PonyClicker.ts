@@ -374,6 +374,17 @@ export class PonyClicker {
   canPull(): boolean {
     return this.sparksOfFriendship >= this.pullCost
   }
+  /**
+   * Чи вистачає Іскор на серію з кількох круток за теперішньою ціною.
+   *
+   * Ціна серії — оцінка, а не обіцянка: знижка новачка згасає на першій
+   * поні, тож решта круток у тій самій серії може подорожчати. Тому
+   * платимо ми все одно покруточно, а серія чесно зупиняється, щойно
+   * Іскри скінчились.
+   */
+  canPullMany(count: number): boolean {
+    return this.sparksOfFriendship >= this.pullCost * count
+  }
   /** Списати Іскри за крутку. false — не вистачило, крутити не можна. */
   payForPull(): boolean {
     if (!this.canPull()) return false

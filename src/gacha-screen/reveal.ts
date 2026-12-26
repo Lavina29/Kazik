@@ -26,6 +26,12 @@ const PRIZE_MS = 540
 export interface Reveal {
   /** Програти заставку. Проміс чекає, доки гравець її закриє. */
   play(outcome: PullOutcome): Promise<void>
+  /**
+   * Те саме для серії круток: заставка йде один раз — за найкращий приз,
+   * а решта показується сіткою поруч. Десять заставок підряд ніхто не
+   * досидів би до кінця.
+   */
+  playMany(outcomes: readonly PullOutcome[]): Promise<void>
   /** Подивитися заставку за id поні, не витрачаючи Іскор. */
   preview(ponyId: string): Promise<void>
 }
@@ -57,6 +63,49 @@ function prizeOf(outcome: PullOutcome): Prize {
     fallback: '★'.repeat(pony.rarity),
     caption: `${'★'.repeat(pony.rarity)} ${pony.name}`,
   }
+}
+
+/** Рідкість призу одним числом: матеріал — завжди 3★. */
+const rarityOf = (outcome: PullOutcome): number =>
+  outcome.kind === 'pony' ? outcome.pony.rarity : 3
+
+/** Найкращий приз серії — саме за ним іде заставка. Рівні — перший з них. */
+function bestOf(outcomes: readonly PullOutcome[]): PullOutcome {
+  return outcomes.reduce((best, item) => (rarityOf(item) > rarityOf(best) ? item : best))
+}
+
+/** Один приз у сітці серії: малюнок і підпис, колір — за рідкістю. */
+function gridItem(outcome: PullOutcome): HTMLLIElement {
+  const prizeInfo = prizeOf(outcome)
+  const item = document.createElement('li')
+  item.className = 'reveal-cell'
+  item.style.setProperty('--rarity', prizeInfo.color)
+
+  if (prizeInfo.art) {
+    const art = document.createElement('img')
+    art.src = prizeInfo.art
+    art.alt = ''
+    // Малюнка немає — лишаємо зірочки, як і у великому призі.
+    art.addEventListener('error', () => {
+      art.hidden = true
+      item.prepend(sign(prizeInfo.fallback))
+    })
+    item.appendChild(art)
+  } else {
+    item.appendChild(sign(prizeInfo.fallback))
+  }
+
+  const caption = document.createElement('span')
+  caption.textContent = prizeInfo.caption
+  item.appendChild(caption)
+  return item
+}
+
+function sign(text: string): HTMLSpanElement {
+  const node = document.createElement('span')
+  node.className = 'reveal-cell-sign'
+  node.textContent = text
+  return node
 }
 
 /* Камінці розганяються (кути між ключами ростуть) і схлопуються в центр. */
@@ -114,6 +163,7 @@ export function createReveal(): Reveal {
   const fallback = el('revealFallback')
   const caption = el('revealName')
   const hint = el('revealHint')
+  const grid = el('revealGrid')
 
   /* Уся заставка — один розклад: фази не чекають одна одну через проміси,
      а стоять на спільній шкалі часу. Тому пропуск прискорює їх усі разом
@@ -145,9 +195,13 @@ export function createReveal(): Reveal {
     for (const anim of running) anim.playbackRate = SKIP_RATE
   })
 
-  async function show(prizeInfo: Prize): Promise<void> {
+  async function show(prizeInfo: Prize, series: readonly PullOutcome[] = []): Promise<void> {
     const mine = ++latest
     for (const anim of running) anim.cancel()
+
+    // Сітку наповнюємо до показу, але ховаємо: вона виїде після спалаху.
+    grid.replaceChildren(...series.map(gridItem))
+    grid.hidden = true
 
     overlay.style.setProperty('--rarity', prizeInfo.color)
 
@@ -177,14 +231,19 @@ export function createReveal(): Reveal {
     await Promise.all(running.map(anim => anim.finished)).catch(() => {})
     if (mine !== latest) return
 
+    if (series.length) grid.hidden = false
     hint.textContent = 'Клік — далі'
     await new Promise<void>(resolve => overlay.addEventListener('click', () => resolve(), { once: true }))
     if (mine !== latest) return
     overlay.hidden = true
+    grid.hidden = true
   }
 
   return {
     play: outcome => show(prizeOf(outcome)),
+    playMany: outcomes => outcomes.length === 1
+      ? show(prizeOf(outcomes[0]!))
+      : show(prizeOf(bestOf(outcomes)), outcomes),
     preview: ponyId => show({
       color: RARITY_COLOR[5]!,
       art: ponyArtUrl(ponyId),
