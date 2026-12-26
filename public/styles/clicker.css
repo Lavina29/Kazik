@@ -128,6 +128,14 @@ body { --veil: .42; --glass: .52; }
   background: linear-gradient(90deg, var(--accent), #e9c45f);
   transition: width .2s;
 }
+/* Ульта працює — шкала відлічує її час. */
+#ultEnergyBar.is-active {
+  background: linear-gradient(90deg, #7fd4a0, #cdebb4);
+}
+/* Перепочинок — шкала наповнюється знову, але холодним кольором. */
+#ultEnergyBar.is-cooldown {
+  background: linear-gradient(90deg, #4f6d8f, #88a7c6);
+}
 
 #ultButton {
   padding: 7px 18px;

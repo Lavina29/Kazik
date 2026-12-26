@@ -4,7 +4,7 @@
    шансом, бере з ростера той самий ознак standart, що й сама ґача
    (src/gacha/drop.ts). Тому картка не може розійтися з тим, що випадає. */
 
-import type { PullOutcome } from '../gacha/drop.js'
+import type { PullResult } from '../gacha/duplicates.js'
 import type { Pull } from '../gacha/core.js'
 import { formatPull } from '../gacha/report.js'
 import { findMaterial, stoneUrl } from '../materials/catalog.js'
@@ -12,18 +12,8 @@ import { Pony, type Rarity } from '../ponies/pony.js'
 import { formerNames } from '../ponies/legacy.js'
 import type { HistoryStats, PullRecord } from '../history/types.js'
 import { el, iconImage } from '../shared/dom.js'
-import { formatNumber } from '../shared/format.js'
+import { formatNumber, plural } from '../shared/format.js'
 import { currencyIcon } from '../shared/ui/currency.js'
-
-/** «1 крутка», «2 крутки», «5 круток» — щоб рядок читався живою мовою. */
-function pullWord(count: number): string {
-  const tens = count % 100
-  const ones = count % 10
-  if (tens >= 11 && tens <= 14) return 'круток'
-  if (ones === 1) return 'крутка'
-  if (ones >= 2 && ones <= 4) return 'крутки'
-  return 'круток'
-}
 
 /** Клас за рідкістю — кольори лежать у styles/gacha.css */
 const RARITY_CLASS: Record<Rarity, string> = {
@@ -36,12 +26,12 @@ const HISTORY_SHOWN = 60
 
 export interface BanerView {
   /** Показати, що випало за останній крут. */
-  showResult(outcome: PullOutcome): void
+  showResult(result: PullResult): void
   /**
    * Те саме для серії: підсумок замість одного рядка.
    * @param asked скільки круток просили — менше означає, що Іскри скінчились
    */
-  showSeries(outcomes: readonly PullOutcome[], asked: number): void
+  showSeries(results: readonly PullResult[], asked: number): void
   /** Показати лічильники гаранта. */
   showPity(baner: Pull): void
   /** Показати останні крутки в боковій шухляді. */
@@ -83,7 +73,7 @@ export function createBanerView(): BanerView {
   el('bannerCast').replaceChildren(...buildCast())
 
   return {
-    showResult(outcome) {
+    showResult({ outcome, dupe }) {
       output.className = outcome.kind === 'pony'
         ? 'parchment result ' + RARITY_CLASS[outcome.pony.rarity]
         : 'parchment result is-material'
@@ -93,26 +83,40 @@ export function createBanerView(): BanerView {
           iconImage(stoneUrl(outcome.material), outcome.material.name),
           ' ' + formatPull(outcome),
         )
-      } else {
-        output.textContent = formatPull(outcome)
+        return
       }
+      if (dupe) {
+        // Повторка більше не порожня: кажемо, скільки камінців вона дала.
+        output.replaceChildren(
+          formatPull(outcome) + ' — повторка: ',
+          iconImage(stoneUrl(dupe.material), dupe.material.name),
+          ' ' + dupe.material.name + ' ×' + dupe.amount,
+        )
+        return
+      }
+      output.textContent = formatPull(outcome) + ' — нова поні!'
     },
 
-    showSeries(outcomes, asked) {
-      if (outcomes.length === 1) {
-        this.showResult(outcomes[0]!)
+    showSeries(results, asked) {
+      if (results.length === 1) {
+        this.showResult(results[0]!)
         return
       }
 
-      const ponies = outcomes.filter(item => item.kind === 'pony').length
-      const best = outcomes.reduce(
-        (top, item) => Math.max(top, item.kind === 'pony' ? item.pony.rarity : 3), 3)
+      const ponies = results.filter(item => item.outcome.kind === 'pony').length
+      const fresh = results.filter(item => item.outcome.kind === 'pony' && !item.dupe).length
+      const stones = results.reduce((sum, item) => sum + (item.dupe?.amount ?? 0), 0)
+      const best = results.reduce(
+        (top, { outcome }) => Math.max(top, outcome.kind === 'pony' ? outcome.pony.rarity : 3), 3)
 
       output.className = 'parchment result ' + (RARITY_CLASS[best as Rarity] ?? 'is-material')
+      const parts = [results.length + ' ' + plural(results.length, 'крутка', 'крутки', 'круток')]
+      if (ponies) parts.push(ponies + ' поні' + (fresh ? ' (нових — ' + fresh + ')' : ', усі повторки'))
+      if (stones) parts.push('з повторок ' + stones + ' ' + plural(stones, 'камінець', 'камінці', 'камінців'))
+      parts.push('найкраще — ' + best + '★')
       // Серія могла обірватися: знижка новачка згасає на першій поні, і далі дорожче.
-      const short = outcomes.length < asked ? ' · Іскор вистачило лише на стільки' : ''
-      output.textContent = outcomes.length + ' круток: ' +
-        (ponies ? ponies + ' поні, ' : '') + 'найкраще — ' + best + '★' + short
+      if (results.length < asked) parts.push('Іскор вистачило лише на стільки')
+      output.textContent = parts.join(' · ')
     },
 
     showPity(baner) {
@@ -148,7 +152,7 @@ export function createBanerView(): BanerView {
       const affordable = Math.floor(sparks / cost)
       affordLine.textContent = affordable > 0
         ? 'Одна крутка — ' + formatNumber(cost) + ' Іскор. У вас ' + formatNumber(sparks) +
-          ' — це ' + formatNumber(affordable) + ' ' + pullWord(affordable) + '.'
+          ' — це ' + formatNumber(affordable) + ' ' + plural(affordable, 'крутка', 'крутки', 'круток') + '.'
         : 'Одна крутка — ' + formatNumber(cost) + ' Іскор. У вас ' + formatNumber(sparks) +
           ' — не вистачає ще ' + formatNumber(cost - sparks) + '.'
 

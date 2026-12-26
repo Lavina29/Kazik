@@ -430,6 +430,9 @@ body { --veil: .34; --glass: .52; }
   text-align: center;
 }
 .reveal-cell img { width: 100%; max-width: 44px; height: auto; }
+/* Повторка: приглушена, щоб нові поні в сітці було видно одразу. */
+.reveal-cell.is-dupe img { opacity: .55; }
+.reveal-cell.is-dupe { border-style: dashed; }
 .reveal-cell-sign { font-size: 1.1rem; color: var(--rarity, #7fd8c0); }
 
 .reveal-hint {

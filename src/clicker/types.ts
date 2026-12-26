@@ -83,6 +83,8 @@ export interface ClickerState {
   ultEnergy: number
   /** увімкнена ульта, якщо є */
   activeUlt: ActiveUlt | null
+  /** Date.now(), з якого ульту можна вмикати знову (перепочинок) */
+  ultReadyAt: number
   /** розстановка поні на полях локацій: id локації -> фігури */
   board: BoardState
   /** лічильники гаранта на банері; null — ще жодної крутки */

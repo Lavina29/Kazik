@@ -6,6 +6,8 @@
 import type { HelpSection } from '../../shared/ui/help.js'
 import {
   PULL_COST_SPARKS,
+  ULT_COOLDOWN_SEC,
+  ULT_POWER_MULTIPLIER,
   SPARKS_PER_TIER,
   SPARK_BASE_COST,
   SPARK_COST_GROWTH,
@@ -54,6 +56,8 @@ export const clickerHelp: readonly HelpSection[] = [
       'Бусти — тимчасові. Одночасно діє лише один: новий скасовує попередній.',
       'Ульта належить обраній поні й відкривається вузлом у древі навичок. '
         + 'Енергія для неї копиться за кліки, а кнопка вмикається на повній шкалі.',
+      'Ульта б\u2019є в ' + ULT_POWER_MULTIPLIER + ' рази сильніше, ніж написано в її бонусах, '
+        + 'але після неї ' + ULT_COOLDOWN_SEC + ' с перепочинку: кнопка не працює навіть із повною шкалою.',
       'Без відкритої ульти шкала все одно росте, але натиснути нічого.',
     ],
   },

@@ -6,6 +6,7 @@
    немає на екрані. Куплене в них нікуди не зникло: обереш ту поні —
    побачиш знову. */
 
+import { ULT_COOLDOWN_SEC, ULT_POWER_MULTIPLIER } from '../clicker/config.js'
 import type { PonyClicker } from '../clicker/game/PonyClicker.js'
 import { materialCatalog, materialFor, stoneUrl } from '../materials/catalog.js'
 import type { Material } from '../materials/types.js'
@@ -188,7 +189,8 @@ export function createSkillsView(game: PonyClicker): SkillsView {
       labels.buffUlt.textContent = 'Ульта з’являється разом із поні.'
     } else if (game.isUltimateUnlocked) {
       labels.buffUlt.textContent = '«' + ult.name + '» — діє ' + formatDuration(game.ultDurationSec(ult)) +
-        ', потрібно ' + ult.energyCost + ' енергії. Вмикається в клікері.'
+        ', потрібно ' + ult.energyCost + ' енергії, далі ' + formatDuration(ULT_COOLDOWN_SEC) +
+        ' перепочинку. Сила бонусів ×' + ULT_POWER_MULTIPLIER + '. Вмикається в клікері.'
     } else {
       labels.buffUlt.textContent = '«' + ult.name + '» ще закрита — це перший вузол у гілці поні.'
     }

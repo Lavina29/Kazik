@@ -5,7 +5,7 @@
    результат. Малюнки лежать у public/img/, розмітка — у gacha.html,
    стилі — у styles/gacha.css. */
 
-import type { PullOutcome } from '../gacha/drop.js'
+import type { PullResult } from '../gacha/duplicates.js'
 import { stoneUrl } from '../materials/catalog.js'
 import { ponyArtUrl } from '../ponies/art.js'
 import { ponyNameOf } from '../ponies/pony.js'
@@ -25,13 +25,13 @@ const PRIZE_MS = 540
 
 export interface Reveal {
   /** Програти заставку. Проміс чекає, доки гравець її закриє. */
-  play(outcome: PullOutcome): Promise<void>
+  play(result: PullResult): Promise<void>
   /**
    * Те саме для серії круток: заставка йде один раз — за найкращий приз,
    * а решта показується сіткою поруч. Десять заставок підряд ніхто не
    * досидів би до кінця.
    */
-  playMany(outcomes: readonly PullOutcome[]): Promise<void>
+  playMany(results: readonly PullResult[]): Promise<void>
   /** Подивитися заставку за id поні, не витрачаючи Іскор. */
   preview(ponyId: string): Promise<void>
 }
@@ -46,7 +46,7 @@ interface Prize {
   caption: string
 }
 
-function prizeOf(outcome: PullOutcome): Prize {
+function prizeOf({ outcome, dupe }: PullResult): Prize {
   if (outcome.kind === 'material') {
     return {
       color: MATERIAL_COLOR,
@@ -61,22 +61,30 @@ function prizeOf(outcome: PullOutcome): Prize {
     color: RARITY_COLOR[pony.rarity] ?? MATERIAL_COLOR,
     art: ponyArtUrl(pony.id),
     fallback: '★'.repeat(pony.rarity),
-    caption: `${'★'.repeat(pony.rarity)} ${pony.name}`,
+    // Повторка підписана одразу під призом: саме там на неї дивляться.
+    caption: `${'★'.repeat(pony.rarity)} ${pony.name}` +
+      (dupe ? ` · повторка: ${dupe.material.name} ×${dupe.amount}` : ''),
   }
 }
 
 /** Рідкість призу одним числом: матеріал — завжди 3★. */
-const rarityOf = (outcome: PullOutcome): number =>
+const rarityOf = ({ outcome }: PullResult): number =>
   outcome.kind === 'pony' ? outcome.pony.rarity : 3
 
-/** Найкращий приз серії — саме за ним іде заставка. Рівні — перший з них. */
-function bestOf(outcomes: readonly PullOutcome[]): PullOutcome {
-  return outcomes.reduce((best, item) => (rarityOf(item) > rarityOf(best) ? item : best))
+/**
+ * Найкращий приз серії — саме за ним іде заставка. Серед рівних виграє
+ * нова поні: показати вперше вибиту цікавіше, ніж повторку.
+ */
+function bestOf(results: readonly PullResult[]): PullResult {
+  return results.reduce((best, item) => {
+    if (rarityOf(item) !== rarityOf(best)) return rarityOf(item) > rarityOf(best) ? item : best
+    return best.dupe && !item.dupe ? item : best
+  })
 }
 
 /** Один приз у сітці серії: малюнок і підпис, колір — за рідкістю. */
-function gridItem(outcome: PullOutcome): HTMLLIElement {
-  const prizeInfo = prizeOf(outcome)
+function gridItem(result: PullResult): HTMLLIElement {
+  const prizeInfo = prizeOf(result)
   const item = document.createElement('li')
   item.className = 'reveal-cell'
   item.style.setProperty('--rarity', prizeInfo.color)
@@ -96,9 +104,16 @@ function gridItem(outcome: PullOutcome): HTMLLIElement {
   }
 
   const caption = document.createElement('span')
-  caption.textContent = prizeInfo.caption
+  caption.textContent = shortCaption(result)
   item.appendChild(caption)
+  if (result.dupe) item.classList.add('is-dupe')
   return item
+}
+
+/** Підпис для клітинки сітки: довге речення туди не влізе. */
+function shortCaption({ outcome, dupe }: PullResult): string {
+  if (outcome.kind === 'material') return outcome.material.name + ' ×' + outcome.amount
+  return outcome.pony.name + (dupe ? ' · ×' + dupe.amount : '')
 }
 
 function sign(text: string): HTMLSpanElement {
@@ -195,7 +210,7 @@ export function createReveal(): Reveal {
     for (const anim of running) anim.playbackRate = SKIP_RATE
   })
 
-  async function show(prizeInfo: Prize, series: readonly PullOutcome[] = []): Promise<void> {
+  async function show(prizeInfo: Prize, series: readonly PullResult[] = []): Promise<void> {
     const mine = ++latest
     for (const anim of running) anim.cancel()
 
@@ -240,10 +255,10 @@ export function createReveal(): Reveal {
   }
 
   return {
-    play: outcome => show(prizeOf(outcome)),
-    playMany: outcomes => outcomes.length === 1
-      ? show(prizeOf(outcomes[0]!))
-      : show(prizeOf(bestOf(outcomes)), outcomes),
+    play: result => show(prizeOf(result)),
+    playMany: results => results.length === 1
+      ? show(prizeOf(results[0]!))
+      : show(prizeOf(bestOf(results)), results),
     preview: ponyId => show({
       color: RARITY_COLOR[5]!,
       art: ponyArtUrl(ponyId),

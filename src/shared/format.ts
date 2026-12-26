@@ -36,3 +36,18 @@ export const formatTime = (totalSeconds: number): string => {
 /** 300 -> «5 хв.» */
 export const formatDuration = (seconds: number): string =>
   seconds < 60 ? seconds + ' с.' : (seconds / 60) + ' хв.'
+
+/**
+ * Українське відмінювання за числом: 1 крутка, 2 крутки, 5 круток.
+ *
+ * Одинадцять–чотирнадцять — виняток: вони беруть форму множини, хоча
+ * закінчуються на 1–4.
+ */
+export function plural(count: number, one: string, few: string, many: string): string {
+  const tens = Math.abs(count) % 100
+  const ones = count % 10
+  if (tens >= 11 && tens <= 14) return many
+  if (ones === 1) return one
+  if (ones >= 2 && ones <= 4) return few
+  return many
+}

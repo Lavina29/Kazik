@@ -24,6 +24,8 @@ import {
   BASE_CRIT_MULTIPLIER,
   BASE_ENERGY_PER_CLICK,
   DEFAULT_ENERGY_CAP,
+  ULT_COOLDOWN_SEC,
+  ULT_POWER_MULTIPLIER,
   DOWNGRADE_WARNING_TIME_SHARE,
   SPARKS_PER_TIER,
   UNLOCK_PREVIOUS_COUNT,
@@ -79,6 +81,8 @@ export class PonyClicker {
   ultEnergy = 0
   /** увімкнена ульта, якщо є */
   activeUlt: ActiveUlt | null = null
+  /** коли ульту можна вмикати знову: перепочинок іде після того, як вона згасне */
+  ultReadyAt = 0
   /** матеріали прокачки: id матеріалу -> скільки є */
   materials: Record<string, number> = {}
   /** чи вибито вже хоч одну поні; поки ні — крутки дешевші */
@@ -239,21 +243,32 @@ export class PonyClicker {
     if (!this.activeUlt || !this.getActiveUlt(at)) return 0
     return Math.max(0, Math.ceil((this.activeUlt.until - at) / 1000))
   }
+  /** Скільки секунд перепочинку лишилося; 0 — ульта вже готова. */
+  ultCooldownLeft(at: number = Date.now()): number {
+    if (this.getActiveUlt(at)) return 0
+    return Math.max(0, Math.ceil((this.ultReadyAt - at) / 1000))
+  }
   /** Бонуси ввімкненої ульти, посилені навичками на силу ульти. */
   private ultGift(at: number): BonusGift | null {
     const ult = this.getActiveUlt(at)
     if (!ult) return null
-    return scaleBonuses(ult.bonuses, 1 + this.bonuses.ultPowerPercent)
+    return scaleBonuses(ult.bonuses, ULT_POWER_MULTIPLIER * (1 + this.bonuses.ultPowerPercent))
   }
   canCastUlt(at: number = Date.now()): boolean {
     const ult = this.ultimate
-    return !!ult && this.isUltimateUnlocked && !this.getActiveUlt(at) && this.ultEnergy >= ult.energyCost
+    if (!ult || !this.isUltimateUnlocked || this.getActiveUlt(at)) return false
+    return at >= this.ultReadyAt && this.ultEnergy >= ult.energyCost
   }
-  /** Увімкнути ульту: енергія згорає, бонуси діють ultDurationSec секунд. */
+  /**
+   * Увімкнути ульту: енергія згорає, бонуси діють ultDurationSec секунд,
+   * а далі ще ULT_COOLDOWN_SEC секунд перепочинку.
+   */
   castUlt(at: number = Date.now()): boolean {
     const ult = this.ultimate
     if (!ult || !this.canCastUlt(at)) return false
-    this.activeUlt = { pony: this.characterId, until: at + this.ultDurationSec(ult) * 1000 }
+    const until = at + this.ultDurationSec(ult) * 1000
+    this.activeUlt = { pony: this.characterId, until }
+    this.ultReadyAt = until + ULT_COOLDOWN_SEC * 1000
     this.ultEnergy = 0
     this.announce()
     return true
@@ -552,6 +567,7 @@ export class PonyClicker {
       pity: this.pity ? { ...this.pity } : null,
       ultEnergy: this.ultEnergy,
       activeUlt: this.activeUlt ? { ...this.activeUlt } : null,
+      ultReadyAt: this.ultReadyAt,
       board: Object.fromEntries(Object.entries(this.board).map(([id, list]) => [id, list.map(item => ({ ...item }))])),
       updatedAt: this.updatedAt,
     }
@@ -591,6 +607,8 @@ export class PonyClicker {
       ? { pony: ultPony, until: Number(savedUlt.until) }
       : null
     this.ultEnergy = Math.max(0, Math.min(Math.floor(Number(source.ultEnergy)) || 0, this.ultEnergyMax))
+    // У старих збереженнях перепочинку ще немає — тоді ульта просто готова.
+    this.ultReadyAt = Math.max(0, Math.floor(Number(source.ultReadyAt)) || 0)
   }
 }
 

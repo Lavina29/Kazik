@@ -18,9 +18,10 @@ import { requireSignIn } from '../account/ui/authGate.js'
 import type { AccountService } from '../account/service.js'
 import { PULLS_PER_SERIES } from '../clicker/config.js'
 import { adoptCloudSave, createGameSession } from '../clicker/save.js'
-import { drop, type PullOutcome } from '../gacha/drop.js'
+import { drop } from '../gacha/drop.js'
+import { duplicateGift, type PullResult } from '../gacha/duplicates.js'
 import { Pull } from '../gacha/core.js'
-import { historyStats, recordPulls } from '../history/collection.js'
+import { historyStats, ownedCollection, recordPulls } from '../history/collection.js'
 import type { HistoryStore } from '../history/types.js'
 import { createWebStore } from '../history/webStore.js'
 import { el } from '../shared/dom.js'
@@ -97,31 +98,50 @@ async function startBaner(userId: string): Promise<void> {
    * поні й решта серії дорожчає — тому серія може чесно обірватися на
    * півдорозі, а не списати більше, ніж є.
    */
-  function pullTimes(count: number): PullOutcome[] {
-    const outcomes: PullOutcome[] = []
+  function pullTimes(count: number): PullResult[] {
+    const results: PullResult[] = []
+    // Кого вже маємо — на початок серії. Усередині серії список росте сам:
+    // друга однакова поні в тій самій десятці теж повторка.
+    const owned = new Set(ownedCollection(store.load()).map(entry => entry.id))
+
     for (let i = 0; i < count; i++) {
       if (!wallet.payForPull()) break
       const outcome = drop(baner)
-      if (outcome.kind === 'material') wallet.addMaterial(outcome.material.id, outcome.amount)
-      else wallet.notePonyPulled() // перша поні закриває знижку новачка
-      outcomes.push(outcome)
+
+      if (outcome.kind === 'material') {
+        wallet.addMaterial(outcome.material.id, outcome.amount)
+        results.push({ outcome })
+        continue
+      }
+
+      wallet.notePonyPulled() // перша поні закриває знижку новачка
+      if (owned.has(outcome.pony.id)) {
+        // Повторка: замість нічого дає «свій» матеріал саме цієї поні.
+        const dupe = duplicateGift(outcome.pony)
+        wallet.addMaterial(dupe.material.id, dupe.amount)
+        results.push({ outcome, dupe })
+      } else {
+        owned.add(outcome.pony.id)
+        results.push({ outcome })
+      }
     }
     // Лічильники гаранта змінились — одразу в збереження.
-    if (outcomes.length) wallet.setPity(baner.serialize())
-    return outcomes
+    if (results.length) wallet.setPity(baner.serialize())
+    return results
   }
 
   function pullAndShow(count: number): void {
-    const outcomes = pullTimes(count)
-    if (!outcomes.length) {
+    const results = pullTimes(count)
+    if (!results.length) {
       refreshWallet()
       return
     }
 
     // В історію йде кожна крутка, матеріали теж (їхня рідкість — 3★).
+    const outcomes = results.map(result => result.outcome)
     for (const record of recordPulls(store, outcomes)) uploader?.add(record)
 
-    view.showSeries(outcomes, count)
+    view.showSeries(results, count)
     view.showPity(baner)
     refreshHistory()
     refreshWallet()
@@ -130,7 +150,7 @@ async function startBaner(userId: string): Promise<void> {
 
     // Записали — і лише тепер показуємо заставку: закрита на пів дорозі
     // вкладка вже не з'їсть крутку.
-    void reveal.playMany(outcomes)
+    void reveal.playMany(results)
   }
 
   el<HTMLButtonElement>('pull').addEventListener('click', () => pullAndShow(1))
